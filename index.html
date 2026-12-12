@@ -229,6 +229,10 @@
   .vcols{display:flex;align-items:flex-end;gap:6px;height:150px;min-width:300px;border-bottom:2px solid var(--gris2);padding:0 2px;}
   .vcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border-radius:6px;min-width:0;}
   .vcol.sel{background:#fdf6df;outline:1px solid var(--or);}
+  .vcols{box-sizing:border-box;padding-top:16px;}
+  .vbar{position:relative;width:100%;height:100%;}
+  .vbar i{position:absolute;left:50%;bottom:0;width:62%;max-width:22px;transform:translateX(-50%);background:var(--or);border-radius:4px 4px 0 0;}
+  .vbar .vval{position:absolute;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--bleu);white-space:nowrap;line-height:1;padding-bottom:2px;}
   .vpair{display:flex;align-items:flex-end;gap:2px;height:100%;width:100%;justify-content:center;}
   .vpair i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0;min-height:0;}
   .vlabels{display:flex;gap:6px;min-width:300px;padding:0 2px;margin-top:4px;}
@@ -990,6 +994,18 @@ function trimestreCourantDash(){
   return 'T3';
 }
 function pctDash(a, b){ return b>0 ? Math.round(a/b*100) : 0; }
+/* % de hauteur/largeur : valeur / max * 100 ; 0 (ou max = 0) => 0, jamais de division par zéro */
+function dashPct(v, max){
+  v = Number(v)||0; max = Number(max)||0;
+  if(v<=0 || max<=0) return 0;
+  return Math.min(100, Math.round(v/max*10000)/100);
+}
+function dashCourt(v){
+  v = Number(v)||0;
+  if(v>=1000000) return (Math.round(v/100000)/10)+'M';
+  if(v>=1000) return Math.round(v/1000)+'k';
+  return String(v);
+}
 function moisCourt(label){ return String(label).split(' ')[0].slice(0,3); }
 
 /* Périmètre sécurisé : le Directeur est TOUJOURS limité à son école, quoi que contienne l'état de la page */
@@ -1133,30 +1149,38 @@ function pageDashboard(){
      + '<div class="kbar"><i style="width:'+Math.min(100,(D.moyEcole||0)*10)+'%"></i></div></div>';
   h += '</div>';
 
-  /* ---- 3 graphiques ---- */
+  /* ---- 3 graphiques : hauteur/largeur = valeur / max * 100 ; 0 => 0, aucune barre dessinée ---- */
   h += '<div class="dash-3">';
 
-  const maxC = Math.max(1, ...D.parClasse.map(c=>c.total));
+  const maxC = Math.max(0, ...D.parClasse.map(c=>c.total));
   h += '<div class="card"><h3>Élèves par classe</h3>';
   D.parClasse.forEach(c=>{
+    const wg = dashPct(c.g, maxC), wf = dashPct(c.f, maxC);
     h += '<div class="hbar"><span class="hl">'+esc(c.classe)+'</span><div class="ht" title="'+c.f+' filles · '+c.g+' garçons">'
-       + '<i style="width:'+(c.g/maxC*100)+'%;background:var(--bleu)"></i><i style="width:'+(c.f/maxC*100)+'%;background:var(--or)"></i></div><span class="hv">'+c.total+'</span></div>';
+       + (wg>0 ? '<i style="width:'+wg+'%;background:var(--bleu)"></i>' : '')
+       + (wf>0 ? '<i style="width:'+wf+'%;background:var(--or)"></i>' : '')
+       + '</div><span class="hv">'+c.total+'</span></div>';
   });
   h += '<div class="legende"><span style="--c:var(--bleu)">Garçons</span><span style="--c:var(--or)">Filles</span></div></div>';
 
-  const maxF = Math.max(1, ...D.parMois.map(m=>m.du));
-  h += '<div class="card"><h3>Finances par mois <small>mensualités</small></h3><div class="vchart"><div class="vcols">';
+  /* Finances : une barre = montant ENCAISSÉ du mois ; max = plus grand encaissé du graphique */
+  const maxF = Math.max(0, ...D.parMois.map(m=>m.paye));
+  h += '<div class="card"><h3>Finances par mois <small>encaissé</small></h3><div class="vchart"><div class="vcols">';
   D.parMois.forEach(m=>{
-    h += '<div class="vcol '+(m.label===D.mois?'sel':'')+'" title="'+esc(m.label)+' — encaissé '+fmtFCFA(m.paye)+' · reste '+fmtFCFA(m.reste)+'"><div class="vpair">'
-       + '<i style="height:'+(m.paye/maxF*100)+'%;background:var(--or)"></i><i style="height:'+(m.reste/maxF*100)+'%;background:#c9d3df"></i></div></div>';
+    const hp = dashPct(m.paye, maxF);
+    h += '<div class="vcol '+(m.label===D.mois?'sel':'')+'" title="'+esc(m.label)+' — encaissé '+fmtFCFA(m.paye)+' · reste '+fmtFCFA(m.reste)+'"><div class="vbar">'
+       + (hp>0 ? '<span class="vval" style="bottom:'+hp+'%">'+dashCourt(m.paye)+'</span><i style="height:'+hp+'%"></i>' : '')
+       + '</div></div>';
   });
   h += '</div><div class="vlabels">'+D.parMois.map(m=>'<span>'+moisCourt(m.label)+'</span>').join('')+'</div></div>';
-  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:#c9d3df">Reste</span></div></div>';
+  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:#fdf6df">Mois sélectionné</span></div></div>';
 
+  /* Présence : le taux est déjà un pourcentage (échelle 0–100) */
   h += '<div class="card"><h3>Présence par classe <small>'+esc(D.mois)+'</small></h3>';
   D.presParClasse.forEach(c=>{
     const col = c.n===0 ? '#c9d3df' : c.taux>=90 ? 'var(--vert)' : c.taux>=75 ? 'var(--or)' : 'var(--rouge)';
-    h += '<div class="hbar"><span class="hl">'+esc(c.classe)+'</span><div class="ht"><i style="width:'+c.taux+'%;background:'+col+'"></i></div><span class="hv">'+c.taux+'%</span></div>';
+    const wp = dashPct(c.taux, 100);
+    h += '<div class="hbar"><span class="hl">'+esc(c.classe)+'</span><div class="ht">'+(wp>0 ? '<i style="width:'+wp+'%;background:'+col+'"></i>' : '')+'</div><span class="hv">'+c.taux+'%</span></div>';
   });
   h += '<div class="legende"><span style="--c:var(--vert)">≥ 90%</span><span style="--c:var(--or)">≥ 75%</span><span style="--c:var(--rouge)">&lt; 75%</span></div></div>';
   h += '</div>';
