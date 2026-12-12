@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÉDUCATION 360 — Plateforme de gestion scolaire</title>
+<style>
+  :root{
+    --bleu:#0b4f9c; --bleu2:#1a6fd4; --vert:#0f9d58; --vert2:#12b76a;
+    --gris:#f4f6f9; --gris2:#e3e8ef; --txt:#12263f; --rouge:#d93025; --orange:#f5a623;
+    --blanc:#fff; --ombre:0 4px 18px rgba(11,79,156,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;}
+  body{background:var(--gris);color:var(--txt);min-height:100vh;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--gris2);border-radius:8px;width:100%;background:#fff;color:var(--txt);}
+  input:focus,select:focus{outline:2px solid var(--bleu2);border-color:transparent;}
+  label{display:block;font-size:12px;font-weight:600;color:#4a5a6a;margin:0 0 4px;text-transform:uppercase;letter-spacing:.4px;}
+  .champ{margin-bottom:14px;}
+  .btn{border:none;border-radius:8px;padding:11px 18px;font-weight:600;font-size:14px;transition:.15s;display:inline-flex;align-items:center;gap:6px;}
+  .btn-p{background:var(--bleu);color:#fff;}
+  .btn-p:hover{background:var(--bleu2);}
+  .btn-v{background:var(--vert);color:#fff;}
+  .btn-v:hover{background:var(--vert2);}
+  .btn-r{background:var(--rouge);color:#fff;}
+  .btn-o{background:#fff;color:var(--bleu);border:1px solid var(--bleu);}
+  .btn-o:hover{background:#eaf2fc;}
+  .btn-sm{padding:6px 12px;font-size:12px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  /* ====== LOGIN ====== */
+  #login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(135deg,#0b4f9c 0%,#0f9d58 100%);}
+  .login-box{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:420px;padding:36px 30px;}
+  .republique{text-align:center;font-size:11px;color:#6b7c8f;line-height:1.5;margin-bottom:18px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+  .logo-login{text-align:center;margin-bottom:8px;}
+  .logo-login .mark{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--bleu),var(--vert));color:#fff;font-size:26px;font-weight:800;letter-spacing:-1px;}
+  .logo-login h1{font-size:24px;color:var(--bleu);margin-top:10px;letter-spacing:1px;}
+  .logo-login p{font-size:13px;color:#6b7c8f;margin-top:4px;}
+  .err{background:#fdecea;color:var(--rouge);padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none;}
+  .hint{font-size:11px;color:#8a9aab;text-align:center;margin-top:16px;line-height:1.5;}
+
+  /* ====== APP ====== */
+  #app{display:none;}
+  header.topbar{background:var(--bleu);color:#fff;padding:0 18px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:50;box-shadow:var(--ombre);}
+  .topbar .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;}
+  .topbar .brand .m{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#fff3,#fff1);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .topbar .who{font-size:12px;text-align:right;line-height:1.35;}
+  .topbar .who b{font-size:13px;}
+  .topbar .who small{opacity:.8;}
+  .layout{display:flex;min-height:calc(100vh - 60px);}
+  nav.side{width:230px;background:#fff;border-right:1px solid var(--gris2);padding:14px 10px;flex-shrink:0;}
+  nav.side a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;color:#41556b;text-decoration:none;font-size:14px;font-weight:600;margin-bottom:4px;}
+  nav.side a:hover{background:var(--gris);}
+  nav.side a.active{background:linear-gradient(135deg,var(--bleu),var(--bleu2));color:#fff;}
+  nav.side .sec{font-size:10px;text-transform:uppercase;color:#9aabbb;letter-spacing:1px;margin:14px 8px 6px;font-weight:700;}
+  main.content{flex:1;padding:22px;overflow:auto;}
+  .page-title{font-size:20px;color:var(--bleu);margin-bottom:4px;}
+  .page-sub{font-size:13px;color:#6b7c8f;margin-bottom:18px;}
+  .card{background:#fff;border-radius:12px;padding:20px;box-shadow:var(--ombre);margin-bottom:18px;}
+  .card h3{font-size:15px;color:var(--bleu);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--gris2);}
+  .grid{display:grid;gap:14px;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr 1fr 1fr;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .stat{background:#fff;border-radius:12px;padding:18px;box-shadow:var(--ombre);border-left:4px solid var(--bleu);}
+  .stat.g{border-left-color:var(--vert);}
+  .stat .k{font-size:26px;font-weight:800;color:var(--bleu);}
+  .stat.g .k{color:var(--vert);}
+  .stat .l{font-size:12px;color:#6b7c8f;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;font-weight:600;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 8px;background:var(--gris);color:#41556b;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--gris2);}
+  td{padding:10px 8px;border-bottom:1px solid var(--gris2);vertical-align:middle;}
+  tr:hover td{background:#fafcff;}
+  .tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+  .tag.g{background:#e6f7ee;color:var(--vert);}
+  .tag.o{background:#fff4e0;color:#b37200;}
+  .tag.r{background:#fdecea;color:var(--rouge);}
+  .tag.b{background:#e7f0fc;color:var(--bleu);}
+  .bar{height:8px;background:var(--gris2);border-radius:20px;overflow:hidden;margin-top:6px;}
+  .bar>i{display:block;height:100%;border-radius:20px;transition:.3s;}
+  .empty{text-align:center;padding:30px;color:#9aabbb;font-size:14px;}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  .toolbar input{max-width:280px;}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(10,30,60,.55);z-index:100;align-items:center;justify-content:center;padding:16px;}
+  .modal-bg.on{display:flex;}
+  .modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px;}
+  .modal h3{color:var(--bleu);margin-bottom:16px;font-size:17px;}
+  .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+  .alerte{background:#e7f0fc;border-left:4px solid var(--bleu);padding:12px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;color:#1a4e8a;}
+  .alerte.r{background:#fdecea;border-left-color:var(--rouge);color:#8a1f14;}
+  .alerte.v{background:#e6f7ee;border-left-color:var(--vert);color:#0a6b3d;}
+  .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .muted{color:#8a9aab;font-size:12px;}
+  .fiche-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--gris2);font-size:14px;}
+  .fiche-row b{color:var(--bleu);}
+  .reçu{font-family:'Courier New',monospace;border:2px dashed var(--bleu);border-radius:10px;padding:18px;margin-top:14px;background:#fbfdff;}
+  .reçu h4{text-align:center;color:var(--bleu);margin-bottom:4px;}
+  .reçu .r-line{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;}
+  @media(max-width:860px){
+    .layout{flex-direction:column;}
+    nav.side{width:100%;display:flex;overflow-x:auto;padding:8px;border-right:none;border-bottom:1px solid var(--gris2);}
+    nav.side a{white-space:nowrap;margin-bottom:0;}
+    nav.side .sec{display:none;}
+    .g2,.g3,.g4{grid-template-columns:1fr;}
+    .topbar .who small{display:none;}
+  }
+  @media print{
+    body *{visibility:hidden;}
+    #zonePrint, #zonePrint *{visibility:visible;}
+    #zonePrint{position:absolute;left:0;top:0;width:100%;}
+    .no-print{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="login-box">
+    <div class="republique">République du Sénégal<br>Ministère de l'Éducation Nationale</div>
+    <div class="logo-login">
+      <div class="mark">E360</div>
+      <h1>ÉDUCATION 360</h1>
+      <p>Une plateforme pour toutes les écoles</p>
+    </div>
+    <div style="height:22px"></div>
+    <div class="err" id="loginErr"></div>
+    <div class="champ">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="votre@email.sn" autocomplete="username">
+    </div>
+    <div class="champ">
+      <label>Mot de passe</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="seConnecter()">Se connecter</button>
+    <div class="hint">Accès réservé aux comptes créés par l'administration.</div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="m">360</span> ÉDUCATION 360</div>
+    <div class="who" id="topWho"></div>
+  </header>
+  <div class="layout">
+    <nav class="side" id="sideNav"></nav>
+    <main class="content" id="mainContent"></main>
+  </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+/* =========================================================================
+   ÉDUCATION 360 — PHASE 1 : SOCLE
+   Stockage localStorage préfixé e360_ — AUCUNE dépendance externe
+   ========================================================================= */
+
+const LS = {
+  users:'e360_users', eleves:'e360_eleves', paiements:'e360_paiements',
+  frais:'e360_frais', depenses:'e360_depenses', ecoles:'e360_ecoles'
+};
+
+const ROLES = ['Super Admin','Promoteur','Directeur','Secrétaire','Comptable','Surveillant','Enseignant','Parent','Élève'];
+const CLASSES = ['CI','CP','CE1','CE2','CM1','CM2'];
+const ROLES_FINANCE = ['Super Admin','Promoteur','Directeur','Comptable'];
+const ROLES_PEDA = ['Super Admin','Promoteur','Directeur','Secrétaire','Surveillant','Enseignant','Parent','Élève'];
+
+/* ---------- utilitaires stockage ---------- */
+function lire(cle, defaut){
+  try{ const v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; }
+  catch(e){ return defaut; }
+}
+function ecrire(cle, valeur){ localStorage.setItem(cle, JSON.stringify(valeur)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtFCFA(n){ return (Number(n)||0).toLocaleString('fr-FR') + ' FCFA'; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- session ---------- */
+const S = { user:null };
+
+/* ---------- accès données ---------- */
+function users(){ return lire(LS.users, []); }
+function eleves(){ return lire(LS.eleves, []); }
+function paiements(){ return lire(LS.paiements, []); }
+function depenses(){ return lire(LS.depenses, []); }
+function ecoles(){ return lire(LS.ecoles, []); }
+function frais(){ return lire(LS.frais, {}); }
+
+function sauverUsers(u){ ecrire(LS.users, u); }
+function sauverEleves(e){ ecrire(LS.eleves, e); }
+function sauverPaiements(p){ ecrire(LS.paiements, p); }
+function sauverDepenses(d){ ecrire(LS.depenses, d); }
+function sauverEcoles(e){ ecrire(LS.ecoles, e); }
+function sauverFrais(f){ ecrire(LS.frais, f); }
+
+/* =========================================================================
+   INITIALISATION : un seul Admin de secours si users() vide
+   ========================================================================= */
+function initialiserAdminSecours(){
+  const u = users();
+  if(u.length === 0){
+    u.push({
+      id: uid(),
+      nom: 'Administrateur ÉDUCATION 360',
+      email: 'admin@education360.sn',
+      motdepasse: 'Admin360!',
+      role: 'Super Admin',
+      ecole: '—',
+      mode: 'Privé',
+      statut: 'Actif',
+      date: today()
+    });
+    sauverUsers(u);
+  }
+}
+initialiserAdminSecours();
+
+/* =========================================================================
+   AUTHENTIFICATION
+   ========================================================================= */
+function seConnecter(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  err.style.display = 'none';
+
+  if(!email || !pass){
+    err.textContent = 'Veuillez saisir votre email et votre mot de passe.';
+    err.style.display = 'block';
+    return;
+  }
+  const u = users().find(x => x.email.toLowerCase() === email && x.motdepasse === pass);
+  if(!u){
+    err.textContent = 'Email ou mot de passe incorrect.';
+    err.style.display = 'block';
+    return;
+  }
+  if(u.statut !== 'Actif'){
+    err.textContent = 'Ce compte a été désactivé. Contactez l\'administration.';
+    err.style.display = 'block';
+    return;
+  }
+  S.user = u;
+  localStorage.setItem('e360_session', JSON.stringify({ id:u.id, email:u.email }));
+  ouvrirApp();
+}
+
+/* Verrou de session OBLIGATOIRE au démarrage et après refresh */
+function verifierSession(){
+  const sess = lire('e360_session', null);
+  if(!sess){ S.user = null; afficherLogin(); return false; }
+  const u = users().find(x => x.id === sess.id && x.email === sess.email && x.statut === 'Actif');
+  if(!u){ S.user = null; afficherLogin(); return false; }
+  S.user = u;
+  return true;
+}
+
+function afficherLogin(){
+  document.getElementById('login').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('mainContent').innerHTML = '';
+}
+
+function seDeconnecter(){
+  localStorage.removeItem('e360_session');
+  S.user = null;
+  afficherLogin();
+}
+
+/* =========================================================================
+   APP : navigation et rendu
+   ========================================================================= */
+let PAGE = 'accueil';
+
+function ouvrirApp(){
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('topWho').innerHTML =
+    '<b>'+esc(S.user.nom)+'</b><br><small>'+esc(S.user.role)+' · '+esc(S.user.ecole)+'</small>';
+  construireNav();
+  PAGE = 'accueil';
+  rendre();
+}
+
+function construireNav(){
+  const r = S.user.role;
+  let items = [];
+  items.push({k:'accueil', t:'Accueil', i:'🏠'});
+
+  if(r === 'Super Admin'){
+    items.push({k:'ecoles', t:'Écoles', i:'🏫'});
+  }
+  items.push({k:'eleves', t:'Élèves', i:'👦'});
+  if(ROLES_FINANCE.includes(r)){
+    items.push({k:'finances', t:'Finances', i:'💰'});
+  }
+  if(r === 'Super Admin' || r === 'Directeur' || r === 'Promoteur'){
+    items.push({k:'comptes', t:'Comptes utilisateurs', i:'👥'});
+  }
+  if(r === 'Enseignant'){
+    items.push({k:'mesclasses', t:'Mes classes', i:'📚'});
+  }
+  if(r === 'Parent' || r === 'Élève'){
+    items.push({k:'monEspace', t:'Mon espace', i:'🎒'});
+  }
+
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML = items.map(it =>
+    '<a href="javascript:void(0)" data-k="'+it.k+'" onclick="aller(\''+it.k+'\')">'+it.i+' '+it.t+'</a>'
+  ).join('') +
+  '<div style="flex:1"></div><a href="javascript:void(0)" onclick="seDeconnecter()" style="color:var(--rouge)">🚪 Déconnexion</a>';
+}
+
+function aller(k){ PAGE = k; rendre(); }
+
+function rendre(){
+  if(!S.user){ afficherLogin(); return; }
+  // rafraîchir depuis le stockage au cas où
+  const fresh = users().find(x => x.id === S.user.id);
+  if(!fresh || fresh.statut !== 'Actif'){ seDeconnecter(); return; }
+  S.user = fresh;
+
+  document.querySelectorAll('nav.side a[data-k]').forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('data-k')===PAGE);
+  });
+
+  const c = document.getElementById('mainContent');
+  switch(PAGE){
+    case 'accueil': c.innerHTML = pageAccueil(); break;
+    case 'eleves': c.innerHTML = pageEleves(); break;
+    case 'finances': c.innerHTML = pageFinances(); break;
+    case 'comptes': c.innerHTML = pageComptes(); break;
+    case 'ecoles': c.innerHTML = pageEcoles(); break;
+    case 'mesclasses': c.innerHTML = pageMesClasses(); break;
+    case 'monEspace': c.innerHTML = pageMonEspace(); break;
+    default: c.innerHTML = pageAccueil();
+  }
+}
+
+/* =========================================================================
+   PÉRIMÈTRE : filtrer selon le rôle et l'école
+   ========================================================================= */
+function elevesVisibles(){
+  if(!S.user) return [];
+  if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return eleves();
+  if(S.user.role === 'Parent'){
+    return eleves().filter(e => (e.parentEmail||'').toLowerCase() === S.user.email.toLowerCase());
+  }
+  if(S.user.role === 'Élève'){
+    return eleves().filter(e => (e.eleveEmail||'').toLowerCase() === S.user.email.toLowerCase());
+  }
+  // Directeur, Secrétaire, Comptable, Surveillant, Enseignant : son école
+  return eleves().filter(e => e.ecole === S.user.ecole);
+}
+
+function paiementsVisibles(){
+  if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return paiements();
+  if(S.user.role === 'Parent' || S.user.role === 'Élève'){
+    const ids = elevesVisibles().map(e=>e.id);
+    return paiements().filter(p => ids.includes(p.eleveId));
+  }
+  return paiements().filter(p => p.ecole === S.user.ecole);
+}
+
+function depensesVisibles(){
+  if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return depenses();
+  return depenses().filter(d => d.ecole === S.user.ecole);
+}
+
+function estMonEcoleMode(){
+  // mode privé/public défini au niveau école
+  const e = ecoles().find(x => x.nom === S.user.ecole);
+  return e ? e.mode : 'Privé';
+}
+
+/* =========================================================================
+   PAGE ACCUEIL — DASHBOARDS PAR RÔLE
+   ========================================================================= */
+function pageAccueil(){
+  const r = S.user.role;
+  let html = '<div class="page-title">Bonjour, '+esc(S.user.nom)+'</div>';
+  html += '<div class="page-sub">'+esc(r)+' · Établissement : '+esc(S.user.ecole)+'</div>';
+
+  if(r === 'Super Admin' || r === 'Promoteur'){
+    const nbEcoles = new Set(eleves().map(e=>e.ecole)).size;
+    const tousEcoles = new Set([...ecoles().map(e=>e.nom), ...eleves().map(e=>e.ecole)]).size;
+    html += '<div class="grid g4" style="margin-bottom:18px">';
+    html += statCard(eleves().length,'Total élèves','');
+    html += statCard(users().length,'Total utilisateurs','');
+    html += statCard(eleves().length? new Set(eleves().map(e=>e.ecole)).size:0,'Écoles actives','g');
+    html += statCard(paiements().reduce((s,p)=>s+(Number(p.montant)||0),0),'Total encaissé (FCFA)','g');
+    html += '</div>';
+    html += '<div class="card"><h3>Écoles</h3>';
+    if(eleves().length===0){
+      html += '<div class="empty">Aucune donnée disponible. Les chiffres apparaîtront dès la création d\'écoles et d\'élèves.</div>';
+    } else {
+      const parEcole = {};
+      eleves().forEach(e=>{ parEcole[e.ecole]=(parEcole[e.ecole]||0)+1; });
+      html += '<table><thead><tr><th>École</th><th>Élèves</th><th>Utilisateurs</th></tr></thead><tbody>';
+      Object.keys(parEcole).sort().forEach(n=>{
+        const nbU = users().filter(u=>u.ecole===n).length;
+        html += '<tr><td>'+esc(n)+'</td><td>'+parEcole[n]+'</td><td>'+nbU+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+  }
+
+  else if(r === 'Directeur' || r === 'Promoteur'){
+    const mesEleves = elevesVisibles();
+    const mesProfs = users().filter(u=>u.ecole===S.user.ecole && u.role==='Enseignant').length;
+    const classes = new Set(mesEleves.map(e=>e.classe)).size;
+    html += '<div class="grid g4" style="margin-bottom:18px">';
+    html += statCard(mesEleves.length,'Total élèves','');
+    html += statCard(mesProfs,'Total enseignants','');
+    html += statCard(classes,'Total classes','g');
+    html += statCard(mesEleves.length?0:0,'Taux présence','g'); // pas de module présence Phase1 => 0
+    html += '</div>';
+    html += '<div class="alerte">Taux de présence : module de présence prévu en Phase ultérieure. Affiché à 0 tant qu\'aucune donnée de présence n\'est enregistrée.</div>';
+    html += '<div class="card"><h3>Élèves par classe</h3>';
+    if(mesEleves.length===0){ html += '<div class="empty">Aucun élève inscrit dans votre établissement.</div>'; }
+    else {
+      const parClasse = {};
+      CLASSES.forEach(c=>parClasse[c]=0);
+      mesEleves.forEach(e=>{ parClasse[e.classe]=(parClasse[e.classe]||0)+1; });
+      html += '<table><thead><tr><th>Classe</th><th>Effectif</th></tr></thead><tbody>';
+      CLASSES.forEach(c=>{ html += '<tr><td>'+c+'</td><td>'+parClasse[c]+'</td></tr>'; });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+  }
+
+  else if(r === 'Secrétaire' || r === 'Surveillant'){
+    const mesEleves = elevesVisibles();
+    const mesPaiements = paiementsVisibles();
+    html += '<div class="grid g3" style="margin-bottom:18px">';
+    html += statCard(mesEleves.length,'Élèves inscrits','');
+    html += statCard(mesEleves.filter(e=>e.date===today()).length,'Inscriptions du jour','g');
+    html += statCard(mesPaiements.length,'Paiements enregistrés','g');
+    html += '</div>';
+    html += '<div class="card"><h3>Derniers élèves</h3>';
+    if(mesEleves.length===0){ html += '<div class="empty">Aucun élève inscrit.</div>'; }
+    else {
+      html += '<table><thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>Date</th></tr></thead><tbody>';
+      mesEleves.slice(-10).reverse().forEach(e=>{
+        html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom)+' '+esc(e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(e.date)+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+  }
+
+  else if(r === 'Comptable'){
+    const mesPaiements = paiementsVisibles();
+    const mesEleves = elevesVisibles();
+    const total = mesPaiements.reduce((s,p)=>s+(Number(p.montant)||0),0);
+    const jour = mesPaiements.filter(p=>p.date===today()).reduce((s,p)=>s+(Number(p.montant)||0),0);
+    html += '<div class="grid g3" style="margin-bottom:18px">';
+    html += statCard(mesEleves.length,'Élèves','');
+    html += statCard(fmtFCFA(total),'Total encaissé','g');
+    html += statCard(fmtFCFA(jour),'Caisse du jour','g');
+    html += '</div>';
+    html += '<div class="alerte">Accédez au module <b>Finances</b> pour enregistrer un paiement, imprimer un reçu, suivre les impayés et la caisse.</div>';
+  }
+
+  else if(r === 'Enseignant'){
+    const mesEleves = elevesVisibles();
+    const mesClasses = [...new Set(mesEleves.map(e=>e.classe))];
+    html += '<div class="grid g3" style="margin-bottom:18px">';
+    html += statCard(mesClasses.length,'Mes classes','');
+    html += statCard(mesEleves.length,'Mes élèves','');
+    html += statCard(0,'Notes saisies','g');
+    html += '</div>';
+    html += '<div class="alerte">Le module de notes sera complété dans une phase ultérieure. Seuls les effectifs réels sont affichés.</div>';
+    html += '<div class="card"><h3>Mes classes</h3>';
+    if(mesClasses.length===0){ html += '<div class="empty">Aucune classe ne vous est encore affectée.</div>'; }
+    else {
+      html += '<table><thead><tr><th>Classe</th><th>Effectif</th></tr></thead><tbody>';
+      mesClasses.forEach(c=>{
+        html += '<tr><td>'+esc(c)+'</td><td>'+mesEleves.filter(e=>e.classe===c).length+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+  }
+
+  else if(r === 'Parent'){
+    const mesEnfants = elevesVisibles();
+    html += '<div class="grid g2" style="margin-bottom:18px">';
+    html += statCard(mesEnfants.length,'Mes enfants','');
+    html += statCard(paiementsVisibles().reduce((s,p)=>s+(Number(p.montant)||0),0),'Total payé (FCFA)','g');
+    html += '</div>';
+    html += '<div class="card"><h3>Mes enfants</h3>';
+    if(mesEnfants.length===0){ html += '<div class="empty">Aucun enfant rattaché à votre compte. Contactez l\'administration.</div>'; }
+    else {
+      html += '<table><thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>École</th></tr></thead><tbody>';
+      mesEnfants.forEach(e=>{
+        html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom)+' '+esc(e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(e.ecole)+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+  }
+
+  else if(r === 'Élève'){
+    const moi = elevesVisibles();
+    html += '<div class="grid g2" style="margin-bottom:18px">';
+    html += statCard(moi.length?moi[0].classe:'—','Ma classe','');
+    html += statCard(paiementsVisibles().reduce((s,p)=>s+(Number(p.montant)||0),0),'Total payé','g');
+    html += '</div>';
+    html += '<div class="alerte">Emploi du temps et notes détaillées : phases ultérieures. Aucune donnée fictive n\'est affichée.</div>';
+  }
+
+  return html;
+}
+
+function statCard(val, label, couleur){
+  return '<div class="stat '+(couleur||'')+'"><div class="k">'+esc(val)+'</div><div class="l">'+esc(label)+'</div></div>';
+}
+
+/* =========================================================================
+   PAGE ÉCOLES (Super Admin)
+   ========================================================================= */
+function pageEcoles(){
+  const list = ecoles();
+  let html = '<div class="page-title">Écoles</div><div class="page-sub">Gestion des établissements de la plateforme</div>';
+  html += '<div class="card"><h3>Créer une école</h3>';
+  html += '<div class="grid g3">';
+  html += '<div class="champ"><label>Nom de l\'école</label><input id="ecNom" placeholder="Ex: École Les Pédagogues"></div>';
+  html += '<div class="champ"><label>Mode</label><select id="ecMode"><option value="Privé">Privé (pédagogie + finances)</option><option value="Public">Public (pédagogie + stats, sans finances)</option></select></div>';
+  html += '<div class="champ"><label>&nbsp;</label><button class="btn btn-v" onclick="creerEcole()">Créer l\'école</button></div>';
+  html += '</div></div>';
+
+  html += '<div class="card"><h3>Établissements enregistrés ('+list.length+')</h3>';
+  if(list.length===0){
+    html += '<div class="empty">Aucune école créée pour le moment.</div>';
+  } else {
+    html += '<table><thead><tr><th>Nom</th><th>Mode</th><th>Élèves</th><th>Date</th></tr></thead><tbody>';
+    list.forEach(e=>{
+      const nb = eleves().filter(x=>x.ecole===e.nom).length;
+      html += '<tr><td>'+esc(e.nom)+'</td><td><span class="tag '+(e.mode==='Privé'?'b':'g')+'">'+esc(e.mode)+'</span></td><td>'+nb+'</td><td>'+esc(e.date)+'</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function creerEcole(){
+  const nom = document.getElementById('ecNom').value.trim();
+  const mode = document.getElementById('ecMode').value;
+  if(!nom){ alert('Veuillez saisir le nom de l\'école.'); return; }
+  const list = ecoles();
+  if(list.some(e=>e.nom.toLowerCase()===nom.toLowerCase())){ alert('Cette école existe déjà.'); return; }
+  list.push({ id:uid(), nom:nom, mode:mode, date:today() });
+  sauverEcoles(list);
+  rendre();
+}
+
+/* =========================================================================
+   PAGE ÉLÈVES
+   ========================================================================= */
+function pageEleves(){
+  const r = S.user.role;
+  const peutAjouter = ['Super Admin','Promoteur','Directeur','Secrétaire'].includes(r);
+  const list = elevesVisibles();
+
+  let html = '<div class="page-title">Élèves</div><div class="page-sub">'+list.length+' élève(s) dans votre périmètre</div>';
+
+  if(peutAjouter){
+    html += '<div class="card"><h3>Ajouter un élève</h3>';
+    html += '<div class="grid g3">';
+    html += '<div class="champ"><label>Nom</label><input id="elNom"></div>';
+    html += '<div class="champ"><label>Prénom</label><input id="elPrenom"></div>';
+    html += '<div class="champ"><label>Date de naissance</label><input type="date" id="elNaissance"></div>';
+    html += '<div class="champ"><label>Sexe</label><select id="elSexe"><option>Fille</option><option>Garçon</option></select></div>';
+    html += '<div class="champ"><label>Classe</label><select id="elClasse">'+CLASSES.map(c=>'<option>'+c+'</option>').join('')+'</select></div>';
+    html += '<div class="champ"><label>Photo (optionnelle)</label><input type="file" id="elPhoto" accept="image/*" style="padding:7px"></div>';
+    if(r === 'Super Admin' || r === 'Promoteur'){
+      html += '<div class="champ"><label>École</label><select id="elEcole">'+ecoles().map(e=>'<option>'+esc(e.nom)+'</option>').join('')+'</select></div>';
+    }
+    html += '</div>';
+    html += '<button class="btn btn-v" onclick="ajouterEleve()">Enregistrer l\'élève</button>';
+    html += '<div class="muted" style="margin-top:8px">Matricule attribué automatiquement au format E360-001.</div>';
+    html += '</div>';
+  }
+
+  html += '<div class="card"><h3>Liste des élèves</h3>';
+  if(list.length===0){
+    html += '<div class="empty">Aucun élève enregistré pour le moment.</div>';
+  } else {
+    html += '<div class="toolbar"><input id="rechercheEleve" placeholder="Rechercher par nom, prénom ou matricule…" oninput="filtrerEleves()">';
+    html += '<button class="btn btn-o btn-sm" onclick="exporterCSV()">Exporter CSV</button></div>';
+    html += '<div style="overflow-x:auto"><table id="tabEleves"><thead><tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Sexe</th><th>Classe</th><th>École</th><th>Actions</th></tr></thead><tbody>';
+    list.forEach(e=>{
+      html += '<tr data-search="'+esc((e.nom+' '+e.prenom+' '+e.matricule).toLowerCase())+'">';
+      html += '<td>'+esc(e.matricule)+'</td><td>'+esc(e.nom)+'</td><td>'+esc(e.prenom)+'</td><td>'+esc(e.sexe)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(e.ecole)+'</td>';
+      html += '<td><button class="btn btn-o btn-sm" onclick="voirEleve(\''+e.id+'\')">Voir fiche</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function filtrerEleves(){
+  const q = document.getElementById('rechercheEleve').value.toLowerCase();
+  document.querySelectorAll('#tabEleves tbody tr').forEach(tr=>{
+    tr.style.display = tr.getAttribute('data-search').includes(q) ? '' : 'none';
+  });
+}
+
+function genererMatricule(){
+  const list = eleves();
+  let n = list.length + 1;
+  let mat = 'E360-' + String(n).padStart(3,'0');
+  while(list.some(e=>e.matricule === mat)){
+    n++;
+    mat = 'E360-' + String(n).padStart(3,'0');
+  }
+  return mat;
+}
+
+function ajouterEleve(){
+  const nom = document.getElementById('elNom').value.trim();
+  const prenom = document.getElementById('elPrenom').value.trim();
+  const naissance = document.getElementById('elNaissance').value;
+  const sexe = document.getElementById('elSexe').value;
+  const classe = document.getElementById('elClasse').value;
+  const ecoleSel = document.getElementById('elEcole');
+  const photoInput = document.getElementById('elPhoto');
+
+  if(!nom || !prenom){ alert('Nom et prénom sont obligatoires.'); return; }
+  if(!naissance){ alert('La date de naissance est obligatoire.'); return; }
+
+  const ecole = ecoleSel ? ecoleSel.value : S.user.ecole;
+  if(!ecole || ecole === '—'){ alert('Aucune école valide. Créez d\'abord une école.'); return; }
+
+  const finir = (photoData)=>{
+    const list = eleves();
+    list.push({
+      id: uid(),
+      matricule: genererMatricule(),
+      nom: nom, prenom: prenom,
+      naissance: naissance, sexe: sexe, classe: classe,
+      ecole: ecole, photo: photoData || '',
+      parentEmail: '', eleveEmail: '',
+      date: today()
+    });
+    sauverEleves(list);
+    rendre();
+  };
+
+  if(photoInput && photoInput.files && photoInput.files[0]){
+    const reader = new FileReader();
+    reader.onload = ev => finir(ev.target.result);
+    reader.readAsDataURL(photoInput.files[0]);
+  } else finir('');
+}
+
+function voirEleve(id){
+  const e = eleves().find(x=>x.id===id);
+  if(!e) return;
+  const mesPaiements = paiements().filter(p=>p.eleveId===id);
+  const totalPaye = mesPaiements.reduce((s,p)=>s+(Number(p.montant)||0),0);
+  let html = '<h3>Fiche élève</h3>';
+  html += '<div class="fiche-row"><span>Matricule</span><b>'+esc(e.matricule)+'</b></div>';
+  html += '<div class="fiche-row"><span>Nom complet</span><b>'+esc(e.nom+' '+e.prenom)+'</b></div>';
+  html += '<div class="fiche-row"><span>Date de naissance</span><b>'+esc(e.naissance||'—')+'</b></div>';
+  html += '<div class="fiche-row"><span>Sexe</span><b>'+esc(e.sexe)+'</b></div>';
+  html += '<div class="fiche-row"><span>Classe</span><b>'+esc(e.classe)+'</b></div>';
+  html += '<div class="fiche-row"><span>École</span><b>'+esc(e.ecole)+'</b></div>';
+  html += '<div class="fiche-row"><span>Total payé</span><b>'+fmtFCFA(totalPaye)+'</b></div>';
+  if(e.photo){ html += '<div style="margin-top:12px"><img src="'+e.photo+'" style="max-width:120px;border-radius:8px"></div>'; }
+  html += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button></div>';
+  ouvrirModal(html);
+}
+
+function exporterCSV(){
+  const list = elevesVisibles();
+  const lignes = ['Matricule,Nom,Prenom,Naissance,Sexe,Classe,Ecole,Date'];
+  list.forEach(e=>{
+    lignes.push([e.matricule,e.nom,e.prenom,e.naissance,e.sexe,e.classe,e.ecole,e.date]
+      .map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','));
+  });
+  const blob = new Blob(["\uFEFF"+lignes.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'eleves_education360_'+today()+'.csv';
+  a.click();
+}
+
+/* =========================================================================
+   PAGE FINANCES
+   ========================================================================= */
+function pageFinances(){
+  if(!ROLES_FINANCE.includes(S.user.role)){
+    return '<div class="alerte r">Accès refusé. Le module Finances est réservé à l\'Administration, au Promoteur, au Directeur et au Comptable.</div>';
+  }
+
+  const listeEleves = elevesVisibles();
+  const listePaiements = paiementsVisibles();
+  const listeDepenses = depensesVisibles();
+  const fraisParNiveau = frais();
+
+  let html = '<div class="page-title">Finances</div><div class="page-sub">Frais, paiements, reçus, suivi et caisse — données réelles</div>';
+
+  /* ----- Barème frais ----- */
+  html += '<div class="card"><h3>Frais par niveau (FCFA)</h3>';
+  html += '<div style="overflow-x:auto"><table><thead><tr><th>Classe</th><th>Inscription</th><th>Mensualité</th><th></th></tr></thead><tbody>';
+  CLASSES.forEach(cl=>{
+    const f = fraisParNiveau[cl] || {inscription:0, mensualite:0};
+    html += '<tr><td>'+cl+'</td>';
+    html += '<td><input type="number" min="0" value="'+(f.inscription||0)+'" id="fraisI_'+cl+'" style="max-width:120px"></td>';
+    html += '<td><input type="number" min="0" value="'+(f.mensualite||0)+'" id="fraisM_'+cl+'" style="max-width:120px"></td>';
+    html += '<td></td></tr>';
+  });
+  html += '</tbody></table></div>';
+  html += '<div style="margin-top:12px"><button class="btn btn-p" onclick="sauverFrais()">Enregistrer les frais</button></div>';
+  html += '</div>';
+
+  /* ----- Enregistrer paiement ----- */
+  html += '<div class="card"><h3>Enregistrer un paiement</h3>';
+  if(listeEleves.length===0){
+    html += '<div class="empty">Aucun élève dans votre périmètre. Ajoutez un élève avant d\'enregistrer un paiement.</div>';
+  } else {
+    html += '<div class="grid g2">';
+    html += '<div class="champ"><label>Élève</label><select id="payEleve">'+listeEleves.map(e=>'<option value="'+e.id+'">'+esc(e.matricule+' — '+e.nom+' '+e.prenom+' ('+e.classe+')')+'</option>').join('')+'</select></div>';
+    html += '<div class="champ"><label>Type</label><select id="payType"><option>Inscription</option><option>Mensualité</option><option>Autre</option></select></div>';
+    html += '<div class="champ"><label>Mode</label><select id="payMode"><option>Espèces</option><option>Wave</option><option>Orange Money</option></select></div>';
+    html += '<div class="champ"><label>Montant (FCFA)</label><input type="number" min="0" id="payMontant" placeholder="0"></div>';
+    html += '<div class="champ"><label>Date</label><input type="date" id="payDate" value="'+today()+'"></div>';
+    html += '</div>';
+    html += '<button class="btn btn-v" onclick="enregistrerPaiement()">Enregistrer le paiement</button>';
+  }
+  html += '</div>';
+
+  /* ----- Suivi Dû / Payé / Reste ----- */
+  html += '<div class="card"><h3>Suivi des paiements par élève</h3>';
+  if(listeEleves.length===0){
+    html += '<div class="empty">Aucun élève à suivre.</div>';
+  } else {
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Progression</th></tr></thead><tbody>';
+    listeEleves.forEach(e=>{
+      const f = fraisParNiveau[e.classe] || {inscription:0,mensualite:0};
+      const du = (Number(f.inscription)||0) + (Number(f.mensualite)||0)*9; // année scolaire : inscription + 9 mensualités
+      const paye = listePaiements.filter(p=>p.eleveId===e.id).reduce((s,p)=>s+(Number(p.montant)||0),0);
+      const reste = Math.max(0, du - paye);
+      let statut='À jour', cls='g', pct=du>0?Math.min(100,Math.round(paye/du*100)):0;
+      if(du>0 && paye===0){ statut='En retard'; cls='r'; }
+      else if(paye>0 && reste>0){ statut='Partiel'; cls='o'; }
+      else if(du>0 && reste===0){ statut='À jour'; cls='g'; }
+      if(du===0){ statut='—'; cls='b'; pct=0; }
+      html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td>';
+      html += '<td>'+fmtFCFA(du)+'</td><td>'+fmtFCFA(paye)+'</td><td>'+fmtFCFA(reste)+'</td>';
+      html += '<td><span class="tag '+cls+'">'+statut+'</span></td>';
+      html += '<td style="min-width:110px"><div class="bar"><i style="width:'+pct+'%;background:'+(cls==='g'?'var(--vert)':cls==='o'?'var(--orange)':'var(--rouge)')+'"></i></div><div class="muted">'+pct+'%</div></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  /* ----- Impayés ----- */
+  html += '<div class="card"><h3>Liste des impayés</h3>';
+  const impayes = [];
+  listeEleves.forEach(e=>{
+    const f = fraisParNiveau[e.classe] || {inscription:0,mensualite:0};
+    const du = (Number(f.inscription)||0) + (Number(f.mensualite)||0)*9;
+    const paye = listePaiements.filter(p=>p.eleveId===e.id).reduce((s,p)=>s+(Number(p.montant)||0),0);
+    if(du>0 && du>paye) impayes.push({e, du, paye, reste:du-paye});
+  });
+  if(impayes.length===0){ html += '<div class="empty">Aucun impayé dans votre périmètre.</div>'; }
+  else {
+    html += '<table><thead><tr><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th></tr></thead><tbody>';
+    impayes.forEach(x=>{
+      html += '<tr><td>'+esc(x.e.nom+' '+x.e.prenom)+'</td><td>'+esc(x.e.classe)+'</td><td>'+fmtFCFA(x.du)+'</td><td>'+fmtFCFA(x.paye)+'</td><td style="color:var(--rouge);font-weight:700">'+fmtFCFA(x.reste)+'</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+
+  /* ----- Caisse du jour ----- */
+  const jour = listePaiements.filter(p=>p.date===today());
+  const totalJour = jour.reduce((s,p)=>s+(Number(p.montant)||0),0);
+  const parMode = { 'Espèces':0, 'Wave':0, 'Orange Money':0 };
+  jour.forEach(p=>{ parMode[p.mode] = (parMode[p.mode]||0) + (Number(p.montant)||0); });
+  html += '<div class="card"><h3>Caisse du jour ('+today()+')</h3>';
+  html += '<div class="grid g4" style="margin-bottom:12px">';
+  html += statCard(fmtFCFA(totalJour),'Total du jour','g');
+  html += statCard(fmtFCFA(parMode['Espèces']),'Espèces','');
+  html += statCard(fmtFCFA(parMode['Wave']),'Wave','');
+  html += statCard(fmtFCFA(parMode['Orange Money']),'Orange Money','');
+  html += '</div>';
+  if(jour.length===0){ html += '<div class="empty">Aucun paiement enregistré aujourd\'hui.</div>'; }
+  else {
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>N° Reçu</th><th>Élève</th><th>Type</th><th>Mode</th><th>Montant</th><th>Reçu</th></tr></thead><tbody>';
+    jour.forEach(p=>{
+      const e = eleves().find(x=>x.id===p.eleveId);
+      html += '<tr><td>'+esc(p.recu)+'</td><td>'+esc(e?(e.nom+' '+e.prenom):'—')+'</td><td>'+esc(p.type)+'</td><td>'+esc(p.mode)+'</td><td>'+fmtFCFA(p.montant)+'</td>';
+      html += '<td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">Voir / Imprimer</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  /* ----- Dépenses ----- */
+  html += '<div class="card"><h3>Dépenses</h3>';
+  html += '<div class="grid g3">';
+  html += '<div class="champ"><label>Date</label><input type="date" id="depDate" value="'+today()+'"></div>';
+  html += '<div class="champ"><label>Libellé</label><input id="depLibelle" placeholder="Ex: Achat craies"></div>';
+  html += '<div class="champ"><label>Catégorie</label><select id="depCat"><option>Salaires</option><option>Fournitures</option><option>Maintenance</option><option>Autre</option></select></div>';
+  html += '<div class="champ"><label>Montant (FCFA)</label><input type="number" min="0" id="depMontant"></div>';
+  html += '<div class="champ"><label>&nbsp;</label><button class="btn btn-p" onclick="ajouterDepense()">Ajouter la dépense</button></div>';
+  html += '</div>';
+  if(listeDepenses.length===0){
+    html += '<div class="empty">Aucune dépense enregistrée.</div>';
+  } else {
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Montant</th></tr></thead><tbody>';
+    listeDepenses.slice().reverse().forEach(d=>{
+      html += '<tr><td>'+esc(d.date)+'</td><td>'+esc(d.libelle)+'</td><td>'+esc(d.categorie)+'</td><td>'+fmtFCFA(d.montant)+'</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  return html;
+}
+
+function sauverFrais(){
+  const f = {};
+  CLASSES.forEach(cl=>{
+    f[cl] = {
+      inscription: Number(document.getElementById('fraisI_'+cl).value)||0,
+      mensualite: Number(document.getElementById('fraisM_'+cl).value)||0
+    };
+  });
+  sauverFraisObj(f);
+  alert('Frais enregistrés.');
+  rendre();
+}
+function sauverFraisObj(f){ ecrire(LS.frais, f); }
+
+function enregistrerPaiement(){
+  const eleveId = document.getElementById('payEleve').value;
+  const type = document.getElementById('payType').value;
+  const mode = document.getElementById('payMode').value;
+  const montant = Number(document.getElementById('payMontant').value);
+  const date = document.getElementById('payDate').value;
+
+  if(!eleveId){ alert('Choisissez un élève.'); return; }
+  if(!montant || montant<=0){ alert('Saisissez un montant valide.'); return; }
+  if(!date){ alert('Saisissez la date.'); return; }
+
+  const e = eleves().find(x=>x.id===eleveId);
+  if(!e){ alert('Élève introuvable.'); return; }
+
+  const list = paiements();
+  const num = 'R' + (list.length+1).toString().padStart(4,'0');
+  const p = {
+    id: uid(), eleveId: eleveId, eleveNom: e.nom+' '+e.prenom, classe: e.classe,
+    ecole: e.ecole, type: type, mode: mode, montant: montant, date: date,
+    recu: num, saisiPar: S.user.email, dateSaisie: today()
+  };
+  list.push(p);
+  sauverPaiements(list);
+  alert('Paiement enregistré. Reçu N° '+num+' généré.');
+  rendre();
+}
+
+function voirRecu(paiementId){
+  const p = paiements().find(x=>x.id===paiementId);
+  if(!p) return;
+  let html = '<h3>Reçu de paiement</h3>';
+  html += '<div id="zonePrint"><div class="reçu">';
+  html += '<h4>ÉDUCATION 360</h4>';
+  html += '<div style="text-align:center;font-size:11px;margin-bottom:10px;color:#555">République du Sénégal · Ministère de l\'Éducation Nationale</div>';
+  html += '<div class="r-line"><span>N° Reçu</span><b>'+esc(p.recu)+'</b></div>';
+  html += '<div class="r-line"><span>École</span><b>'+esc(p.ecole)+'</b></div>';
+  html += '<div class="r-line"><span>Élève</span><b>'+esc(p.eleveNom)+'</b></div>';
+  html += '<div class="r-line"><span>Classe</span><b>'+esc(p.classe)+'</b></div>';
+  html += '<div class="r-line"><span>Type</span><b>'+esc(p.type)+'</b></div>';
+  html += '<div class="r-line"><span>Mode</span><b>'+esc(p.mode)+'</b></div>';
+  html += '<div class="r-line"><span>Date</span><b>'+esc(p.date)+'</b></div>';
+  html += '<div class="r-line" style="border-top:2px solid var(--bleu);margin-top:8px;padding-top:10px"><span>Montant</span><b style="font-size:16px">'+fmtFCFA(p.montant)+'</b></div>';
+  html += '<div style="text-align:center;font-size:10px;color:#777;margin-top:12px">Ce reçu est généré automatiquement par ÉDUCATION 360.</div>';
+  html += '</div></div>';
+  html += '<div class="actions no-print">';
+  html += '<button class="btn btn-o" onclick="fermerModal()">Fermer</button>';
+  html += '<button class="btn btn-p" onclick="window.print()">Imprimer / PDF</button>';
+  html += '</div>';
+  ouvrirModal(html);
+}
+
+function ajouterDepense(){
+  const date = document.getElementById('depDate').value;
+  const libelle = document.getElementById('depLibelle').value.trim();
+  const categorie = document.getElementById('depCat').value;
+  const montant = Number(document.getElementById('depMontant').value);
+  if(!date || !libelle || !montant || montant<=0){ alert('Tous les champs de dépense sont obligatoires.'); return; }
+  const list = depenses();
+  list.push({ id:uid(), date:date, libelle:libelle, categorie:categorie, montant:montant, ecole:S.user.ecole, saisiPar:S.user.email });
+  sauverDepenses(list);
+  rendre();
+}
+
+/* =========================================================================
+   PAGE COMPTES (Super Admin / Directeur / Promoteur)
+   ========================================================================= */
+function pageComptes(){
+  if(!['Super Admin','Directeur','Promoteur'].includes(S.user.role)){
+    return '<div class="alerte r">Accès refusé.</div>';
+  }
+  const peutCreer = ['Super Admin','Directeur','Promoteur'].includes(S.user.role);
+  const list = users().filter(u=>{
+    if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return true;
+    return u.ecole === S.user.ecole;
+  });
+
+  let html = '<div class="page-title">Comptes utilisateurs</div><div class="page-sub">'+list.length+' compte(s)</div>';
+
+  if(peutCreer){
+    html += '<div class="card"><h3>Créer un compte</h3>';
+    html += '<div class="grid g2">';
+    html += '<div class="champ"><label>Nom complet</label><input id="cuNom"></div>';
+    html += '<div class="champ"><label>Email</label><input type="email" id="cuEmail" placeholder="ex: directeur@ecole.sn"></div>';
+    html += '<div class="champ"><label>Mot de passe temporaire (6 caractères min)</label><input id="cuPass" placeholder="••••••"></div>';
+    html += '<div class="champ"><label>Rôle</label><select id="cuRole">'+ROLES.filter(r=>r!=='Super Admin' || S.user.role==='Super Admin').map(r=>'<option>'+r+'</option>').join('')+'</select></div>';
+    if(S.user.role === 'Super Admin'){
+      html += '<div class="champ"><label>École</label><select id="cuEcole"><option value="—">— (Super Admin / Promoteur)</option>'+ecoles().map(e=>'<option>'+esc(e.nom)+'</option>').join('')+'</select></div>';
+    } else {
+      html += '<div class="champ"><label>École</label><input id="cuEcole" value="'+esc(S.user.ecole)+'" disabled></div>';
+    }
+    html += '</div>';
+    html += '<button class="btn btn-v" onclick="creerCompte()">Créer le compte</button>';
+    html += '</div>';
+  }
+
+  html += '<div class="card"><h3>Comptes créés</h3>';
+  if(list.length===0){ html += '<div class="empty">Aucun compte.</div>'; }
+  else {
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>École</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
+    list.forEach(u=>{
+      html += '<tr><td>'+esc(u.nom)+'</td><td>'+esc(u.email)+'</td><td>'+esc(u.role)+'</td><td>'+esc(u.ecole)+'</td><td>'+esc(u.date)+'</td>';
+      html += '<td><span class="tag '+(u.statut==='Actif'?'g':'r')+'">'+esc(u.statut)+'</span></td>';
+      html += '<td>';
+      html += '<button class="btn btn-o btn-sm" onclick="voirCompte(\''+u.id+'\')">Voir</button> ';
+      if(u.statut==='Actif' && u.email !== 'admin@education360.sn'){
+        html += '<button class="btn btn-r btn-sm" onclick="suppr(\''+esc(u.email)+'\')">Désactiver</button>';
+      }
+      html += '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function creerCompte(){
+  const nom = document.getElementById('cuNom').value.trim();
+  const email = document.getElementById('cuEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('cuPass').value;
+  const role = document.getElementById('cuRole').value;
+  const ecoleSel = document.getElementById('cuEcole');
+  const ecole = ecoleSel ? ecoleSel.value : S.user.ecole;
+
+  if(!nom){ alert('Le nom est obligatoire.'); return; }
+  if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ alert('Email invalide.'); return; }
+  if(!pass || pass.length < 6){ alert('Le mot de passe doit contenir au moins 6 caractères.'); return; }
+  if(users().some(u=>u.email.toLowerCase()===email)){ alert('Cet email existe déjà.'); return; }
+  if(role !== 'Super Admin' && role !== 'Promoteur' && (!ecole || ecole==='—')){
+    alert('Veuillez sélectionner une école.'); return;
+  }
+  if(S.user.role !== 'Super Admin' && ecole !== S.user.ecole){
+    alert('Vous ne pouvez créer des comptes que pour votre école.'); return;
+  }
+
+  const list = users();
+  list.push({ id:uid(), nom:nom, email:email, motdepasse:pass, role:role, ecole:ecole, statut:'Actif', date:today() });
+  sauverUsers(list);
+  alert('Compte créé.');
+  rendre();
+}
+
+function suppr(mail){
+  if(mail === 'admin@education360.sn'){ alert('Le compte Admin de secours ne peut pas être désactivé.'); return; }
+  if(!confirm('Désactiver ce compte ? L\'utilisateur ne pourra plus se connecter.')) return;
+  const list = users();
+  const u = list.find(x=>x.email === mail);
+  if(u){ u.statut = 'Inactif'; sauverUsers(list); }
+  rendre();
+}
+
+function voirCompte(id){
+  const u = users().find(x=>x.id===id);
+  if(!u) return;
+  let html = '<h3>Compte utilisateur</h3>';
+  html += '<div class="fiche-row"><span>Nom</span><b>'+esc(u.nom)+'</b></div>';
+  html += '<div class="fiche-row"><span>Email</span><b>'+esc(u.email)+'</b></div>';
+  html += '<div class="fiche-row"><span>Rôle</span><b>'+esc(u.role)+'</b></div>';
+  html += '<div class="fiche-row"><span>École</span><b>'+esc(u.ecole)+'</b></div>';
+  html += '<div class="fiche-row"><span>Statut</span><b>'+esc(u.statut)+'</b></div>';
+  html += '<div class="fiche-row"><span>Date de création</span><b>'+esc(u.date)+'</b></div>';
+  html += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button></div>';
+  ouvrirModal(html);
+}
+
+/* =========================================================================
+   PAGE MES CLASSES (Enseignant)
+   ========================================================================= */
+function pageMesClasses(){
+  const list = elevesVisibles();
+  const classes = [...new Set(list.map(e=>e.classe))];
+  let html = '<div class="page-title">Mes classes</div><div class="page-sub">Vos effectifs réels — aucune donnée fictive</div>';
+  if(classes.length===0){ html += '<div class="empty">Aucune classe ne vous est affectée pour le moment.</div>'; }
+  else {
+    classes.forEach(c=>{
+      const elevesC = list.filter(e=>e.classe===c);
+      html += '<div class="card"><h3>Classe '+esc(c)+' — '+elevesC.length+' élève(s)</h3>';
+      html += '<table><thead><tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Sexe</th></tr></thead><tbody>';
+      elevesC.forEach(e=>{
+        html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom)+'</td><td>'+esc(e.prenom)+'</td><td>'+esc(e.sexe)+'</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+  }
+  return html;
+}
+
+/* =========================================================================
+   PAGE MON ESPACE (Parent / Élève)
+   ========================================================================= */
+function pageMonEspace(){
+  const list = elevesVisibles();
+  const r = S.user.role;
+  let html = '<div class="page-title">'+(r==='Parent'?'Mes enfants':'Mon espace')+'</div>';
+  if(list.length===0){
+    return html + '<div class="empty">Aucun élève rattaché à votre compte. Contactez l\'administration.</div>';
+  }
+
+  list.forEach(e=>{
+    const paye = paiementsVisibles().filter(p=>p.eleveId===e.id).reduce((s,p)=>s+(Number(p.montant)||0),0);
+    html += '<div class="card"><h3>'+esc(e.nom+' '+e.prenom)+' — '+esc(e.classe)+'</h3>';
+    html += '<div class="fiche-row"><span>Matricule</span><b>'+esc(e.matricule)+'</b></div>';
+    html += '<div class="fiche-row"><span>École</span><b>'+esc(e.ecole)+'</b></div>';
+    html += '<div class="fiche-row"><span>Total payé</span><b>'+fmtFCFA(paye)+'</b></div>';
+    html += '<div class="alerte" style="margin-top:12px">Notes et absences détaillées : modules prévus en phases ultérieures.</div>';
+    html += '</div>';
+  });
+  return html;
+}
+
+/* =========================================================================
+   MODAL
+   ========================================================================= */
+function ouvrirModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalBg').classList.add('on');
+}
+function fermerModal(){
+  document.getElementById('modalBg').classList.remove('on');
+  document.getElementById('modalBox').innerHTML = '';
+}
+document.getElementById('modalBg').addEventListener('click', function(e){
+  if(e.target === this) fermerModal();
+});
+
+/* =========================================================================
+   DÉMARRAGE
+   ========================================================================= */
+(function demarrer(){
+  // Toujours verrouiller : sans session valide => login uniquement
+  if(verifierSession()){
+    ouvrirApp();
+  } else {
+    afficherLogin();
+  }
+})();
+</script>
+</body>
+</html>
