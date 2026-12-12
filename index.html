@@ -232,6 +232,13 @@
   .vcols{box-sizing:border-box;padding-top:16px;}
   .vbar{position:relative;width:100%;height:100%;}
   .vbar i{position:absolute;left:50%;bottom:0;width:62%;max-width:22px;transform:translateX(-50%);background:var(--or);border-radius:4px 4px 0 0;}
+  .vcols{height:auto;}
+  .vcol{height:auto;}
+  .vcol.sel{background:rgba(212,175,55,.10);outline:none;}
+  .vbar{height:136px;}
+  .vlabels span.sel{background:var(--or);color:var(--bleu);border-radius:6px;}
+  .vlabels.vamts{margin-top:2px;}
+  .vlabels.vamts span{font-size:9px;font-weight:600;color:var(--bleu);}
   .vbar .vval{position:absolute;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--bleu);white-space:nowrap;line-height:1;padding-bottom:2px;}
   .vpair{display:flex;align-items:flex-end;gap:2px;height:100%;width:100%;justify-content:center;}
   .vpair i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0;min-height:0;}
@@ -1047,14 +1054,20 @@ function dashMoyennes(scope, trim){
 }
 
 /* Montants par mois Octobre→Juin pour tout le périmètre. N'utilise AUCUN filtre (ni Mois, ni Trimestre). */
-function dashFinancesParMois(sits, labels){
+function dashFinancesParMois(sits, labels, pays){
+  /* Calculé UNE SEULE FOIS par rendu, sans aucun filtre (ni Mois ni Trimestre).
+     encaisse = mensualités réglées pour le mois d'échéance + Cantine/Transport rattachés à ce mois. */
   return labels.map(lab=>{
     let du=0, paye=0;
     sits.forEach(s=>{
       const l = s.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===lab);
       if(l){ du += l.ech.montant; paye += l.paye; }
     });
-    return { label:lab, du:du, paye:paye, reste:du-paye };
+    let annexes = 0;
+    (pays||[]).forEach(p=>{
+      if((p.type==='Cantine' || p.type==='Transport') && p.mois===lab) annexes += mPaye(p);
+    });
+    return { label:lab, du:du, paye:paye, annexes:annexes, encaisse:paye+annexes, reste:Math.max(0, du-paye) };
   });
 }
 /* Bornes (AAAA-MM-JJ) d'un trimestre de l'année scolaire en cours : T1 Oct–Déc, T2 Jan–Mar, T3 Avr–Juin */
@@ -1090,8 +1103,8 @@ function dashDonnees(){
   scope.forEach(e=>{ if(!ayant.has(e.id)){ genererEcheances(e, ctx.ech); nouveau = true; } });
   if(nouveau) sauverEcheances(ctx.ech);
   const sits = scope.map(e=>situationEleve(e, ctx));
-  const parMois = dashFinancesParMois(sits, labels);   /* TOUS les mois Oct→Juin, indépendant du filtre Mois */
-  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, reste:0 };   /* filtre Mois : carte KPI uniquement */
+  const parMois = dashFinancesParMois(sits, labels, ctx.pay.filter(p=>ids.has(p.eleveId)));   /* TOUS les mois Oct→Juin, indépendant du filtre Mois */
+  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, annexes:0, encaisse:0, reste:0 };   /* filtre Mois : carte KPI uniquement */
 
   /* Présences */
   const pres = presencesE360().filter(p=>ids.has(p.eleveId));
@@ -1149,8 +1162,8 @@ function pageDashboard(){
   h += '<div class="kpi"><div class="kt"><span>Élèves total</span><span>👦</span></div><div class="kv">'+D.scope.length+'</div>'
      + '<div class="ks"><span>Filles <b>'+D.filles+'</b></span><span>Garçons <b>'+D.garcons+'</b></span></div>'
      + '<div class="kbar"><i style="width:'+pctDash(D.filles, D.scope.length)+'%"></i></div></div>';
-  h += '<div class="kpi"><div class="kt"><span>Argent du mois</span><span>💰</span></div><div class="kv">'+fmtFCFA(D.mm.paye).replace(' FCFA','')+' <small>FCFA</small></div>'
-     + '<div class="ks"><span>Encaissé <b>'+fmtFCFA(D.mm.paye)+'</b></span><span>Reste <b>'+fmtFCFA(D.mm.reste)+'</b></span><span>Taux <b>'+D.tauxMois+'%</b></span></div>'
+  h += '<div class="kpi"><div class="kt"><span>Argent du mois</span><span>💰</span></div><div class="kv">'+fmtFCFA(D.mm.encaisse).replace(' FCFA','')+' <small>FCFA</small></div>'
+     + '<div class="ks"><span>Encaissé <b>'+fmtFCFA(D.mm.encaisse)+'</b></span><span>Reste <b>'+fmtFCFA(D.mm.reste)+'</b></span><span>Taux <b>'+D.tauxMois+'%</b></span></div>'
      + '<div class="kbar"><i style="width:'+D.tauxMois+'%"></i></div></div>';
   h += '<div class="kpi"><div class="kt"><span>Présences aujourd\'hui</span><span>✅</span></div><div class="kv">'+D.tauxAuj+'<small>%</small></div>'
      + '<div class="ks"><span>Présents <b>'+D.nP+'</b></span><span>Absents <b>'+D.nA+'</b></span><span>Retards <b>'+D.nR+'</b></span></div>'
@@ -1175,16 +1188,18 @@ function pageDashboard(){
   h += '<div class="legende"><span style="--c:var(--bleu)">Garçons</span><span style="--c:var(--or)">Filles</span></div></div>';
 
   /* Finances : une barre = montant ENCAISSÉ du mois ; max = plus grand encaissé du graphique */
-  const maxF = Math.max(0, ...D.parMois.map(m=>m.paye));
+  const maxF = Math.max(0, ...D.parMois.map(m=>m.encaisse));
   h += '<div class="card"><h3>Finances par mois <small>encaissé · tous les mois</small></h3><div class="vchart"><div class="vcols">';
   D.parMois.forEach(m=>{
-    const hp = dashPct(m.paye, maxF);
-    h += '<div class="vcol '+(m.label===D.mois?'sel':'')+'" title="'+esc(m.label)+' — encaissé '+fmtFCFA(m.paye)+' · reste '+fmtFCFA(m.reste)+'"><div class="vbar">'
-       + (hp>0 ? '<span class="vval" style="bottom:'+hp+'%">'+dashCourt(m.paye)+'</span><i style="height:'+hp+'%"></i>' : '')
+    const hp = dashPct(m.encaisse, maxF);
+    h += '<div class="vcol '+(m.label===D.mois?'sel':'')+'" title="'+esc(m.label)+' — encaissé '+fmtFCFA(m.encaisse)+' · reste '+fmtFCFA(m.reste)+'"><div class="vbar">'
+       + (hp>0 ? '<span class="vval" style="bottom:'+hp+'%">'+dashCourt(m.encaisse)+'</span><i style="height:'+hp+'%"></i>' : '')
        + '</div></div>';
   });
-  h += '</div><div class="vlabels">'+D.parMois.map(m=>'<span>'+moisCourt(m.label)+'</span>').join('')+'</div></div>';
-  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:#fdf6df">Mois sélectionné</span></div></div>';
+  h += '</div><div class="vlabels">'+D.parMois.map(m=>'<span class="'+(m.label===D.mois?'sel':'')+'">'+moisCourt(m.label)+'</span>').join('')+'</div>';
+  h += '<div class="vlabels vamts">'+D.parMois.map(m=>'<span>'+(m.encaisse>0 ? dashCourt(m.encaisse) : '–')+'</span>').join('')+'</div></div>';
+  h += '<div class="muted" style="margin-top:6px">Total encaissé sur les 9 mois : <b>'+fmtFCFA(D.parMois.reduce((t,m)=>t+m.encaisse,0))+'</b></div>';
+  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:var(--or);opacity:1">Mois sélectionné = étiquette dorée</span></div></div>';
 
   /* Présence : le taux est déjà un pourcentage (échelle 0–100) */
   h += '<div class="card"><h3>Présence par classe <small>'+esc(D.trim)+' · '+esc(D.bornes.txt)+'</small></h3>';
