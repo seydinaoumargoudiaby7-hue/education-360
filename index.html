@@ -203,6 +203,48 @@
     body.print-doc #zoneRecu, body.print-doc #zoneRecu *{visibility:visible;}
     body.print-doc .recu-a5{max-width:none;width:100%;border-radius:0;margin:0;}
   }
+
+  /* ===================== PHASE 6 : TABLEAU DE BORD DIRECTEUR ===================== */
+  .dash-filtres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .dash-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+  .kpi{background:linear-gradient(160deg,var(--bleu) 0%,var(--bleu2) 100%);color:#fff;border-radius:14px;padding:16px 16px 14px;box-shadow:var(--ombre);border-top:3px solid var(--or);min-width:0;}
+  .kpi .kt{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#e7dcb0;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .kpi .kv{font-size:30px;font-weight:800;color:var(--or);margin:6px 0 2px;line-height:1.1;word-break:break-word;}
+  .kpi .kv small{font-size:14px;color:#e7dcb0;font-weight:600;}
+  .kpi .ks{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#dbe6f3;margin-top:6px;}
+  .kpi .ks b{color:#fff;}
+  .kpi .kbar{height:6px;background:rgba(255,255,255,.18);border-radius:20px;overflow:hidden;margin-top:10px;}
+  .kpi .kbar i{display:block;height:100%;background:var(--or);border-radius:20px;}
+  .dash-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+  .dash-3 .card{margin-bottom:0;min-width:0;}
+  .dash-3 .card h3 small{font-weight:600;color:#8a9aab;font-size:11px;margin-left:4px;}
+  .hbar{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;}
+  .hbar .hl{width:44px;font-weight:700;color:var(--bleu);flex-shrink:0;}
+  .hbar .ht{flex:1;height:16px;background:var(--gris);border-radius:6px;overflow:hidden;display:flex;}
+  .hbar .ht i{display:block;height:100%;}
+  .hbar .hv{width:58px;text-align:right;font-weight:700;color:var(--bleu);flex-shrink:0;}
+  .legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#6b7c8f;margin-top:8px;}
+  .legende span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c,#999);}
+  .vchart{overflow-x:auto;padding-bottom:4px;}
+  .vcols{display:flex;align-items:flex-end;gap:6px;height:150px;min-width:300px;border-bottom:2px solid var(--gris2);padding:0 2px;}
+  .vcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border-radius:6px;min-width:0;}
+  .vcol.sel{background:#fdf6df;outline:1px solid var(--or);}
+  .vpair{display:flex;align-items:flex-end;gap:2px;height:100%;width:100%;justify-content:center;}
+  .vpair i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0;min-height:0;}
+  .vlabels{display:flex;gap:6px;min-width:300px;padding:0 2px;margin-top:4px;}
+  .vlabels span{flex:1;text-align:center;font-size:10px;font-weight:700;color:#6b7c8f;min-width:0;}
+  .dash-liste .rang{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--bleu);color:var(--or);font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0;}
+  .dash-liste .ligne{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed var(--gris2);font-size:13px;}
+  .dash-liste .ligne:last-of-type{border-bottom:none;}
+  .dash-liste .ligne .nom{display:flex;align-items:center;min-width:0;}
+  .dash-liste .ligne .nom div{min-width:0;}
+  .dash-liste .ligne .nom small{display:block;color:#8a9aab;font-size:11px;}
+  .dash-liste .ligne .val{font-weight:800;color:var(--bleu);text-align:right;white-space:nowrap;}
+  .dash-liste .ligne .val small{display:block;font-weight:500;color:#8a9aab;font-size:11px;}
+  .dash-liste .voir{margin-top:12px;}
+  @media(max-width:1100px){ .dash-kpi{grid-template-columns:repeat(2,1fr);} .dash-3{grid-template-columns:repeat(2,1fr);} }
+  @media(max-width:860px){ .dash-filtres{grid-template-columns:1fr;} .dash-3{grid-template-columns:1fr;} }
+  @media(max-width:560px){ .dash-kpi{grid-template-columns:1fr;} .kpi .kv{font-size:26px;} }
 </style>
 </head>
 <body>
@@ -249,7 +291,7 @@
 
 <script>
 /* =========================================================================
-   ÉDUCATION 360 — PHASE 1 + 2 + 3 + 4 + 5 (Finances complètes + Reçu PDF)
+   ÉDUCATION 360 — PHASE 1 à 6 (… + Finances/Reçu PDF + Tableau de bord Directeur)
    Autonome, sans CDN. Clés localStorage e360_
    ========================================================================= */
 
@@ -690,7 +732,8 @@ function ouvrirApp(){
 function construireNav(){
   const r = S.user.role;
   let items = [];
-  items.push({k:'accueil', t:'Accueil', i:'🏠'});
+  if(r === 'Directeur' || r === 'Super Admin') items.push({k:'accueil', t:'Tableau de bord', i:'📊'});
+  else items.push({k:'accueil', t:'Accueil', i:'🏠'});
   if(r === 'Super Admin'){ items.push({k:'ecoles', t:'Écoles', i:'🏫'}); }
   items.push({k:'eleves', t:'Élèves', i:'👦'});
   if(ROLES_FINANCE.includes(r)){ items.push({k:'finances', t:'Finances', i:'💰'}); }
@@ -772,6 +815,7 @@ function depensesVisibles(){
    ========================================================================= */
 function pageAccueil(){
   const r = S.user.role;
+  if(r === 'Directeur' || r === 'Super Admin') return pageDashboard();   /* PHASE 6 : tableau de bord = accueil */
   let html = '<div class="page-title">Bonjour, '+esc(S.user.nom)+'</div>';
   html += '<div class="page-sub">'+esc(r)+' · Établissement : '+esc(S.user.ecole)+'</div>';
 
@@ -931,6 +975,238 @@ function pageParentAccueil(){
   });
   html += '</div></div>';
   return html;
+}
+
+
+/* =========================================================================
+   PHASE 6 : TABLEAU DE BORD DIRECTEUR / SUPER ADMIN (page d'accueil)
+   Calculé en temps réel depuis e360_eleves, e360_notes, e360_presences,
+   e360_paiements (+ e360_echeances). HTML/CSS uniquement, sans librairie.
+   ========================================================================= */
+function trimestreCourantDash(){
+  const m = Number(today().slice(5,7));
+  if(m>=10 && m<=12) return 'T1';
+  if(m>=1 && m<=3) return 'T2';
+  return 'T3';
+}
+function pctDash(a, b){ return b>0 ? Math.round(a/b*100) : 0; }
+function moisCourt(label){ return String(label).split(' ')[0].slice(0,3); }
+
+/* Périmètre sécurisé : le Directeur est TOUJOURS limité à son école, quoi que contienne l'état de la page */
+function dashEcolesDisponibles(){
+  if(S.user.role==='Super Admin'){
+    return [...new Set(ecoles().map(e=>e.nom).concat(eleves().map(e=>e.ecole)))].filter(n=>n && n!=='—').sort();
+  }
+  return [S.user.ecole];
+}
+function dashEcoleActive(){
+  if(S.user.role!=='Super Admin') return S.user.ecole;
+  const v = window.__dashEcole;
+  return (v && v!=='*' && dashEcolesDisponibles().includes(v)) ? v : '*';
+}
+function dashEleves(){
+  const ec = dashEcoleActive();
+  if(S.user.role==='Super Admin') return ec==='*' ? eleves() : eleves().filter(e=>e.ecole===ec);
+  return eleves().filter(e=>e.ecole===S.user.ecole);
+}
+
+function dashMoyennes(scope, trim){
+  const notes = notesE360(), idx = {};
+  notes.forEach(n=>{
+    const k = n.eleveId+'|'+n.ecoleId+'|'+n.classeId+'|'+n.matiereId+'|'+n.trimestre;
+    if(!(k in idx)) idx[k] = n;
+  });
+  const matsCache = {}, res = {};
+  scope.forEach(e=>{
+    const ck = e.ecole+'|'+e.classe;
+    if(!matsCache[ck]) matsCache[ck] = getMatieresClasse(e.ecole, e.classe).filter(m=>m.active);
+    let tot=0, bar=0;
+    matsCache[ck].forEach(m=>{
+      const n = idx[e.id+'|'+e.ecole+'|'+e.classe+'|'+m.id+'|'+trim];
+      if(n && typeof n.note==='number'){ tot += n.note; bar += m.bareme; }
+    });
+    res[e.id] = bar>0 ? Math.round(tot/bar*1000)/100 : null;
+  });
+  return res;
+}
+
+function dashDonnees(){
+  const scope = dashEleves();
+  const ids = new Set(scope.map(e=>e.id));
+  const trim = window.__dashTrim || trimestreCourantDash();
+  const debut = anneeDebut(today());
+  const labels = MOIS_SCOLAIRES.map(m=>labelMois(m, debut));
+  let mois = window.__dashMois;
+  if(!labels.includes(mois)) mois = moisCourantLabel();
+  window.__dashTrim = trim; window.__dashMois = mois;
+
+  /* Élèves */
+  const filles = scope.filter(e=>e.sexe==='Fille').length;
+  const garcons = scope.filter(e=>e.sexe==='Garçon').length;
+  const classes = CLASSES_DEFAUT.concat([...new Set(scope.map(e=>e.classe))].filter(c=>c && !CLASSES_DEFAUT.includes(c)));
+  const parClasse = classes.map(c=>{
+    const l = scope.filter(e=>e.classe===c);
+    return { classe:c, total:l.length, f:l.filter(e=>e.sexe==='Fille').length, g:l.filter(e=>e.sexe==='Garçon').length };
+  });
+
+  /* Finances : échéances (mensualités) par mois, situation par élève */
+  const ctx = ctxFin();
+  let nouveau = false;
+  const ayant = new Set(ctx.ech.map(x=>x.eleveId));
+  scope.forEach(e=>{ if(!ayant.has(e.id)){ genererEcheances(e, ctx.ech); nouveau = true; } });
+  if(nouveau) sauverEcheances(ctx.ech);
+  const sits = scope.map(e=>situationEleve(e, ctx));
+  const parMois = labels.map(lab=>{
+    let du=0, paye=0;
+    sits.forEach(s=>{
+      const l = s.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===lab);
+      if(l){ du += l.ech.montant; paye += l.paye; }
+    });
+    return { label:lab, du:du, paye:paye, reste:du-paye };
+  });
+  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, reste:0 };
+
+  /* Présences */
+  const pres = presencesE360().filter(p=>ids.has(p.eleveId));
+  const auj = pres.filter(p=>p.date===today());
+  const nP = auj.filter(p=>p.statut==='Present').length;
+  const nA = auj.filter(p=>p.statut==='Absent').length;
+  const nR = auj.filter(p=>p.statut==='Retard').length;
+  const prefMois = isoDebutMois(mois).slice(0,7);
+  const presMois = pres.filter(p=>String(p.date||'').slice(0,7)===prefMois);
+  const presParClasse = classes.map(c=>{
+    const ids2 = new Set(scope.filter(e=>e.classe===c).map(e=>e.id));
+    const l = presMois.filter(p=>ids2.has(p.eleveId));
+    const ok = l.filter(p=>p.statut!=='Absent').length;
+    return { classe:c, n:l.length, taux:pctDash(ok, l.length) };
+  });
+
+  /* Notes */
+  const moys = dashMoyennes(scope, trim);
+  const notes = scope.filter(e=>moys[e.id]!==null).map(e=>({ e:e, moy:moys[e.id] }));
+  const moyEcole = notes.length ? Math.round(notes.reduce((s,x)=>s+x.moy,0)/notes.length*100)/100 : null;
+  const top = notes.slice().sort((a,b)=>b.moy-a.moy).slice(0,5);
+  const impayes = sits.filter(s=>s.resteEchu>0).sort((a,b)=>b.resteEchu-a.resteEchu || b.reste-a.reste).slice(0,5);
+  const absents = auj.filter(p=>p.statut==='Absent').map(p=>({ p:p, e:scope.find(x=>x.id===p.eleveId) })).filter(x=>x.e);
+
+  return { scope:scope, trim:trim, mois:mois, labels:labels, filles:filles, garcons:garcons, parClasse:parClasse,
+           parMois:parMois, mm:mm, tauxMois:pctDash(mm.paye, mm.du),
+           nP:nP, nA:nA, nR:nR, pointes:auj.length, tauxAuj:pctDash(nP+nR, auj.length),
+           presParClasse:presParClasse, moyEcole:moyEcole, nbNotes:notes.length, top:top, impayes:impayes, absents:absents };
+}
+
+function pageDashboard(){
+  if(!S.user) return '';
+  const r = S.user.role;
+  if(r!=='Directeur' && r!=='Super Admin') return '<div class="alerte r">Accès refusé.</div>';
+  const D = dashDonnees();
+  const ecolesDispo = dashEcolesDisponibles();
+  const ecoleSel = dashEcoleActive();
+  const portee = r==='Super Admin' ? (ecoleSel==='*' ? 'Toutes les écoles' : ecoleSel) : S.user.ecole;
+  let h = '<div class="page-title">Tableau de bord</div><div class="page-sub">'+esc(r)+' · '+esc(portee)+' · données en temps réel</div>';
+
+  /* ---- Filtres ---- */
+  h += '<div class="card"><div class="dash-filtres">';
+  if(r==='Super Admin'){
+    h += '<div class="champ"><label>École</label><select onchange="dashChanger(\'ecole\',this.value)"><option value="*" '+(ecoleSel==='*'?'selected':'')+'>Toutes les écoles</option>'
+      + ecolesDispo.map(n=>'<option '+(n===ecoleSel?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
+  } else {
+    h += '<div class="champ"><label>École</label><select disabled><option>'+esc(S.user.ecole)+'</option></select></div>';
+  }
+  h += '<div class="champ"><label>Trimestre</label><select onchange="dashChanger(\'trim\',this.value)">'+trimestres().map(t=>'<option '+(t===D.trim?'selected':'')+'>'+t+'</option>').join('')+'</select></div>';
+  h += '<div class="champ"><label>Mois</label><select onchange="dashChanger(\'mois\',this.value)">'+D.labels.map(l=>'<option '+(l===D.mois?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
+  h += '</div></div>';
+
+  /* ---- 4 KPI ---- */
+  h += '<div class="dash-kpi">';
+  h += '<div class="kpi"><div class="kt"><span>Élèves total</span><span>👦</span></div><div class="kv">'+D.scope.length+'</div>'
+     + '<div class="ks"><span>Filles <b>'+D.filles+'</b></span><span>Garçons <b>'+D.garcons+'</b></span></div>'
+     + '<div class="kbar"><i style="width:'+pctDash(D.filles, D.scope.length)+'%"></i></div></div>';
+  h += '<div class="kpi"><div class="kt"><span>Argent du mois</span><span>💰</span></div><div class="kv">'+fmtFCFA(D.mm.paye).replace(' FCFA','')+' <small>FCFA</small></div>'
+     + '<div class="ks"><span>Encaissé <b>'+fmtFCFA(D.mm.paye)+'</b></span><span>Reste <b>'+fmtFCFA(D.mm.reste)+'</b></span><span>Taux <b>'+D.tauxMois+'%</b></span></div>'
+     + '<div class="kbar"><i style="width:'+D.tauxMois+'%"></i></div></div>';
+  h += '<div class="kpi"><div class="kt"><span>Présences aujourd\'hui</span><span>✅</span></div><div class="kv">'+D.tauxAuj+'<small>%</small></div>'
+     + '<div class="ks"><span>Présents <b>'+D.nP+'</b></span><span>Absents <b>'+D.nA+'</b></span><span>Retards <b>'+D.nR+'</b></span></div>'
+     + '<div class="kbar"><i style="width:'+D.tauxAuj+'%"></i></div></div>';
+  h += '<div class="kpi"><div class="kt"><span>Moyenne générale · '+D.trim+'</span><span>🎓</span></div><div class="kv">'+(D.moyEcole===null?'0':D.moyEcole.toFixed(2))+'<small>/10</small></div>'
+     + '<div class="ks"><span>Élèves notés <b>'+D.nbNotes+'</b></span><span>sur <b>'+D.scope.length+'</b></span></div>'
+     + '<div class="kbar"><i style="width:'+Math.min(100,(D.moyEcole||0)*10)+'%"></i></div></div>';
+  h += '</div>';
+
+  /* ---- 3 graphiques ---- */
+  h += '<div class="dash-3">';
+
+  const maxC = Math.max(1, ...D.parClasse.map(c=>c.total));
+  h += '<div class="card"><h3>Élèves par classe</h3>';
+  D.parClasse.forEach(c=>{
+    h += '<div class="hbar"><span class="hl">'+esc(c.classe)+'</span><div class="ht" title="'+c.f+' filles · '+c.g+' garçons">'
+       + '<i style="width:'+(c.g/maxC*100)+'%;background:var(--bleu)"></i><i style="width:'+(c.f/maxC*100)+'%;background:var(--or)"></i></div><span class="hv">'+c.total+'</span></div>';
+  });
+  h += '<div class="legende"><span style="--c:var(--bleu)">Garçons</span><span style="--c:var(--or)">Filles</span></div></div>';
+
+  const maxF = Math.max(1, ...D.parMois.map(m=>m.du));
+  h += '<div class="card"><h3>Finances par mois <small>mensualités</small></h3><div class="vchart"><div class="vcols">';
+  D.parMois.forEach(m=>{
+    h += '<div class="vcol '+(m.label===D.mois?'sel':'')+'" title="'+esc(m.label)+' — encaissé '+fmtFCFA(m.paye)+' · reste '+fmtFCFA(m.reste)+'"><div class="vpair">'
+       + '<i style="height:'+(m.paye/maxF*100)+'%;background:var(--or)"></i><i style="height:'+(m.reste/maxF*100)+'%;background:#c9d3df"></i></div></div>';
+  });
+  h += '</div><div class="vlabels">'+D.parMois.map(m=>'<span>'+moisCourt(m.label)+'</span>').join('')+'</div></div>';
+  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:#c9d3df">Reste</span></div></div>';
+
+  h += '<div class="card"><h3>Présence par classe <small>'+esc(D.mois)+'</small></h3>';
+  D.presParClasse.forEach(c=>{
+    const col = c.n===0 ? '#c9d3df' : c.taux>=90 ? 'var(--vert)' : c.taux>=75 ? 'var(--or)' : 'var(--rouge)';
+    h += '<div class="hbar"><span class="hl">'+esc(c.classe)+'</span><div class="ht"><i style="width:'+c.taux+'%;background:'+col+'"></i></div><span class="hv">'+c.taux+'%</span></div>';
+  });
+  h += '<div class="legende"><span style="--c:var(--vert)">≥ 90%</span><span style="--c:var(--or)">≥ 75%</span><span style="--c:var(--rouge)">&lt; 75%</span></div></div>';
+  h += '</div>';
+
+  /* ---- 3 listes ---- */
+  h += '<div class="dash-3">';
+
+  h += '<div class="card dash-liste"><h3>🏆 Top 5 élèves · '+D.trim+'</h3>';
+  if(D.top.length===0) h += '<div class="empty">Aucune note pour ce trimestre.</div>';
+  D.top.forEach((x,i)=>{
+    h += '<div class="ligne"><div class="nom"><span class="rang">'+(i+1)+'</span><div>'+esc(x.e.prenom+' '+x.e.nom)+'<small>'+esc(x.e.classe)+(dashEcoleActive()==='*'?' · '+esc(x.e.ecole):'')+'</small></div></div><div class="val">'+x.moy.toFixed(2)+'<small>/10</small></div></div>';
+  });
+  h += '<div class="voir"><button class="btn btn-o btn-sm" onclick="dashVoirTout(\'eleves\')">Voir tout →</button></div></div>';
+
+  h += '<div class="card dash-liste"><h3>💸 Top 5 impayés</h3>';
+  if(D.impayes.length===0) h += '<div class="empty">Aucun impayé échu.</div>';
+  D.impayes.forEach((s,i)=>{
+    h += '<div class="ligne"><div class="nom"><span class="rang">'+(i+1)+'</span><div>'+esc(s.eleve.prenom+' '+s.eleve.nom)+'<small>'+esc(s.eleve.classe)+(dashEcoleActive()==='*'?' · '+esc(s.eleve.ecole):'')+'</small></div></div>'
+       + '<div class="val" style="color:var(--rouge)">'+fmtFCFA(s.resteEchu)+'<small>Reste total '+fmtFCFA(s.reste)+'</small></div></div>';
+  });
+  h += '<div class="voir"><button class="btn btn-o btn-sm" onclick="dashVoirTout(\'finances\')">Voir tout →</button></div></div>';
+
+  h += '<div class="card dash-liste"><h3>🚫 Absents aujourd\'hui ('+D.absents.length+')</h3>';
+  if(D.absents.length===0) h += '<div class="empty">Aucun absent enregistré aujourd\'hui.</div>';
+  D.absents.slice(0,8).forEach(x=>{
+    h += '<div class="ligne"><div class="nom"><div>'+esc(x.e.prenom+' '+x.e.nom)+'<small>'+esc(x.e.classe)+(dashEcoleActive()==='*'?' · '+esc(x.e.ecole):'')+'</small></div></div><div class="val"><span class="tag r">'+esc(x.p.motif||'Sans motif')+'</span></div></div>';
+  });
+  if(D.absents.length>8) h += '<div class="muted">+ '+(D.absents.length-8)+' autre(s)</div>';
+  h += '<div class="voir"><button class="btn btn-o btn-sm" onclick="dashVoirTout(\'presences\')">Voir tout →</button></div></div>';
+  h += '</div>';
+
+  h += '<div class="muted" style="margin-bottom:10px">Taux de présence : les retards comptent comme présents, calculé sur les élèves pointés. Finances du mois : mensualités de '+esc(D.mois)+' (hors inscription). Top impayés : classés par montant échu non payé.</div>';
+  return h;
+}
+
+function dashChanger(cle, v){
+  if(cle==='ecole' && S.user.role==='Super Admin') window.__dashEcole = v;
+  else if(cle==='trim') window.__dashTrim = v;
+  else if(cle==='mois') window.__dashMois = v;
+  rendre();
+}
+
+/* Voir tout : on transmet l'école filtrée aux pages cibles (Super Admin) */
+function dashVoirTout(page){
+  const ec = dashEcoleActive();
+  if(S.user.role==='Super Admin' && ec!=='*'){
+    window.__finEcole = ec; window.__finClasse = undefined; window.__finEleve = '';
+    window.__presEcole = ec; window.__presClasse = '';
+  }
+  aller(page);
 }
 
 /* =========================================================================
