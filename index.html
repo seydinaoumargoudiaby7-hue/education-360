@@ -167,6 +167,42 @@
     .no-print{display:none !important;}
     @page{size:A4 portrait;margin:8mm;}
   }
+
+  /* ===================== PHASE 5 : FINANCES + REÇU A5 ===================== */
+  .fin-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .fin-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .t-in{max-width:110px;}
+  .recu-prev{background:#eef2f7;border-radius:10px;padding:14px;}
+  .recu-a5{background:#fff;color:#0B1E36;font:12px/1.4 Arial,Helvetica,sans-serif;width:100%;max-width:148mm;margin:0 auto;border:2px solid #0B1E36;border-radius:4px;padding:7mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid;break-inside:avoid;}
+  .recu-a5 .rc-top{display:flex;justify-content:space-between;gap:8px;font-size:9px;text-transform:uppercase;line-height:1.4;border-bottom:2px solid #D4AF37;padding-bottom:6px;}
+  .recu-a5 .rc-top .r{text-align:right;}
+  .recu-a5 .rc-ecole{text-align:center;margin:8px 0 2px;font-size:17px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;}
+  .recu-a5 .rc-ville{text-align:center;font-size:11px;color:#41556b;}
+  .recu-a5 .rc-titre{margin:10px 0;background:#0B1E36;color:#D4AF37;text-align:center;padding:6px;font-weight:800;letter-spacing:2px;font-size:14px;}
+  .recu-a5 .rc-meta{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;}
+  .recu-a5 .rc-meta b{color:#0B1E36;}
+  .recu-a5 .rc-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted #9aabbb;font-size:12px;}
+  .recu-a5 .rc-row span{color:#41556b;}
+  .recu-a5 .rc-row b{text-align:right;}
+  .recu-a5 .rc-montant{margin:10px 0 6px;border:2px solid #D4AF37;background:#fdf6df;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;}
+  .recu-a5 .rc-reste{display:flex;justify-content:space-between;font-weight:700;font-size:13px;padding:4px 2px;color:#8a1f14;}
+  .recu-a5 .rc-sign{display:flex;justify-content:space-between;gap:12px;margin-top:10px;}
+  .recu-a5 .rc-sign>div{flex:1;text-align:center;font-size:10px;font-weight:700;}
+  .recu-a5 .rc-sign small{display:block;font-weight:400;color:#41556b;margin-top:2px;}
+  .recu-a5 .rc-box{height:20mm;border:1px dashed #0B1E36;border-radius:4px;margin-top:4px;}
+  .recu-a5 .rc-cachet{height:20mm;width:20mm;border:1.5px dashed #0B1E36;border-radius:50%;margin:4px auto 0;}
+  .recu-a5 .rc-foot{text-align:center;font-size:8.5px;color:#6b7c8f;margin-top:8px;}
+  .imp-print{font-family:Arial,Helvetica,sans-serif;color:#000;}
+  .imp-print h2{font-size:16px;margin-bottom:2px;color:#0B1E36;}
+  .imp-print p{font-size:11px;margin-bottom:10px;color:#41556b;}
+  #zoneRecu{display:none;}
+  @media(max-width:860px){ .fin-sel{grid-template-columns:1fr;} }
+  @media print{
+    body.print-doc #app, body.print-doc #login, body.print-doc .modal-bg{display:none !important;}
+    body.print-doc #zoneRecu{display:block !important;position:static;width:100%;}
+    body.print-doc #zoneRecu, body.print-doc #zoneRecu *{visibility:visible;}
+    body.print-doc .recu-a5{max-width:none;width:100%;border-radius:0;margin:0;}
+  }
 </style>
 </head>
 <body>
@@ -209,9 +245,11 @@
   <div class="modal" id="modalBox"></div>
 </div>
 
+<div id="zoneRecu"></div>
+
 <script>
 /* =========================================================================
-   ÉDUCATION 360 — PHASE 1 + 2 + 3 + 4 (Liaison Parent-Enfant)
+   ÉDUCATION 360 — PHASE 1 + 2 + 3 + 4 + 5 (Finances complètes + Reçu PDF)
    Autonome, sans CDN. Clés localStorage e360_
    ========================================================================= */
 
@@ -222,12 +260,14 @@ const LS = {
   matieres:'e360_matieres', reglagesBulletin:'e360_reglages_bulletin',
   verrous:'e360_verrous',
   presences:'e360_presences',
-  liensParent:'e360_liens_parent'
+  liensParent:'e360_liens_parent',
+  tarifs:'e360_tarifs',
+  echeances:'e360_echeances'
 };
 
 const ROLES = ['Super Admin','Promoteur','Directeur','Secrétaire','Comptable','Surveillant','Enseignant','Parent','Élève'];
 const CLASSES_DEFAUT = ['CI','CP','CE1','CE2','CM1','CM2'];
-const ROLES_FINANCE = ['Super Admin','Promoteur','Directeur','Comptable'];
+const ROLES_FINANCE = ['Super Admin','Promoteur','Directeur','Comptable','Caissier']; /* Comptable = caissier ; 'Caissier' pris en charge s'il est créé */
 const ROLES_NOTES = ['Super Admin','Promoteur','Directeur','Enseignant'];
 const ROLES_BULLETINS = ['Super Admin','Promoteur','Directeur','Enseignant','Parent','Élève'];
 const ROLES_REGLAGES = ['Super Admin','Promoteur','Directeur'];
@@ -293,6 +333,283 @@ function parentsDeLEleve(eleveId){
 
 function parentPeutVoirEleve(parentId, eleveId){
   return liensParent().some(l=>l.parentId===parentId && l.eleveId===eleveId);
+}
+
+
+/* =========================================================================
+   PHASE 5 : FINANCES COMPLÈTES + REÇU PDF
+   - e360_tarifs     : {ecoleId, classeId, inscription, mensualite, cantine, transport}
+   - e360_paiements  : un enregistrement = un versement (1 reçu)
+                       {id, eleveId, ecoleId, type, montant, montantPaye, resteAPayer,
+                        datePaiement, mois, mode, recuNumero, caissierId, ...}
+                       montant = montant de l'échéance visée, montantPaye = versé ce jour,
+                       resteAPayer = reste total de l'élève après ce versement.
+   - e360_echeances  : échéances générées à la création de l'élève (Inscription + Oct→Juin)
+   (ecoleId = nom de l'école et classeId = nom de la classe, comme en Phase 3)
+   ========================================================================= */
+const TYPES_PAIEMENT = ['Inscription','Mensualité','Cantine','Transport','Autre'];
+const MODES_PAIEMENT = ['Espèces','Wave','Orange Money','Virement'];
+const MOIS_SCOLAIRES = ['Octobre','Novembre','Décembre','Janvier','Février','Mars','Avril','Mai','Juin'];
+const MOIS_NUM = {'Octobre':10,'Novembre':11,'Décembre':12,'Janvier':1,'Février':2,'Mars':3,'Avril':4,'Mai':5,'Juin':6};
+const ROLES_TARIFS = ['Super Admin','Promoteur','Directeur'];
+
+function tarifsE360(){ return lire(LS.tarifs, []); }
+function sauverTarifs(t){ ecrire(LS.tarifs, t); }
+function echeancesE360(){ return lire(LS.echeances, []); }
+function sauverEcheances(x){ ecrire(LS.echeances, x); }
+
+/* Compatibilité : anciens paiements (montant = versé, date, recu) et nouveaux (montantPaye, datePaiement, recuNumero) */
+function mPaye(p){ return (p.montantPaye!==undefined && p.montantPaye!==null) ? (Number(p.montantPaye)||0) : (Number(p.montant)||0); }
+function pDate(p){ return p.datePaiement || p.date || ''; }
+function pRecu(p){ return p.recuNumero || p.recu || ''; }
+function fmtDate(iso){
+  if(!iso) return '—';
+  const a = String(iso).slice(0,10).split('-');
+  return a.length===3 ? a[2]+'/'+a[1]+'/'+a[0] : String(iso);
+}
+
+/* ---------- Calendrier scolaire ---------- */
+function anneeDebut(iso){
+  const s = String(iso || today());
+  const y = Number(s.slice(0,4)), m = Number(s.slice(5,7));
+  return m >= 7 ? y : y-1;
+}
+function labelMois(mois, debut){ return mois+' '+(MOIS_NUM[mois] >= 10 ? debut : debut+1); }
+function isoDebutMois(label){
+  const a = String(label).split(' ');
+  return a[1]+'-'+String(MOIS_NUM[a[0]]||1).padStart(2,'0')+'-01';
+}
+function moisCourantLabel(){
+  const d = today(), m = Number(d.slice(5,7)), debut = anneeDebut(d);
+  const nom = MOIS_SCOLAIRES.find(k=>MOIS_NUM[k]===m);
+  return labelMois(nom || 'Octobre', debut);
+}
+
+/* ---------- Tarifs ---------- */
+function tarifDe(ecole, classe){
+  const t = tarifsE360().find(x=>x.ecoleId===ecole && x.classeId===classe);
+  if(t) return { inscription:Number(t.inscription)||0, mensualite:Number(t.mensualite)||0, cantine:Number(t.cantine)||0, transport:Number(t.transport)||0, defini:true };
+  const f = frais()[classe];   /* ancien réglage Phase 1, gardé en secours */
+  if(f) return { inscription:Number(f.inscription)||0, mensualite:Number(f.mensualite)||0, cantine:0, transport:0, defini:false };
+  return { inscription:0, mensualite:0, cantine:0, transport:0, defini:false };
+}
+
+/* ---------- Échéances ---------- */
+function genererEcheances(e, liste){
+  const propre = !liste;
+  const all = liste || echeancesE360();
+  const t = tarifDe(e.ecole, e.classe);
+  const debut = anneeDebut(e.date);
+  let change = false;
+  const existe = (type, mois)=>all.some(x=>x.eleveId===e.id && x.type===type && x.mois===mois);
+  if(!existe('Inscription','')){
+    all.push({ id:uid(), eleveId:e.id, ecoleId:e.ecole, classeId:e.classe, type:'Inscription', mois:'', montant:t.inscription, ordre:0, anneeDebut:debut });
+    change = true;
+  }
+  MOIS_SCOLAIRES.forEach((m,i)=>{
+    const lab = labelMois(m, debut);
+    if(!existe('Mensualité', lab)){
+      all.push({ id:uid(), eleveId:e.id, ecoleId:e.ecole, classeId:e.classe, type:'Mensualité', mois:lab, montant:t.mensualite, ordre:i+1, anneeDebut:debut });
+      change = true;
+    }
+  });
+  if(change && propre) sauverEcheances(all);
+  return all;
+}
+
+/* Met à jour le montant des échéances qui n'ont encore reçu AUCUN paiement lié */
+function rafraichirEcheances(e, ctx){
+  genererEcheances(e, ctx.ech);
+  const t = tarifDe(e.ecole, e.classe);
+  ctx.ech.forEach(x=>{
+    if(x.eleveId!==e.id) return;
+    if(ctx.pay.some(p=>p.echeanceId===x.id)) return;
+    x.montant = x.type==='Inscription' ? t.inscription : t.mensualite;
+    x.classeId = e.classe; x.ecoleId = e.ecole;
+  });
+}
+
+function ctxFin(){ return { ech: echeancesE360(), pay: paiements() }; }
+
+/* ---------- Situation financière d'un élève ---------- */
+function situationEleve(e, ctx){
+  ctx = ctx || ctxFin();
+  if(!ctx.ech.some(x=>x.eleveId===e.id)){ genererEcheances(e, ctx.ech); sauverEcheances(ctx.ech); }
+  const ech = ctx.ech.filter(x=>x.eleveId===e.id).sort((a,b)=>a.ordre-b.ordre);
+  const pays = ctx.pay.filter(p=>p.eleveId===e.id);
+
+  const paye = {}; ech.forEach(x=>{ paye[x.id] = 0; });
+  const pool = { 'Inscription':0, 'Mensualité':0 };
+  let annexes = 0;
+  pays.forEach(p=>{
+    const m = mPaye(p);
+    if(p.echeanceId && paye[p.echeanceId]!==undefined) paye[p.echeanceId] += m;
+    else if(pool[p.type]!==undefined) pool[p.type] += m;      /* anciens paiements sans échéance liée */
+    else annexes += m;                                         /* Cantine / Transport / Autre */
+  });
+  ['Inscription','Mensualité'].forEach(t=>{
+    ech.filter(x=>x.type===t).forEach(x=>{
+      if(pool[t] <= 0) return;
+      const a = Math.min(Math.max(0, (Number(x.montant)||0) - paye[x.id]), pool[t]);
+      paye[x.id] += a; pool[t] -= a;
+    });
+    annexes += pool[t];
+  });
+
+  const auj = today();
+  let du=0, payeS=0, reste=0, resteEchu=0;
+  const lignes = ech.map(x=>{
+    const m = Number(x.montant)||0;
+    const py = Math.min(paye[x.id], m);
+    annexes += paye[x.id] - py;
+    const r = m - py;
+    const echu = x.type==='Inscription' || isoDebutMois(x.mois) <= auj;
+    du += m; payeS += py; reste += r; if(echu) resteEchu += r;
+    let st='À venir', cls='b';
+    if(m===0){ st='—'; }
+    else if(r===0){ st='Soldé'; cls='g'; }
+    else if(py>0){ st='Partiel'; cls='o'; }
+    else if(echu){ st='En retard'; cls='r'; }
+    return { ech:x, paye:py, reste:r, echu:echu, statut:st, cls:cls };
+  });
+
+  let statut='—', cls='b';
+  if(du>0){
+    if(resteEchu===0){ statut='Tout payé'; cls='g'; }
+    else if(payeS>0){ statut='Partiel'; cls='o'; }
+    else { statut='En retard'; cls='r'; }
+  }
+  return { eleve:e, lignes:lignes, du:du, paye:payeS, reste:reste, resteEchu:resteEchu, annexes:annexes,
+           pct: du>0 ? Math.min(100, Math.round(payeS/du*100)) : 0, statut:statut, cls:cls };
+}
+
+function barreProgression(pct, cls){
+  const col = cls==='g' ? 'var(--vert)' : cls==='o' ? 'var(--orange)' : cls==='r' ? 'var(--rouge)' : 'var(--bleu)';
+  return '<div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div>';
+}
+
+/* ---------- Droits ---------- */
+function financeAdmin(){ return S.user.role==='Super Admin' || S.user.role==='Promoteur'; }
+function peutGererFinanceEleve(e){
+  if(!ROLES_FINANCE.includes(S.user.role)) return false;
+  return financeAdmin() || e.ecole === S.user.ecole;
+}
+function peutVoirPaiement(p){
+  const r = S.user.role;
+  if(financeAdmin()) return true;
+  if(r==='Parent') return parentPeutVoirEleve(S.user.id, p.eleveId);
+  if(r==='Élève') return elevesVisibles().some(e=>e.id===p.eleveId);
+  if(ROLES_FINANCE.includes(r)) return (p.ecoleId || p.ecole) === S.user.ecole;
+  return false;
+}
+
+/* ---------- N° de reçu : REC-AAAA-NNN ---------- */
+function prochainRecu(){
+  const an = today().slice(0,4), pref = 'REC-'+an+'-';
+  let max = 0;
+  paiements().forEach(p=>{
+    const n = pRecu(p);
+    if(n.indexOf(pref)===0){ const v = parseInt(n.slice(pref.length),10); if(v>max) max=v; }
+  });
+  return pref + String(max+1).padStart(3,'0');
+}
+
+/* ---------- Enregistrement d'un paiement ---------- */
+function ouvrirFormPaiement(eleveId, typePre, moisPre){
+  const e = eleves().find(x=>x.id===eleveId);
+  if(!e || !peutGererFinanceEleve(e)){ alert('Accès refusé.'); return; }
+  const sit = situationEleve(e);
+  const mensu = sit.lignes.filter(l=>l.ech.type==='Mensualité');
+  const insc = sit.lignes.find(l=>l.ech.type==='Inscription');
+  let type = typePre;
+  if(!type) type = (insc && insc.reste>0) ? 'Inscription' : 'Mensualité';
+  let mois = moisPre;
+  if(!mois){ const m1 = mensu.find(l=>l.reste>0) || mensu[0]; mois = m1 ? m1.ech.mois : ''; }
+
+  let h = '<h3>Enregistrer un paiement</h3>';
+  h += '<div class="alerte">'+esc(e.prenom+' '+e.nom)+' — '+esc(e.classe)+' · Reste total : <b>'+fmtFCFA(sit.reste)+'</b></div>';
+  h += '<input type="hidden" id="fpEleve" value="'+e.id+'">';
+  h += '<div class="grid g2">';
+  h += '<div class="champ"><label>Type</label><select id="fpType" onchange="majFormPaiement()">'+TYPES_PAIEMENT.map(t=>'<option '+(t===type?'selected':'')+'>'+t+'</option>').join('')+'</select></div>';
+  h += '<div class="champ" id="fpMoisBox"><label>Mois</label><select id="fpMois" onchange="majFormPaiement()">'+mensu.map(l=>'<option '+(l.ech.mois===mois?'selected':'')+'>'+esc(l.ech.mois)+'</option>').join('')+'</select></div>';
+  h += '<div class="champ"><label>Montant (FCFA)</label><input type="number" min="0" id="fpMontant"></div>';
+  h += '<div class="champ"><label>Mode</label><select id="fpMode">'+MODES_PAIEMENT.map(m=>'<option>'+m+'</option>').join('')+'</select></div>';
+  h += '<div class="champ"><label>Date</label><input type="date" id="fpDate" value="'+today()+'"></div>';
+  h += '</div>';
+  h += '<div id="fpInfo" class="muted"></div>';
+  h += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Annuler</button><button class="btn btn-v" onclick="enregistrerPaiement()">Valider le paiement</button></div>';
+  ouvrirModal(h);
+  majFormPaiement();
+}
+
+function majFormPaiement(){
+  const eleveId = document.getElementById('fpEleve').value;
+  const e = eleves().find(x=>x.id===eleveId); if(!e) return;
+  const sit = situationEleve(e);
+  const type = document.getElementById('fpType').value;
+  const mois = document.getElementById('fpMois').value;
+  const box = document.getElementById('fpMoisBox');
+  const info = document.getElementById('fpInfo');
+  const champ = document.getElementById('fpMontant');
+  box.style.display = (type==='Inscription' || type==='Autre') ? 'none' : '';
+  const t = tarifDe(e.ecole, e.classe);
+  if(type==='Inscription' || type==='Mensualité'){
+    const l = sit.lignes.find(x=>x.ech.type===type && (type==='Inscription' || x.ech.mois===mois));
+    if(!l || l.ech.montant<=0){ champ.value=''; info.innerHTML = '<span style="color:var(--rouge)">Tarif non configuré pour cette classe. Le Directeur doit d\'abord définir les tarifs.</span>'; return; }
+    champ.value = l.reste>0 ? l.reste : '';
+    info.innerHTML = 'Échéance : <b>'+fmtFCFA(l.ech.montant)+'</b> · déjà payé : '+fmtFCFA(l.paye)+' · reste sur cette échéance : <b>'+fmtFCFA(l.reste)+'</b>';
+  } else {
+    champ.value = type==='Cantine' ? (t.cantine||'') : type==='Transport' ? (t.transport||'') : '';
+    info.innerHTML = 'Service annexe : le montant est encaissé en totalité et n\'entre pas dans le calcul du reste à payer de la scolarité.';
+  }
+}
+
+function enregistrerPaiement(){
+  if(!ROLES_FINANCE.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  const eleveId = document.getElementById('fpEleve').value;
+  const type = document.getElementById('fpType').value;
+  const moisSel = document.getElementById('fpMois').value;
+  const montant = Number(document.getElementById('fpMontant').value);
+  const mode = document.getElementById('fpMode').value;
+  const date = document.getElementById('fpDate').value;
+  const e = eleves().find(x=>x.id===eleveId);
+  if(!e){ alert('Élève introuvable.'); return; }
+  if(!peutGererFinanceEleve(e)){ alert('Accès refusé : élève d\'une autre école.'); return; }
+  if(!montant || montant<=0){ alert('Montant valide requis.'); return; }
+  if(!date){ alert('Date requise.'); return; }
+
+  const ctx = ctxFin();
+  const sit = situationEleve(e, ctx);
+  let ligne = null;
+  if(type==='Inscription' || type==='Mensualité'){
+    ligne = sit.lignes.find(l=>l.ech.type===type && (type==='Inscription' || l.ech.mois===moisSel));
+    if(!ligne){ alert('Échéance introuvable.'); return; }
+    if(ligne.ech.montant<=0){ alert('Tarif non configuré pour la classe '+e.classe+'. Définissez d\'abord les tarifs.'); return; }
+    if(ligne.reste<=0){ alert('Cette échéance est déjà entièrement payée.'); return; }
+    if(montant > ligne.reste){ alert('Le montant dépasse le reste de cette échéance ('+fmtFCFA(ligne.reste)+').\nEnregistrez le surplus sur l\'échéance suivante.'); return; }
+  }
+  const apres = Math.max(0, sit.reste - (ligne ? montant : 0));
+  const num = prochainRecu();
+  const p = {
+    id: uid(), eleveId: e.id, eleveNom: e.nom+' '+e.prenom,
+    ecoleId: e.ecole, ecole: e.ecole, classeId: e.classe, classe: e.classe,
+    echeanceId: ligne ? ligne.ech.id : '',
+    type: type,
+    montant: ligne ? ligne.ech.montant : montant,
+    montantPaye: montant,
+    resteEcheance: ligne ? (ligne.reste - montant) : 0,
+    resteAPayer: apres,
+    datePaiement: date, date: date,
+    mois: (type==='Mensualité' || type==='Cantine' || type==='Transport') ? moisSel : '',
+    mode: mode,
+    recuNumero: num, recu: num,
+    caissierId: S.user.id, caissierNom: S.user.nom, saisiPar: S.user.email, dateSaisie: today()
+  };
+  ctx.pay.push(p);
+  sauverPaiements(ctx.pay);
+  fermerModal();
+  rendre();
+  voirRecu(p.id, true);
 }
 
 /* =========================================================================
@@ -463,7 +780,7 @@ function pageAccueil(){
     html += statCard(eleves().length,'Total élèves','');
     html += statCard(users().length,'Total utilisateurs','');
     html += statCard(eleves().length? new Set(eleves().map(e=>e.ecole)).size:0,'Écoles actives','g');
-    html += statCard(paiements().reduce((s,p)=>s+(Number(p.montant)||0),0),'Total encaissé (FCFA)','g');
+    html += statCard(paiements().reduce((s,p)=>s+mPaye(p),0),'Total encaissé (FCFA)','g');
     html += '</div>';
     html += '<div class="card"><h3>Écoles</h3>';
     if(eleves().length===0){ html += '<div class="empty">Aucune donnée disponible.</div>'; }
@@ -527,8 +844,8 @@ function pageAccueil(){
   else if(r === 'Comptable'){
     const mesPaiements = paiementsVisibles();
     const mesEleves = elevesVisibles();
-    const total = mesPaiements.reduce((s,p)=>s+(Number(p.montant)||0),0);
-    const jour = mesPaiements.filter(p=>p.date===today()).reduce((s,p)=>s+(Number(p.montant)||0),0);
+    const total = mesPaiements.reduce((s,p)=>s+mPaye(p),0);
+    const jour = mesPaiements.filter(p=>p.date===today()).reduce((s,p)=>s+mPaye(p),0);
     html += '<div class="grid g3" style="margin-bottom:18px">';
     html += statCard(mesEleves.length,'Élèves','');
     html += statCard(fmtFCFA(total),'Total encaissé','g');
@@ -564,7 +881,7 @@ function pageAccueil(){
     const trimCourant = getTrimestreFromDate(today());
     html += '<div class="grid g2" style="margin-bottom:18px">';
     html += statCard(moi.length?moi[0].classe:'—','Ma classe','');
-    html += statCard(paiementsVisibles().reduce((s,p)=>s+(Number(p.montant)||0),0),'Total payé','g');
+    html += statCard(paiementsVisibles().reduce((s,p)=>s+mPaye(p),0),'Total payé','g');
     html += '</div>';
     if(moi.length>0){
       const st = statsPresencesEleveTrimestre(moi[0].id, trimCourant);
@@ -597,13 +914,8 @@ function pageParentAccueil(){
   mesEnfants.forEach(e=>{
     const moy = eleveMoyenneB(e.ecole, e.classe, trim, e.id).moy;
     const pres = statsPresencesEleveTrimestre(e.id, trim);
-    const paye = paiements().filter(p=>p.eleveId===e.id).reduce((s,p)=>s+(Number(p.montant)||0),0);
-    const f = frais()[e.classe] || {inscription:0,mensualite:0};
-    const du = (Number(f.inscription)||0) + (Number(f.mensualite)||0)*9;
-    let statut = 'À jour', cls='g';
-    if(du>0 && paye===0){ statut='En retard'; cls='r'; }
-    else if(paye>0 && paye<du){ statut='Partiel'; cls='o'; }
-    else if(du===0){ statut='—'; cls='b'; }
+    const sit = situationEleve(e);
+    const statut = sit.statut, cls = sit.cls;
     const initiales = (e.prenom||'?').charAt(0).toUpperCase();
     html += '<div class="enfant-card" onclick="ouvrirEnfant(\''+e.id+'\')">';
     html += '<div class="avatar">'+(e.photo?'<img src="'+esc(e.photo)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':initiales)+'</div>';
@@ -612,6 +924,9 @@ function pageParentAccueil(){
     html += '<div class="info"><span>Moyenne '+trim+'</span><b>'+(moy===null?'—':moy.toFixed(2))+'</b></div>';
     html += '<div class="info"><span>Absences '+trim+'</span><b>'+pres.absences+' j</b></div>';
     html += '<div class="info"><span>Paiement</span><span class="tag '+cls+'">'+statut+'</span></div>';
+    html += '<div class="info"><span>Payé</span><b style="color:var(--vert)">'+fmtFCFA(sit.paye)+'</b></div>';
+    html += '<div class="info"><span>Reste à payer</span><b style="color:'+(sit.reste>0?'var(--rouge)':'var(--vert)')+'">'+fmtFCFA(sit.reste)+'</b></div>';
+    html += barreProgression(sit.pct, sit.cls);
     html += '</div>';
   });
   html += '</div></div>';
@@ -755,14 +1070,16 @@ function ajouterEleve(){
 
   const finir = (photoData)=>{
     const list = eleves();
-    list.push({
+    const nouvelEleve = {
       id: uid(), matricule: genererMatricule(),
       nom: nom, prenom: prenom, naissance: naissance, lieu: lieu,
       sexe: sexe, classe: classe, groupe: groupe, dbl: dbl,
       ecole: ecole, photo: photoData || '',
       parentEmail: '', eleveEmail: '', telephoneParent:'', date: today()
-    });
+    };
+    list.push(nouvelEleve);
     sauverEleves(list);
+    genererEcheances(nouvelEleve);   /* PHASE 5 : Inscription + Mensualités Oct→Juin */
     rendre();
   };
 
@@ -784,7 +1101,7 @@ function voirEleve(id){
   }
 
   const mesPaiements = paiements().filter(p=>p.eleveId===id);
-  const totalPaye = mesPaiements.reduce((s,p)=>s+(Number(p.montant)||0),0);
+  const totalPaye = mesPaiements.reduce((s,p)=>s+mPaye(p),0);
   const parents = parentsDeLEleve(id);
 
   let html = '<h3>Fiche élève</h3>';
@@ -849,87 +1166,129 @@ function exporterCSV(){
 /* =========================================================================
    PAGE FINANCES
    ========================================================================= */
+
+/* =========================================================================
+   PAGE FINANCES (Phase 5)
+   ========================================================================= */
+function classesDeEcole(ecole){
+  const els = eleves().filter(e=>e.ecole===ecole);
+  const ordre = CLASSES_DEFAUT.filter(c=>els.some(e=>e.classe===c));
+  const autres = [...new Set(els.map(e=>e.classe))].filter(c=>!CLASSES_DEFAUT.includes(c));
+  return ordre.concat(autres);
+}
+
 function pageFinances(){
   if(!ROLES_FINANCE.includes(S.user.role)){ return '<div class="alerte r">Accès refusé.</div>'; }
-  const listeEleves = elevesVisibles();
-  const listePaiements = paiementsVisibles();
-  const listeDepenses = depensesVisibles();
-  const fraisParNiveau = frais();
+  const admin = financeAdmin();
+  const nomsEcoles = admin
+    ? [...new Set(ecoles().map(e=>e.nom).concat(eleves().map(e=>e.ecole)))].filter(n=>n && n!=='—')
+    : [S.user.ecole];
+  let html = '<div class="page-title">Finances</div><div class="page-sub">Tarifs, échéances, paiements, reçus, impayés et caisse</div>';
+  if(nomsEcoles.length===0){ return html + '<div class="alerte o">Aucune école disponible. Créez d\'abord une école.</div>'; }
 
-  let html = '<div class="page-title">Finances</div><div class="page-sub">Frais, paiements, reçus, suivi et caisse</div>';
+  const ecole = nomsEcoles.includes(window.__finEcole) ? window.__finEcole : nomsEcoles[0];
+  window.__finEcole = ecole;
+  const classes = classesDeEcole(ecole);
+  let classe = window.__finClasse;
+  if(classe!=='*' && !classes.includes(classe)) classe = classes[0] || '*';
+  window.__finClasse = classe;
+  const elevesEcole = eleves().filter(e=>e.ecole===ecole);
+  const elevesScope = classe==='*' ? elevesEcole : elevesEcole.filter(e=>e.classe===classe);
+  const eleveId = elevesScope.some(e=>e.id===window.__finEleve) ? window.__finEleve : '';
+  window.__finEleve = eleveId;
+  const filtre = window.__finFiltre || 'tous';
+  const peutTarifs = ROLES_TARIFS.includes(S.user.role);
+  const ctx = ctxFin();
 
-  html += '<div class="card"><h3>Frais par niveau (FCFA)</h3>';
-  html += '<div style="overflow-x:auto"><table><thead><tr><th>Classe</th><th>Inscription</th><th>Mensualité</th></tr></thead><tbody>';
+  /* ---- 1. TARIFS ---- */
+  const tarifsEcole = tarifsE360().filter(t=>t.ecoleId===ecole);
+  html += '<div class="card"><h3>Tarifs par classe — '+esc(ecole)+' (FCFA)</h3>';
+  if(tarifsEcole.length===0){
+    html += '<div class="alerte or">'+(peutTarifs
+      ? '<b>Étape 1 :</b> configurez les tarifs de chaque classe (Inscription + Mensualité) avant d\'encaisser. Les échéances des élèves seront mises à jour automatiquement.'
+      : 'Les tarifs de cette école n\'ont pas encore été configurés par le Directeur.')+'</div>';
+  }
+  html += '<div style="overflow-x:auto"><table><thead><tr><th>Classe</th><th>Inscription</th><th>Mensualité</th><th>Cantine (mois)</th><th>Transport (mois)</th></tr></thead><tbody>';
   CLASSES_DEFAUT.forEach(cl=>{
-    const f = fraisParNiveau[cl] || {inscription:0, mensualite:0};
-    html += '<tr><td>'+cl+'</td>';
-    html += '<td><input type="number" min="0" value="'+(f.inscription||0)+'" id="fraisI_'+cl+'" style="max-width:120px"></td>';
-    html += '<td><input type="number" min="0" value="'+(f.mensualite||0)+'" id="fraisM_'+cl+'" style="max-width:120px"></td>';
-    html += '</tr>';
+    const t = tarifDe(ecole, cl);
+    const dis = peutTarifs ? '' : 'disabled';
+    html += '<tr><td><b>'+esc(cl)+'</b></td>'
+      + '<td><input class="t-in" type="number" min="0" '+dis+' id="tfI_'+cl+'" value="'+t.inscription+'"></td>'
+      + '<td><input class="t-in" type="number" min="0" '+dis+' id="tfM_'+cl+'" value="'+t.mensualite+'"></td>'
+      + '<td><input class="t-in" type="number" min="0" '+dis+' id="tfC_'+cl+'" value="'+t.cantine+'"></td>'
+      + '<td><input class="t-in" type="number" min="0" '+dis+' id="tfT_'+cl+'" value="'+t.transport+'"></td></tr>';
   });
   html += '</tbody></table></div>';
-  html += '<div style="margin-top:12px"><button class="btn btn-p" onclick="sauverFrais()">Enregistrer les frais</button></div></div>';
-
-  html += '<div class="card"><h3>Enregistrer un paiement</h3>';
-  if(listeEleves.length===0){ html += '<div class="empty">Aucun élève.</div>'; }
-  else {
-    html += '<div class="grid g2">';
-    html += '<div class="champ"><label>Élève</label><select id="payEleve">'+listeEleves.map(e=>'<option value="'+e.id+'">'+esc(e.matricule+' — '+e.nom+' '+e.prenom+' ('+e.classe+')')+'</option>').join('')+'</select></div>';
-    html += '<div class="champ"><label>Type</label><select id="payType"><option>Inscription</option><option>Mensualité</option><option>Autre</option></select></div>';
-    html += '<div class="champ"><label>Mode</label><select id="payMode"><option>Espèces</option><option>Wave</option><option>Orange Money</option></select></div>';
-    html += '<div class="champ"><label>Montant (FCFA)</label><input type="number" min="0" id="payMontant"></div>';
-    html += '<div class="champ"><label>Date</label><input type="date" id="payDate" value="'+today()+'"></div>';
-    html += '</div>';
-    html += '<button class="btn btn-v" onclick="enregistrerPaiement()">Enregistrer le paiement</button>';
-  }
+  if(peutTarifs) html += '<div style="margin-top:12px"><button class="btn btn-p" onclick="enregistrerTarifs()">Enregistrer les tarifs</button></div>';
   html += '</div>';
 
-  html += '<div class="card"><h3>Suivi des paiements par élève</h3>';
-  if(listeEleves.length===0){ html += '<div class="empty">Aucun élève.</div>'; }
+  /* ---- 2. SÉLECTION École > Classe > Élève ---- */
+  html += '<div class="card"><h3>Paiements — choisir l\'élève</h3><div class="fin-sel">';
+  html += '<div class="champ"><label>École</label><select '+(admin?'':'disabled')+' onchange="changerFinEcole(this.value)">'+nomsEcoles.map(n=>'<option '+(n===ecole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Classe</label><select onchange="changerFinClasse(this.value)">'
+    + '<option value="*" '+(classe==='*'?'selected':'')+'>Toutes les classes</option>'
+    + classes.map(c=>'<option '+(c===classe?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Élève</label><select onchange="changerFinEleve(this.value)"><option value="">— Choisir un élève —</option>'
+    + elevesScope.map(e=>'<option value="'+e.id+'" '+(e.id===eleveId?'selected':'')+'>'+esc(e.matricule+' — '+e.nom+' '+e.prenom+' ('+e.classe+')')+'</option>').join('')+'</select></div>';
+  html += '</div></div>';
+
+  /* ---- 3. SITUATION DE L'ÉLÈVE ---- */
+  if(eleveId){
+    const e = elevesScope.find(x=>x.id===eleveId);
+    html += blocPaiementsEleve(e, situationEleve(e, ctx), ctx, 'gestion');
+  }
+
+  /* ---- 4. LISTE PAR STATUT + IMPAYÉS ---- */
+  const sits = elevesScope.map(e=>situationEleve(e, ctx));
+  const cnt = { tous:sits.length, paye:sits.filter(s=>s.statut==='Tout payé').length, retard:sits.filter(s=>s.statut==='En retard').length, partiel:sits.filter(s=>s.statut==='Partiel').length };
+  const sitsF = sits.filter(s=>filtre==='tous' || (filtre==='paye'&&s.statut==='Tout payé') || (filtre==='retard'&&s.statut==='En retard') || (filtre==='partiel'&&s.statut==='Partiel'));
+  html += '<div class="card"><h3>Suivi des élèves — '+(classe==='*'?'toutes les classes':'classe '+esc(classe))+'</h3>';
+  html += '<div class="fin-chips">';
+  [['tous','Tous'],['paye','✅ Tout payé'],['partiel','🟠 Partiel'],['retard','🔴 En retard']].forEach(f=>{
+    html += '<button class="btn btn-sm '+(filtre===f[0]?'btn-p':'btn-o')+'" onclick="changerFinFiltre(\''+f[0]+'\')">'+f[1]+' ('+cnt[f[0]]+')</button>';
+  });
+  html += '<span style="flex:1"></span><button class="btn btn-or btn-sm" onclick="ouvrirImpayes()">📋 Liste des impayés du mois</button>';
+  html += '</div>';
+  html += '<div class="muted" style="margin-bottom:10px">Tout payé = toutes les échéances échues (jusqu\'au mois en cours) sont réglées · Partiel = a payé mais il reste des échéances échues · En retard = aucun paiement alors que des échéances sont échues.</div>';
+  if(sitsF.length===0){ html += '<div class="empty">Aucun élève dans cette catégorie.</div>'; }
   else {
-    html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Progression</th></tr></thead><tbody>';
-    listeEleves.forEach(e=>{
-      const f = fraisParNiveau[e.classe] || {inscription:0,mensualite:0};
-      const du = (Number(f.inscription)||0) + (Number(f.mensualite)||0)*9;
-      const paye = listePaiements.filter(p=>p.eleveId===e.id).reduce((s,p)=>s+(Number(p.montant)||0),0);
-      const reste = Math.max(0, du - paye);
-      let statut='À jour', cls='g', pct=du>0?Math.min(100,Math.round(paye/du*100)):0;
-      if(du>0 && paye===0){ statut='En retard'; cls='r'; }
-      else if(paye>0 && reste>0){ statut='Partiel'; cls='o'; }
-      else if(du>0 && reste===0){ statut='À jour'; cls='g'; }
-      if(du===0){ statut='—'; cls='b'; pct=0; }
-      html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td>';
-      html += '<td>'+fmtFCFA(du)+'</td><td>'+fmtFCFA(paye)+'</td><td>'+fmtFCFA(reste)+'</td>';
-      html += '<td><span class="tag '+cls+'">'+statut+'</span></td>';
-      html += '<td style="min-width:110px"><div class="bar"><i style="width:'+pct+'%;background:'+(cls==='g'?'var(--vert)':cls==='o'?'var(--orange)':'var(--rouge)')+'"></i></div><div class="muted">'+pct+'%</div></td></tr>';
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Total dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Progression</th><th></th></tr></thead><tbody>';
+    sitsF.forEach(s=>{
+      const e = s.eleve;
+      html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td>'
+        + '<td>'+fmtFCFA(s.du)+'</td><td>'+fmtFCFA(s.paye)+'</td><td>'+fmtFCFA(s.reste)+'</td>'
+        + '<td><span class="tag '+s.cls+'">'+s.statut+'</span></td>'
+        + '<td style="min-width:110px">'+barreProgression(s.pct, s.cls)+'<div class="muted">'+s.pct+'%</div></td>'
+        + '<td><button class="btn btn-o btn-sm" onclick="changerFinEleve(\''+e.id+'\');window.scrollTo(0,0)">Ouvrir</button></td></tr>';
     });
     html += '</tbody></table></div>';
   }
   html += '</div>';
 
-  const jour = listePaiements.filter(p=>p.date===today());
-  const totalJour = jour.reduce((s,p)=>s+(Number(p.montant)||0),0);
-  const parMode = { 'Espèces':0, 'Wave':0, 'Orange Money':0 };
-  jour.forEach(p=>{ parMode[p.mode] = (parMode[p.mode]||0) + (Number(p.montant)||0); });
-  html += '<div class="card"><h3>Caisse du jour ('+today()+')</h3>';
-  html += '<div class="grid g4" style="margin-bottom:12px">';
+  /* ---- 5. CAISSE DU JOUR (conservée) ---- */
+  const jour = ctx.pay.filter(p=>(p.ecoleId||p.ecole)===ecole && pDate(p)===today());
+  const totalJour = jour.reduce((s,p)=>s+mPaye(p),0);
+  const parMode = {}; MODES_PAIEMENT.forEach(m=>{ parMode[m]=0; });
+  jour.forEach(p=>{ parMode[p.mode] = (parMode[p.mode]||0) + mPaye(p); });
+  html += '<div class="card"><h3>Caisse du jour ('+fmtDate(today())+')</h3>';
+  html += '<div class="grid g5" style="margin-bottom:12px">';
   html += statCard(fmtFCFA(totalJour),'Total du jour','g');
-  html += statCard(fmtFCFA(parMode['Espèces']),'Espèces','');
-  html += statCard(fmtFCFA(parMode['Wave']),'Wave','');
-  html += statCard(fmtFCFA(parMode['Orange Money']),'Orange Money','');
+  MODES_PAIEMENT.forEach(m=>{ html += statCard(fmtFCFA(parMode[m]||0), m, ''); });
   html += '</div>';
   if(jour.length===0){ html += '<div class="empty">Aucun paiement aujourd\'hui.</div>'; }
   else {
-    html += '<div style="overflow-x:auto"><table><thead><tr><th>N° Reçu</th><th>Élève</th><th>Type</th><th>Mode</th><th>Montant</th><th>Reçu</th></tr></thead><tbody>';
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>N° Reçu</th><th>Élève</th><th>Désignation</th><th>Mode</th><th>Montant</th><th>Reçu</th></tr></thead><tbody>';
     jour.forEach(p=>{
-      const e = eleves().find(x=>x.id===p.eleveId);
-      html += '<tr><td>'+esc(p.recu)+'</td><td>'+esc(e?(e.nom+' '+e.prenom):'—')+'</td><td>'+esc(p.type)+'</td><td>'+esc(p.mode)+'</td><td>'+fmtFCFA(p.montant)+'</td>';
+      const el = eleves().find(x=>x.id===p.eleveId);
+      html += '<tr><td>'+esc(pRecu(p))+'</td><td>'+esc(el?(el.nom+' '+el.prenom):(p.eleveNom||'—'))+'</td><td>'+esc(p.type+(p.mois?' — '+p.mois:''))+'</td><td>'+esc(p.mode)+'</td><td>'+fmtFCFA(mPaye(p))+'</td>';
       html += '<td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">Voir / Imprimer</button></td></tr>';
     });
     html += '</tbody></table></div>';
   }
   html += '</div>';
 
+  /* ---- 6. DÉPENSES (conservées) ---- */
+  const listeDepenses = depensesVisibles();
   html += '<div class="card"><h3>Dépenses</h3>';
   html += '<div class="grid g3">';
   html += '<div class="champ"><label>Date</label><input type="date" id="depDate" value="'+today()+'"></div>';
@@ -950,6 +1309,249 @@ function pageFinances(){
   return html;
 }
 
+function changerFinEcole(v){ window.__finEcole=v; window.__finClasse=undefined; window.__finEleve=''; rendre(); }
+function changerFinClasse(v){ window.__finClasse=v; window.__finEleve=''; rendre(); }
+function changerFinEleve(v){ window.__finEleve=v; rendre(); }
+function changerFinFiltre(v){ window.__finFiltre=v; rendre(); }
+
+function enregistrerTarifs(){
+  if(!ROLES_TARIFS.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  const ecole = window.__finEcole;
+  if(!financeAdmin() && ecole!==S.user.ecole){ alert('Vous ne pouvez configurer que votre école.'); return; }
+  const lire_ = id => Math.max(0, Number(document.getElementById(id).value)||0);
+  const liste = tarifsE360().filter(t=>t.ecoleId!==ecole);
+  CLASSES_DEFAUT.forEach(cl=>{
+    liste.push({ ecoleId:ecole, classeId:cl, inscription:lire_('tfI_'+cl), mensualite:lire_('tfM_'+cl), cantine:lire_('tfC_'+cl), transport:lire_('tfT_'+cl) });
+  });
+  sauverTarifs(liste);
+  const ctx = ctxFin();
+  eleves().filter(e=>e.ecole===ecole).forEach(e=>rafraichirEcheances(e, ctx));
+  sauverEcheances(ctx.ech);
+  alert('Tarifs enregistrés. Les échéances des élèves ont été mises à jour.');
+  rendre();
+}
+
+/* =========================================================================
+   BLOC SITUATION + ÉCHÉANCES + HISTORIQUE (gestion ET parent)
+   ========================================================================= */
+function blocPaiementsEleve(e, sit, ctx, mode){
+  const gestion = mode==='gestion';
+  const pays = ctx.pay.filter(p=>p.eleveId===e.id).slice().reverse();
+  let h = '<div class="card"><h3>'+esc(e.prenom+' '+e.nom)+' — '+esc(e.classe)+' <span class="tag '+sit.cls+'" style="margin-left:8px">'+sit.statut+'</span></h3>';
+  h += '<div class="grid g3" style="margin-bottom:10px">';
+  h += statCard(fmtFCFA(sit.du),'Total dû','');
+  h += statCard(fmtFCFA(sit.paye),'Total payé','g');
+  h += statCard(fmtFCFA(sit.reste),'Reste à payer', sit.reste>0?'r':'g');
+  h += '</div>';
+  h += barreProgression(sit.pct, sit.cls);
+  h += '<div class="muted" style="margin:4px 0 12px">'+sit.pct+'% réglé'+(sit.resteEchu>0 ? ' · dont '+fmtFCFA(sit.resteEchu)+' échus et impayés' : '')+(sit.annexes>0 ? ' · services annexes encaissés : '+fmtFCFA(sit.annexes) : '')+'</div>';
+  if(sit.du===0){
+    h += '<div class="alerte or">Aucun tarif défini pour la classe '+esc(e.classe)+'. '+(gestion?'Configurez-le dans « Tarifs par classe ».':'Contactez l\'administration.')+'</div>';
+  }
+  if(gestion && peutGererFinanceEleve(e)){
+    h += '<div style="margin-bottom:14px"><button class="btn btn-or" onclick="ouvrirFormPaiement(\''+e.id+'\')">➕ Enregistrer un paiement</button></div>';
+  }
+
+  h += '<h3 style="margin-top:6px">Échéances</h3><div style="overflow-x:auto"><table><thead><tr><th>Échéance</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th>'+(gestion?'<th></th>':'')+'</tr></thead><tbody>';
+  sit.lignes.forEach(l=>{
+    const lib = l.ech.type==='Inscription' ? 'Inscription '+l.ech.anneeDebut+'-'+(l.ech.anneeDebut+1) : 'Mensualité — '+l.ech.mois;
+    h += '<tr><td>'+esc(lib)+'</td><td>'+fmtFCFA(l.ech.montant)+'</td><td>'+fmtFCFA(l.paye)+'</td><td>'+fmtFCFA(l.reste)+'</td><td><span class="tag '+l.cls+'">'+l.statut+'</span></td>';
+    if(gestion){
+      h += '<td>'+((l.reste>0 && l.ech.montant>0 && peutGererFinanceEleve(e)) ? '<button class="btn btn-v btn-sm" onclick="ouvrirFormPaiement(\''+e.id+'\',\''+l.ech.type+'\',\''+esc(l.ech.mois)+'\')">Payer</button>' : '')+'</td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  h += '<h3 style="margin-top:18px">Historique des paiements</h3>';
+  if(pays.length===0){ h += '<div class="empty">Aucun paiement enregistré.</div>'; }
+  else {
+    h += '<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>N° Reçu</th><th>Désignation</th><th>Mode</th><th>Payé</th><th>Reste total</th>'+(gestion?'<th>Caissier</th>':'')+'<th>Reçu</th></tr></thead><tbody>';
+    pays.forEach(p=>{
+      h += '<tr><td>'+fmtDate(pDate(p))+'</td><td>'+esc(pRecu(p))+'</td><td>'+esc(p.type+(p.mois?' — '+p.mois:''))+'</td><td>'+esc(p.mode)+'</td><td><b>'+fmtFCFA(mPaye(p))+'</b></td>';
+      h += '<td>'+(p.resteAPayer!==undefined ? fmtFCFA(p.resteAPayer) : '—')+'</td>';
+      if(gestion) h += '<td>'+esc(p.caissierNom||p.saisiPar||'—')+'</td>';
+      h += '<td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">'+(gestion?'🖨 Reçu':'📄 Reçu PDF')+'</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* Onglet Paiements de la fiche enfant (Parent) : n'affiche QUE l'enfant ouvert (déjà contrôlé par pageEnfant) */
+function blocPaiementsEnfant(e){
+  const ctx = ctxFin();
+  return blocPaiementsEleve(e, situationEleve(e, ctx), ctx, 'parent');
+}
+
+/* =========================================================================
+   REÇU A5 (aperçu + impression)
+   ========================================================================= */
+function infosEcole(ecole, classe){
+  const b = getReglages(ecole, classe);
+  let ville=b.ville||'', ief=b.ief||'', ia=b.ia||'';
+  if(!ville || !ief || !ia){
+    const r = reglagesBulletin();
+    Object.keys(r).forEach(k=>{
+      if(k.indexOf(ecole+'|')===0){ ville = ville||r[k].ville||''; ief = ief||r[k].ief||''; ia = ia||r[k].ia||''; }
+    });
+  }
+  return { ville:ville, ief:ief, ia:ia };
+}
+
+function recuHTML(p){
+  const e = eleves().find(x=>x.id===p.eleveId);
+  const ecole = p.ecoleId || p.ecole || (e?e.ecole:'');
+  const classe = e ? e.classe : (p.classe||p.classeId||'');
+  const nomEleve = e ? (e.nom+' '+e.prenom) : (p.eleveNom||'—');
+  const inf = infosEcole(ecole, classe);
+  let designation = p.type;
+  if(p.type==='Inscription'){ const d = anneeDebut(pDate(p)); designation += ' '+d+'-'+(d+1); }
+  else if(p.mois){ designation += ' — '+p.mois; }
+  let resteTotal = p.resteAPayer;
+  if(resteTotal===undefined){ resteTotal = e ? situationEleve(e).reste : 0; }   /* anciens reçus */
+  const caissier = p.caissierNom || (users().find(u=>u.id===p.caissierId)||users().find(u=>u.email===p.saisiPar)||{}).nom || '';
+  let h = '<div class="recu-a5">';
+  h += '<div class="rc-top"><div><b>République du Sénégal</b><br>Ministère de l\'Éducation Nationale</div>'
+     + '<div class="r">IA : <b>'+esc(inf.ia||'—')+'</b><br>IEF : <b>'+esc(inf.ief||'—')+'</b></div></div>';
+  h += '<div class="rc-ecole">'+esc(ecole||'—')+'</div>';
+  h += '<div class="rc-ville">'+esc(inf.ville||'—')+'</div>';
+  h += '<div class="rc-titre">REÇU DE PAIEMENT</div>';
+  h += '<div class="rc-meta"><span>N° <b>'+esc(pRecu(p))+'</b></span><span>Date : <b>'+fmtDate(pDate(p))+'</b></span></div>';
+  h += '<div class="rc-row"><span>Élève</span><b>'+esc(nomEleve)+'</b></div>';
+  h += '<div class="rc-row"><span>Classe</span><b>'+esc(classe||'—')+'</b></div>';
+  h += '<div class="rc-row"><span>Désignation</span><b>'+esc(designation)+'</b></div>';
+  h += '<div class="rc-row"><span>Mode de paiement</span><b>'+esc(p.mode||'—')+'</b></div>';
+  h += '<div class="rc-montant"><span>Montant payé</span><span>'+fmtFCFA(mPaye(p))+'</span></div>';
+  if(p.resteEcheance!==undefined && (p.type==='Inscription'||p.type==='Mensualité')){
+    h += '<div class="rc-row"><span>Reste sur cette échéance</span><b>'+fmtFCFA(p.resteEcheance)+'</b></div>';
+  }
+  h += '<div class="rc-reste"><span>Reste à payer (total)</span><span>'+fmtFCFA(resteTotal)+'</span></div>';
+  h += '<div class="rc-sign"><div>Signature du Caissier<div class="rc-box"></div><small>'+esc(caissier)+'</small></div>'
+     + '<div>Cachet de l\'école<div class="rc-cachet"></div></div></div>';
+  h += '<div class="rc-foot">Reçu généré par ÉDUCATION 360 · À conserver comme preuve de paiement</div>';
+  h += '</div>';
+  return h;
+}
+
+function voirRecu(paiementId, apresPaiement){
+  const p = paiements().find(x=>x.id===paiementId);
+  if(!p) return;
+  if(!peutVoirPaiement(p)){ alert('Accès refusé : ce paiement ne concerne pas votre compte.'); return; }
+  const e = eleves().find(x=>x.id===p.eleveId);
+  const inf = infosEcole(p.ecoleId||p.ecole||'', e?e.classe:(p.classe||''));
+  const gestion = ROLES_FINANCE.includes(S.user.role);
+  let h = '<h3>'+(apresPaiement ? '✅ Paiement enregistré — Reçu '+esc(pRecu(p)) : 'Reçu de paiement')+'</h3>';
+  if(gestion && (!inf.ville || !inf.ief || !inf.ia)){
+    h += '<div class="alerte or">Ville / IEF / IA non renseignés : complétez-les dans <b>Réglages Bulletin</b> pour qu\'ils apparaissent sur le reçu.</div>';
+  }
+  h += '<div class="recu-prev">'+recuHTML(p)+'</div>';
+  h += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button>'
+     + '<button class="btn btn-p" onclick="imprimerRecu(\''+p.id+'\')">🖨 '+(gestion?'Imprimer Reçu':'Imprimer / Télécharger PDF')+'</button></div>';
+  ouvrirModal(h);
+}
+
+function imprimerRecu(paiementId){
+  const p = paiements().find(x=>x.id===paiementId);
+  if(!p || !peutVoirPaiement(p)) return;
+  lancerImpression(recuHTML(p), 'A5 portrait');
+}
+
+/* Impression générique : masque toute l'interface, comme pour le bulletin */
+function lancerImpression(html, format){
+  const zone = document.getElementById('zoneRecu');
+  zone.innerHTML = html;
+  const ancien = document.getElementById('stylePagePrint'); if(ancien) ancien.remove();
+  const st = document.createElement('style');
+  st.id = 'stylePagePrint';
+  st.textContent = '@page{size:'+format+';margin:6mm}';
+  document.head.appendChild(st);
+  document.body.classList.add('print-doc');
+  const fin = function(){
+    document.body.classList.remove('print-doc');
+    zone.innerHTML = '';
+    const s = document.getElementById('stylePagePrint'); if(s) s.remove();
+    window.removeEventListener('afterprint', fin);
+  };
+  window.addEventListener('afterprint', fin);
+  setTimeout(function(){ window.print(); }, 150);
+}
+
+/* =========================================================================
+   LISTE DES IMPAYÉS DU MOIS
+   ========================================================================= */
+function donneesImpayes(label){
+  const ecole = window.__finEcole, classe = window.__finClasse;
+  const ctx = ctxFin();
+  const scope = eleves().filter(e=>e.ecole===ecole && (classe==='*' || e.classe===classe));
+  const rows = [];
+  scope.forEach(e=>{
+    const sit = situationEleve(e, ctx);
+    const l = sit.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===label);
+    if(!l || l.ech.montant<=0 || l.reste<=0) return;
+    const par = parentsDeLEleve(e.id).find(x=>x.telephone);
+    rows.push({ e:e, du:l.ech.montant, paye:l.paye, reste:l.reste, statut:l.paye>0?'Partiel':'Impayé', tel: par ? par.telephone : (e.telephoneParent||'') });
+  });
+  return rows;
+}
+
+function ouvrirImpayes(){
+  window.__impMois = window.__impMois || moisCourantLabel();
+  rendreImpayes();
+}
+function changerImpMois(v){ window.__impMois = v; rendreImpayes(); }
+
+function rendreImpayes(){
+  const debut = anneeDebut(today());
+  const labels = MOIS_SCOLAIRES.map(m=>labelMois(m, debut));
+  if(!labels.includes(window.__impMois)) window.__impMois = moisCourantLabel();
+  const label = window.__impMois;
+  const rows = donneesImpayes(label);
+  const total = rows.reduce((s,r)=>s+r.reste,0);
+  const portee = window.__finClasse==='*' ? 'toutes les classes' : 'classe '+window.__finClasse;
+  let h = '<h3>Impayés du mois — '+esc(window.__finEcole)+' ('+esc(portee)+')</h3>';
+  h += '<div class="inline" style="margin-bottom:12px"><div style="flex:1;min-width:160px"><label>Mois</label><select onchange="changerImpMois(this.value)">'+labels.map(l=>'<option '+(l===label?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div></div>';
+  if(rows.length===0){ h += '<div class="alerte v">Aucun impayé pour '+esc(label)+'. 🎉</div>'; }
+  else {
+    h += '<div class="alerte r"><b>'+rows.length+'</b> élève(s) · total à recouvrer : <b>'+fmtFCFA(total)+'</b></div>';
+    h += '<div style="overflow-x:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Tél. parent</th></tr></thead><tbody>';
+    rows.forEach(r=>{
+      h += '<tr><td>'+esc(r.e.nom+' '+r.e.prenom)+'</td><td>'+esc(r.e.classe)+'</td><td>'+fmtFCFA(r.du)+'</td><td>'+fmtFCFA(r.paye)+'</td><td><b>'+fmtFCFA(r.reste)+'</b></td>'
+        + '<td><span class="tag '+(r.paye>0?'o':'r')+'">'+r.statut+'</span></td><td>'+esc(r.tel||'—')+'</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button>'
+     + (rows.length ? '<button class="btn btn-o" onclick="exporterImpayesCSV()">Exporter CSV</button><button class="btn btn-p" onclick="imprimerImpayes()">🖨 Imprimer</button>' : '')+'</div>';
+  ouvrirModal(h);
+  document.getElementById('modalBox').classList.add('lg');
+}
+
+function exporterImpayesCSV(){
+  const label = window.__impMois, rows = donneesImpayes(label);
+  const lignes = ['Matricule,Nom,Prenom,Classe,Mois,Du,Paye,Reste,Telephone parent'];
+  rows.forEach(r=>{
+    lignes.push([r.e.matricule,r.e.nom,r.e.prenom,r.e.classe,label,r.du,r.paye,r.reste,r.tel]
+      .map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','));
+  });
+  const blob = new Blob(["\uFEFF"+lignes.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'impayes_'+label.replace(/\s+/g,'_')+'.csv';
+  a.click();
+}
+
+function imprimerImpayes(){
+  const label = window.__impMois, rows = donneesImpayes(label);
+  const total = rows.reduce((s,r)=>s+r.reste,0);
+  let h = '<div class="imp-print"><h2>Impayés — '+esc(label)+'</h2><p>'+esc(window.__finEcole)+' · édité le '+fmtDate(today())+' · '+rows.length+' élève(s) · total '+fmtFCFA(total)+'</p>';
+  h += '<table><thead><tr><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Tél. parent</th></tr></thead><tbody>';
+  rows.forEach(r=>{ h += '<tr><td>'+esc(r.e.nom+' '+r.e.prenom)+'</td><td>'+esc(r.e.classe)+'</td><td>'+fmtFCFA(r.du)+'</td><td>'+fmtFCFA(r.paye)+'</td><td>'+fmtFCFA(r.reste)+'</td><td>'+esc(r.tel||'—')+'</td></tr>'; });
+  h += '</tbody></table></div>';
+  lancerImpression(h, 'A4 portrait');
+}
+
 function sauverFrais(){
   const f = {};
   CLASSES_DEFAUT.forEach(cl=>{
@@ -961,49 +1563,6 @@ function sauverFrais(){
   ecrire(LS.frais, f);
   alert('Frais enregistrés.');
   rendre();
-}
-
-function enregistrerPaiement(){
-  const eleveId = document.getElementById('payEleve').value;
-  const type = document.getElementById('payType').value;
-  const mode = document.getElementById('payMode').value;
-  const montant = Number(document.getElementById('payMontant').value);
-  const date = document.getElementById('payDate').value;
-  if(!eleveId){ alert('Choisissez un élève.'); return; }
-  if(!montant || montant<=0){ alert('Montant valide requis.'); return; }
-  if(!date){ alert('Date requise.'); return; }
-  const e = eleves().find(x=>x.id===eleveId);
-  if(!e){ alert('Élève introuvable.'); return; }
-  const list = paiements();
-  const num = 'R' + (list.length+1).toString().padStart(4,'0');
-  list.push({
-    id: uid(), eleveId: eleveId, eleveNom: e.nom+' '+e.prenom, classe: e.classe,
-    ecole: e.ecole, type: type, mode: mode, montant: montant, date: date,
-    recu: num, saisiPar: S.user.email, dateSaisie: today()
-  });
-  sauverPaiements(list);
-  alert('Paiement enregistré. Reçu N° '+num+' généré.');
-  rendre();
-}
-
-function voirRecu(paiementId){
-  const p = paiements().find(x=>x.id===paiementId);
-  if(!p) return;
-  let html = '<h3>Reçu de paiement</h3>';
-  html += '<div id="zonePrint"><div class="reçu">';
-  html += '<h4>ÉDUCATION 360</h4>';
-  html += '<div style="text-align:center;font-size:11px;margin-bottom:10px;color:#555">République du Sénégal · Ministère de l\'Éducation Nationale</div>';
-  html += '<div class="r-line"><span>N° Reçu</span><b>'+esc(p.recu)+'</b></div>';
-  html += '<div class="r-line"><span>École</span><b>'+esc(p.ecole)+'</b></div>';
-  html += '<div class="r-line"><span>Élève</span><b>'+esc(p.eleveNom)+'</b></div>';
-  html += '<div class="r-line"><span>Classe</span><b>'+esc(p.classe)+'</b></div>';
-  html += '<div class="r-line"><span>Type</span><b>'+esc(p.type)+'</b></div>';
-  html += '<div class="r-line"><span>Mode</span><b>'+esc(p.mode)+'</b></div>';
-  html += '<div class="r-line"><span>Date</span><b>'+esc(p.date)+'</b></div>';
-  html += '<div class="r-line" style="border-top:2px solid var(--bleu);margin-top:8px;padding-top:10px"><span>Montant</span><b style="font-size:16px">'+fmtFCFA(p.montant)+'</b></div>';
-  html += '</div></div>';
-  html += '<div class="actions no-print"><button class="btn btn-o" onclick="fermerModal()">Fermer</button><button class="btn btn-p" onclick="window.print()">Imprimer / PDF</button></div>';
-  ouvrirModal(html);
 }
 
 function ajouterDepense(){
@@ -1292,12 +1851,13 @@ function pageMonEspace(){
   let html = '<div class="page-title">Mon espace</div>';
   if(list.length===0){ return html + '<div class="empty">Aucun élève rattaché à votre compte.</div>'; }
   list.forEach(e=>{
-    const paye = paiementsVisibles().filter(p=>p.eleveId===e.id).reduce((s,p)=>s+(Number(p.montant)||0),0);
+    const paye = paiementsVisibles().filter(p=>p.eleveId===e.id).reduce((s,p)=>s+mPaye(p),0);
     const st = statsPresencesEleveTrimestre(e.id, trimCourant);
     html += '<div class="card"><h3>'+esc(e.nom+' '+e.prenom)+' — '+esc(e.classe)+'</h3>';
     html += '<div class="fiche-row"><span>Matricule</span><b>'+esc(e.matricule)+'</b></div>';
     html += '<div class="fiche-row"><span>École</span><b>'+esc(e.ecole)+'</b></div>';
     html += '<div class="fiche-row"><span>Total payé</span><b>'+fmtFCFA(paye)+'</b></div>';
+    html += '<div class="fiche-row"><span>Reste à payer</span><b>'+fmtFCFA(situationEleve(e).reste)+'</b></div>';
     html += '<div class="fiche-row"><span>Absences ('+trimCourant+')</span><b>'+st.absences+' jour(s)</b></div>';
     html += '<div class="fiche-row"><span>Retards ('+trimCourant+')</span><b>'+st.retards+' jour(s)</b></div>';
     html += '</div>';
@@ -1396,26 +1956,7 @@ function pageEnfant(){
   }
 
   else if(onglet === 'paiements'){
-    html += '<div class="card"><h3>Paiements de '+esc(e.prenom)+'</h3>';
-    const mesPaiements = paiements().filter(p=>p.eleveId===e.id);
-    const totalPaye = mesPaiements.reduce((s,p)=>s+(Number(p.montant)||0),0);
-    const f = frais()[e.classe] || {inscription:0, mensualite:0};
-    const du = (Number(f.inscription)||0) + (Number(f.mensualite)||0)*9;
-    const reste = Math.max(0, du - totalPaye);
-    html += '<div class="grid g3" style="margin-bottom:14px">';
-    html += statCard(fmtFCFA(du),'Total dû','');
-    html += statCard(fmtFCFA(totalPaye),'Total payé','g');
-    html += statCard(fmtFCFA(reste),'Reste à payer', reste>0?'r':'g');
-    html += '</div>';
-    if(mesPaiements.length===0){ html += '<div class="empty">Aucun paiement enregistré.</div>'; }
-    else {
-      html += '<table><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Montant</th><th>Reçu</th></tr></thead><tbody>';
-      mesPaiements.slice().reverse().forEach(p=>{
-        html += '<tr><td>'+esc(p.date)+'</td><td>'+esc(p.type)+'</td><td>'+esc(p.mode)+'</td><td>'+fmtFCFA(p.montant)+'</td><td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">Voir reçu</button></td></tr>';
-      });
-      html += '</tbody></table>';
-    }
-    html += '</div>';
+    html += blocPaiementsEnfant(e);   /* PHASE 5 : échéances + reçus, uniquement cet enfant */
   }
 
   return html;
@@ -2222,6 +2763,7 @@ function basculerVerrou(trimestre){
    MODAL
    ========================================================================= */
 function ouvrirModal(html){
+  document.getElementById('modalBox').classList.remove('lg');
   document.getElementById('modalBox').innerHTML = html;
   document.getElementById('modalBg').classList.add('on');
 }
