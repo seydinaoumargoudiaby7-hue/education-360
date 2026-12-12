@@ -28,6 +28,8 @@
   .btn-o:hover{background:#eaf2fc;}
   .btn-or{background:var(--or);color:var(--bleu);}
   .btn-or:hover{background:var(--or2);}
+  .btn-wa{background:#25D366;color:#fff;}
+  .btn-wa:hover{background:#1ebe5b;}
   .btn-sm{padding:6px 12px;font-size:12px;}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
 
@@ -83,6 +85,7 @@
   .tag.o{background:#fff4e0;color:#b37200;}
   .tag.r{background:#fdecea;color:var(--rouge);}
   .tag.b{background:#e7f0fc;color:var(--bleu);}
+  .tag.wa{background:#e6f7ee;color:#1ebe5b;}
   .bar{height:8px;background:var(--gris2);border-radius:20px;overflow:hidden;margin-top:6px;}
   .bar>i{display:block;height:100%;border-radius:20px;transition:.3s;}
   .empty{text-align:center;padding:30px;color:#9aabbb;font-size:14px;}
@@ -114,20 +117,17 @@
   .pres-btn.on-a{background:var(--rouge);color:#fff;border-color:var(--rouge);}
   .pres-btn.on-r{background:var(--orange);color:#fff;border-color:var(--orange);}
 
-  /* Onglets Phase 4 */
   .tabs{display:flex;gap:4px;border-bottom:2px solid var(--gris2);margin-bottom:16px;flex-wrap:wrap;}
   .tabs button{background:transparent;border:none;padding:10px 16px;font-weight:700;font-size:13px;color:#6b7c8f;border-bottom:3px solid transparent;margin-bottom:-2px;}
   .tabs button.on{color:var(--bleu);border-bottom-color:var(--or);}
 
-  /* Cartes enfant */
   .enfant-card{background:#fff;border-radius:14px;box-shadow:var(--ombre);padding:16px;cursor:pointer;transition:.15s;border:2px solid transparent;}
   .enfant-card:hover{border-color:var(--or);transform:translateY(-2px);}
-  .enfant-card .avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--bleu),var(--or));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:10px;}
+  .enfant-card .avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--bleu),var(--or));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:10px;overflow:hidden;}
   .enfant-card .nom{font-weight:800;font-size:15px;color:var(--bleu);}
   .enfant-card .classe{font-size:12px;color:#6b7c8f;margin-bottom:10px;}
   .enfant-card .info{font-size:12px;padding:5px 0;border-top:1px dashed var(--gris2);display:flex;justify-content:space-between;}
 
-  /* Multi-select enfants */
   .enfant-check{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--gris2);border-radius:8px;margin-bottom:6px;background:#fff;}
   .enfant-check input[type=checkbox]{width:auto;}
   .enfant-check select{max-width:120px;margin-left:auto;}
@@ -141,7 +141,6 @@
     .topbar .who small{display:none;}
   }
 
-  /* ===================== BULLETIN ===================== */
   #zoneBulletin{font-family:Arial,Helvetica,sans-serif;color:#000;}
   #zoneBulletin .cpb-page{background:#fff;color:#000;font:10.5px/1.25 Arial,Helvetica,sans-serif;width:100%;max-width:794px;margin:10px auto;padding:7mm;border:1px solid #000;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;}
   .cpb-hd{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;align-items:stretch;}
@@ -168,7 +167,6 @@
     @page{size:A4 portrait;margin:8mm;}
   }
 
-  /* ===================== PHASE 5 : FINANCES + REÇU A5 ===================== */
   .fin-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
   .fin-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .t-in{max-width:110px;}
@@ -204,7 +202,6 @@
     body.print-doc .recu-a5{max-width:none;width:100%;border-radius:0;margin:0;}
   }
 
-  /* ===================== PHASE 6 : TABLEAU DE BORD DIRECTEUR ===================== */
   .dash-filtres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .dash-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
   .kpi{background:linear-gradient(160deg,var(--bleu) 0%,var(--bleu2) 100%);color:#fff;border-radius:14px;padding:16px 16px 14px;box-shadow:var(--ombre);border-top:3px solid var(--or);min-width:0;}
@@ -228,20 +225,14 @@
   .vchart{overflow-x:auto;padding-bottom:4px;}
   .vcols{display:flex;align-items:flex-end;gap:6px;height:150px;min-width:300px;border-bottom:2px solid var(--gris2);padding:0 2px;}
   .vcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border-radius:6px;min-width:0;}
-  .vcol.sel{background:#fdf6df;outline:1px solid var(--or);}
   .vcols{box-sizing:border-box;padding-top:16px;}
   .vbar{position:relative;width:100%;height:100%;}
   .vbar i{position:absolute;left:50%;bottom:0;width:62%;max-width:22px;transform:translateX(-50%);background:var(--or);border-radius:4px 4px 0 0;}
-  .vcols{height:auto;}
-  .vcol{height:auto;}
-  .vcol.sel{background:none;outline:none;}
-  .vbar{height:136px;}
+  .vcols{height:auto;} .vcol{height:auto;} .vbar{height:136px;}
   .vlabels span.sel{background:var(--or);color:var(--bleu);border-radius:6px;}
   .vlabels.vamts{margin-top:2px;}
   .vlabels.vamts span{font-size:9px;font-weight:600;color:var(--bleu);}
   .vbar .vval{position:absolute;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--bleu);white-space:nowrap;line-height:1;padding-bottom:2px;}
-  .vpair{display:flex;align-items:flex-end;gap:2px;height:100%;width:100%;justify-content:center;}
-  .vpair i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0;min-height:0;}
   .vlabels{display:flex;gap:6px;min-width:300px;padding:0 2px;margin-top:4px;}
   .vlabels span{flex:1;text-align:center;font-size:10px;font-weight:700;color:#6b7c8f;min-width:0;}
   .dash-liste .rang{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--bleu);color:var(--or);font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0;}
@@ -302,7 +293,7 @@
 
 <script>
 /* =========================================================================
-   ÉDUCATION 360 — PHASE 1 à 6 (… + Finances/Reçu PDF + Tableau de bord Directeur)
+   ÉDUCATION 360 — PHASE 1 à 7 (… + Finances/Reçu PDF + Tableau de bord + Messages WhatsApp)
    Autonome, sans CDN. Clés localStorage e360_
    ========================================================================= */
 
@@ -315,18 +306,22 @@ const LS = {
   presences:'e360_presences',
   liensParent:'e360_liens_parent',
   tarifs:'e360_tarifs',
-  echeances:'e360_echeances'
+  echeances:'e360_echeances',
+  messages:'e360_messages'
 };
 
 const ROLES = ['Super Admin','Promoteur','Directeur','Secrétaire','Comptable','Surveillant','Enseignant','Parent','Élève'];
 const CLASSES_DEFAUT = ['CI','CP','CE1','CE2','CM1','CM2'];
-const ROLES_FINANCE = ['Super Admin','Promoteur','Directeur','Comptable','Caissier']; /* Comptable = caissier ; 'Caissier' pris en charge s'il est créé */
+const ROLES_FINANCE = ['Super Admin','Promoteur','Directeur','Comptable'];
 const ROLES_NOTES = ['Super Admin','Promoteur','Directeur','Enseignant'];
 const ROLES_BULLETINS = ['Super Admin','Promoteur','Directeur','Enseignant','Parent','Élève'];
 const ROLES_REGLAGES = ['Super Admin','Promoteur','Directeur'];
 const ROLES_PRESENCES = ['Super Admin','Promoteur','Directeur','Enseignant'];
 const MOTIFS_ABSENCE = ['Malade','Famille','Sans motif','Autre'];
 const RELATIONS = ['Père','Mère','Tuteur'];
+
+/* PHASE 7 : rôles autorisés à envoyer des messages WhatsApp */
+const ROLES_MESSAGES = ['Super Admin','Promoteur','Directeur','Secrétaire','Surveillant'];
 
 function lire(cle, defaut){
   try{ const v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; }
@@ -352,6 +347,7 @@ function reglagesBulletin(){ return lire(LS.reglagesBulletin, {}); }
 function verrousE360(){ return lire(LS.verrous, {}); }
 function presencesE360(){ return lire(LS.presences, []); }
 function liensParent(){ return lire(LS.liensParent, []); }
+function messagesE360(){ return lire(LS.messages, []); }
 
 function sauverUsers(u){ ecrire(LS.users, u); }
 function sauverEleves(e){ ecrire(LS.eleves, e); }
@@ -365,8 +361,9 @@ function sauverReglages(r){ ecrire(LS.reglagesBulletin, r); }
 function sauverVerrous(v){ ecrire(LS.verrous, v); }
 function sauverPresences(p){ ecrire(LS.presences, p); }
 function sauverLiensParent(l){ ecrire(LS.liensParent, l); }
+function sauverMessages(m){ ecrire(LS.messages, m); }
 
-/* ---------- PHASE 4 : fonctions liaison parent-enfant ---------- */
+/* ---------- PHASE 4 : liaison parent-enfant ---------- */
 function enfantsDuParent(parentId){
   const liens = liensParent().filter(l=>l.parentId===parentId);
   const ids = liens.map(l=>l.eleveId);
@@ -375,7 +372,6 @@ function enfantsDuParent(parentId){
     return Object.assign({}, e, { _relation: lien.relation });
   });
 }
-
 function parentsDeLEleve(eleveId){
   const liens = liensParent().filter(l=>l.eleveId===eleveId);
   return liens.map(l=>{
@@ -383,22 +379,12 @@ function parentsDeLEleve(eleveId){
     return u ? Object.assign({}, u, { _relation: l.relation }) : null;
   }).filter(Boolean);
 }
-
 function parentPeutVoirEleve(parentId, eleveId){
   return liensParent().some(l=>l.parentId===parentId && l.eleveId===eleveId);
 }
 
-
 /* =========================================================================
-   PHASE 5 : FINANCES COMPLÈTES + REÇU PDF
-   - e360_tarifs     : {ecoleId, classeId, inscription, mensualite, cantine, transport}
-   - e360_paiements  : un enregistrement = un versement (1 reçu)
-                       {id, eleveId, ecoleId, type, montant, montantPaye, resteAPayer,
-                        datePaiement, mois, mode, recuNumero, caissierId, ...}
-                       montant = montant de l'échéance visée, montantPaye = versé ce jour,
-                       resteAPayer = reste total de l'élève après ce versement.
-   - e360_echeances  : échéances générées à la création de l'élève (Inscription + Oct→Juin)
-   (ecoleId = nom de l'école et classeId = nom de la classe, comme en Phase 3)
+   PHASE 5 : FINANCES
    ========================================================================= */
 const TYPES_PAIEMENT = ['Inscription','Mensualité','Cantine','Transport','Autre'];
 const MODES_PAIEMENT = ['Espèces','Wave','Orange Money','Virement'];
@@ -411,7 +397,6 @@ function sauverTarifs(t){ ecrire(LS.tarifs, t); }
 function echeancesE360(){ return lire(LS.echeances, []); }
 function sauverEcheances(x){ ecrire(LS.echeances, x); }
 
-/* Compatibilité : anciens paiements (montant = versé, date, recu) et nouveaux (montantPaye, datePaiement, recuNumero) */
 function mPaye(p){ return (p.montantPaye!==undefined && p.montantPaye!==null) ? (Number(p.montantPaye)||0) : (Number(p.montant)||0); }
 function pDate(p){ return p.datePaiement || p.date || ''; }
 function pRecu(p){ return p.recuNumero || p.recu || ''; }
@@ -421,7 +406,6 @@ function fmtDate(iso){
   return a.length===3 ? a[2]+'/'+a[1]+'/'+a[0] : String(iso);
 }
 
-/* ---------- Calendrier scolaire ---------- */
 function anneeDebut(iso){
   const s = String(iso || today());
   const y = Number(s.slice(0,4)), m = Number(s.slice(5,7));
@@ -438,16 +422,14 @@ function moisCourantLabel(){
   return labelMois(nom || 'Octobre', debut);
 }
 
-/* ---------- Tarifs ---------- */
 function tarifDe(ecole, classe){
   const t = tarifsE360().find(x=>x.ecoleId===ecole && x.classeId===classe);
   if(t) return { inscription:Number(t.inscription)||0, mensualite:Number(t.mensualite)||0, cantine:Number(t.cantine)||0, transport:Number(t.transport)||0, defini:true };
-  const f = frais()[classe];   /* ancien réglage Phase 1, gardé en secours */
+  const f = frais()[classe];
   if(f) return { inscription:Number(f.inscription)||0, mensualite:Number(f.mensualite)||0, cantine:0, transport:0, defini:false };
   return { inscription:0, mensualite:0, cantine:0, transport:0, defini:false };
 }
 
-/* ---------- Échéances ---------- */
 function genererEcheances(e, liste){
   const propre = !liste;
   const all = liste || echeancesE360();
@@ -470,7 +452,6 @@ function genererEcheances(e, liste){
   return all;
 }
 
-/* Met à jour le montant des échéances qui n'ont encore reçu AUCUN paiement lié */
 function rafraichirEcheances(e, ctx){
   genererEcheances(e, ctx.ech);
   const t = tarifDe(e.ecole, e.classe);
@@ -484,7 +465,6 @@ function rafraichirEcheances(e, ctx){
 
 function ctxFin(){ return { ech: echeancesE360(), pay: paiements() }; }
 
-/* ---------- Situation financière d'un élève ---------- */
 function situationEleve(e, ctx){
   ctx = ctx || ctxFin();
   if(!ctx.ech.some(x=>x.eleveId===e.id)){ genererEcheances(e, ctx.ech); sauverEcheances(ctx.ech); }
@@ -497,8 +477,8 @@ function situationEleve(e, ctx){
   pays.forEach(p=>{
     const m = mPaye(p);
     if(p.echeanceId && paye[p.echeanceId]!==undefined) paye[p.echeanceId] += m;
-    else if(pool[p.type]!==undefined) pool[p.type] += m;      /* anciens paiements sans échéance liée */
-    else annexes += m;                                         /* Cantine / Transport / Autre */
+    else if(pool[p.type]!==undefined) pool[p.type] += m;
+    else annexes += m;
   });
   ['Inscription','Mensualité'].forEach(t=>{
     ech.filter(x=>x.type===t).forEach(x=>{
@@ -541,22 +521,12 @@ function barreProgression(pct, cls){
   return '<div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div>';
 }
 
-/* ---------- Droits ---------- */
 function financeAdmin(){ return S.user.role==='Super Admin' || S.user.role==='Promoteur'; }
 function peutGererFinanceEleve(e){
   if(!ROLES_FINANCE.includes(S.user.role)) return false;
   return financeAdmin() || e.ecole === S.user.ecole;
 }
-function peutVoirPaiement(p){
-  const r = S.user.role;
-  if(financeAdmin()) return true;
-  if(r==='Parent') return parentPeutVoirEleve(S.user.id, p.eleveId);
-  if(r==='Élève') return elevesVisibles().some(e=>e.id===p.eleveId);
-  if(ROLES_FINANCE.includes(r)) return (p.ecoleId || p.ecole) === S.user.ecole;
-  return false;
-}
 
-/* ---------- N° de reçu : REC-AAAA-NNN ---------- */
 function prochainRecu(){
   const an = today().slice(0,4), pref = 'REC-'+an+'-';
   let max = 0;
@@ -567,7 +537,6 @@ function prochainRecu(){
   return pref + String(max+1).padStart(3,'0');
 }
 
-/* ---------- Enregistrement d'un paiement ---------- */
 function ouvrirFormPaiement(eleveId, typePre, moisPre){
   const e = eleves().find(x=>x.id===eleveId);
   if(!e || !peutGererFinanceEleve(e)){ alert('Accès refusé.'); return; }
@@ -608,12 +577,12 @@ function majFormPaiement(){
   const t = tarifDe(e.ecole, e.classe);
   if(type==='Inscription' || type==='Mensualité'){
     const l = sit.lignes.find(x=>x.ech.type===type && (type==='Inscription' || x.ech.mois===mois));
-    if(!l || l.ech.montant<=0){ champ.value=''; info.innerHTML = '<span style="color:var(--rouge)">Tarif non configuré pour cette classe. Le Directeur doit d\'abord définir les tarifs.</span>'; return; }
+    if(!l || l.ech.montant<=0){ champ.value=''; info.innerHTML = '<span style="color:var(--rouge)">Tarif non configuré pour cette classe.</span>'; return; }
     champ.value = l.reste>0 ? l.reste : '';
     info.innerHTML = 'Échéance : <b>'+fmtFCFA(l.ech.montant)+'</b> · déjà payé : '+fmtFCFA(l.paye)+' · reste sur cette échéance : <b>'+fmtFCFA(l.reste)+'</b>';
   } else {
     champ.value = type==='Cantine' ? (t.cantine||'') : type==='Transport' ? (t.transport||'') : '';
-    info.innerHTML = 'Service annexe : le montant est encaissé en totalité et n\'entre pas dans le calcul du reste à payer de la scolarité.';
+    info.innerHTML = 'Service annexe : encaissé en totalité, n\'entre pas dans le reste à payer de la scolarité.';
   }
 }
 
@@ -627,7 +596,7 @@ function enregistrerPaiement(){
   const date = document.getElementById('fpDate').value;
   const e = eleves().find(x=>x.id===eleveId);
   if(!e){ alert('Élève introuvable.'); return; }
-  if(!peutGererFinanceEleve(e)){ alert('Accès refusé : élève d\'une autre école.'); return; }
+  if(!peutGererFinanceEleve(e)){ alert('Accès refusé.'); return; }
   if(!montant || montant<=0){ alert('Montant valide requis.'); return; }
   if(!date){ alert('Date requise.'); return; }
 
@@ -637,9 +606,9 @@ function enregistrerPaiement(){
   if(type==='Inscription' || type==='Mensualité'){
     ligne = sit.lignes.find(l=>l.ech.type===type && (type==='Inscription' || l.ech.mois===moisSel));
     if(!ligne){ alert('Échéance introuvable.'); return; }
-    if(ligne.ech.montant<=0){ alert('Tarif non configuré pour la classe '+e.classe+'. Définissez d\'abord les tarifs.'); return; }
-    if(ligne.reste<=0){ alert('Cette échéance est déjà entièrement payée.'); return; }
-    if(montant > ligne.reste){ alert('Le montant dépasse le reste de cette échéance ('+fmtFCFA(ligne.reste)+').\nEnregistrez le surplus sur l\'échéance suivante.'); return; }
+    if(ligne.ech.montant<=0){ alert('Tarif non configuré.'); return; }
+    if(ligne.reste<=0){ alert('Échéance déjà payée.'); return; }
+    if(montant > ligne.reste){ alert('Montant dépasse le reste ('+fmtFCFA(ligne.reste)+').'); return; }
   }
   const apres = Math.max(0, sit.reste - (ligne ? montant : 0));
   const num = prochainRecu();
@@ -665,9 +634,6 @@ function enregistrerPaiement(){
   voirRecu(p.id, true);
 }
 
-/* =========================================================================
-   INIT : Admin de secours
-   ========================================================================= */
 function initialiserAdminSecours(){
   const u = users();
   if(u.length === 0){
@@ -690,21 +656,14 @@ function seConnecter(){
   const pass = document.getElementById('loginPass').value;
   const err = document.getElementById('loginErr');
   err.style.display = 'none';
-  if(!email || !pass){
-    err.textContent = 'Veuillez saisir votre email et votre mot de passe.';
-    err.style.display = 'block'; return;
-  }
+  if(!email || !pass){ err.textContent = 'Veuillez saisir votre email et votre mot de passe.'; err.style.display = 'block'; return; }
   const u = users().find(x => x.email.toLowerCase() === email && x.motdepasse === pass);
   if(!u){ err.textContent = 'Email ou mot de passe incorrect.'; err.style.display = 'block'; return; }
-  if(u.statut !== 'Actif'){
-    err.textContent = 'Ce compte a été désactivé. Contactez l\'administration.';
-    err.style.display = 'block'; return;
-  }
+  if(u.statut !== 'Actif'){ err.textContent = 'Ce compte a été désactivé.'; err.style.display = 'block'; return; }
   S.user = u;
   localStorage.setItem('e360_session', JSON.stringify({ id:u.id, email:u.email }));
   ouvrirApp();
 }
-
 function verifierSession(){
   const sess = lire('e360_session', null);
   if(!sess){ S.user = null; afficherLogin(); return false; }
@@ -712,21 +671,15 @@ function verifierSession(){
   if(!u){ S.user = null; afficherLogin(); return false; }
   S.user = u; return true;
 }
-
 function afficherLogin(){
   document.getElementById('login').style.display = 'flex';
   document.getElementById('app').style.display = 'none';
   document.getElementById('mainContent').innerHTML = '';
 }
-
-function seDeconnecter(){
-  localStorage.removeItem('e360_session');
-  S.user = null;
-  afficherLogin();
-}
+function seDeconnecter(){ localStorage.removeItem('e360_session'); S.user = null; afficherLogin(); }
 
 /* =========================================================================
-   APP : navigation
+   NAVIGATION
    ========================================================================= */
 let PAGE = 'accueil';
 
@@ -752,6 +705,8 @@ function construireNav(){
   if(ROLES_PRESENCES.includes(r)){ items.push({k:'presences', t:'Présences', i:'✅'}); }
   if(ROLES_BULLETINS.includes(r)){ items.push({k:'bulletins', t:'Bulletins', i:'📄'}); }
   if(ROLES_REGLAGES.includes(r)){ items.push({k:'reglages', t:'Réglages Bulletin', i:'⚙️'}); }
+  /* PHASE 7 : Messages — Parent ne voit PAS cette page */
+  if(ROLES_MESSAGES.includes(r)){ items.push({k:'messages', t:'Messages', i:'💬'}); }
   if(r === 'Super Admin' || r === 'Directeur' || r === 'Promoteur'){
     items.push({k:'comptes', t:'Comptes utilisateurs', i:'👥'});
   }
@@ -790,22 +745,19 @@ function rendre(){
     case 'bulletins': c.innerHTML = pageBulletins(); break;
     case 'reglages': c.innerHTML = pageReglages(); break;
     case 'presences': c.innerHTML = pagePresences(); break;
+    case 'messages': c.innerHTML = pageMessages(); break;
     default: c.innerHTML = pageAccueil();
   }
 }
 
 /* =========================================================================
-   PÉRIMÈTRE (PHASE 4 : le Parent ne voit QUE ses enfants liés)
+   PÉRIMÈTRE
    ========================================================================= */
 function elevesVisibles(){
   if(!S.user) return [];
   if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return eleves();
-  if(S.user.role === 'Parent'){
-    return enfantsDuParent(S.user.id);
-  }
-  if(S.user.role === 'Élève'){
-    return eleves().filter(e => (e.eleveEmail||'').toLowerCase() === S.user.email.toLowerCase());
-  }
+  if(S.user.role === 'Parent') return enfantsDuParent(S.user.id);
+  if(S.user.role === 'Élève') return eleves().filter(e => (e.eleveEmail||'').toLowerCase() === S.user.email.toLowerCase());
   return eleves().filter(e => e.ecole === S.user.ecole);
 }
 function paiementsVisibles(){
@@ -814,7 +766,7 @@ function paiementsVisibles(){
     const ids = elevesVisibles().map(e=>e.id);
     return paiements().filter(p => ids.includes(p.eleveId));
   }
-  return paiements().filter(p => p.ecole === S.user.ecole);
+  return paiements().filter(p => (p.ecoleId||p.ecole) === S.user.ecole);
 }
 function depensesVisibles(){
   if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return depenses();
@@ -822,59 +774,20 @@ function depensesVisibles(){
 }
 
 /* =========================================================================
-   PAGE ACCUEIL
+   ACCUEIL
    ========================================================================= */
 function pageAccueil(){
   const r = S.user.role;
-  if(r === 'Directeur' || r === 'Super Admin') return pageDashboard();   /* PHASE 6 : tableau de bord = accueil */
+  if(r === 'Directeur' || r === 'Super Admin') return pageDashboard();
   let html = '<div class="page-title">Bonjour, '+esc(S.user.nom)+'</div>';
   html += '<div class="page-sub">'+esc(r)+' · Établissement : '+esc(S.user.ecole)+'</div>';
 
-  if(r === 'Super Admin' || r === 'Promoteur'){
+  if(r === 'Promoteur'){
     html += '<div class="grid g4" style="margin-bottom:18px">';
     html += statCard(eleves().length,'Total élèves','');
     html += statCard(users().length,'Total utilisateurs','');
     html += statCard(eleves().length? new Set(eleves().map(e=>e.ecole)).size:0,'Écoles actives','g');
     html += statCard(paiements().reduce((s,p)=>s+mPaye(p),0),'Total encaissé (FCFA)','g');
-    html += '</div>';
-    html += '<div class="card"><h3>Écoles</h3>';
-    if(eleves().length===0){ html += '<div class="empty">Aucune donnée disponible.</div>'; }
-    else {
-      const parEcole = {}; eleves().forEach(e=>{ parEcole[e.ecole]=(parEcole[e.ecole]||0)+1; });
-      html += '<table><thead><tr><th>École</th><th>Élèves</th><th>Utilisateurs</th></tr></thead><tbody>';
-      Object.keys(parEcole).sort().forEach(n=>{
-        const nbU = users().filter(u=>u.ecole===n).length;
-        html += '<tr><td>'+esc(n)+'</td><td>'+parEcole[n]+'</td><td>'+nbU+'</td></tr>';
-      });
-      html += '</tbody></table>';
-    }
-    html += '</div>';
-  }
-  else if(r === 'Directeur'){
-    const mesEleves = elevesVisibles();
-    const mesProfs = users().filter(u=>u.ecole===S.user.ecole && u.role==='Enseignant').length;
-    const classesSet = new Set(mesEleves.map(e=>e.classe)).size;
-    const presAuj = presencesE360().filter(p=>p.ecoleId===S.user.ecole && p.date===today());
-    const totalElevesEcole = mesEleves.length;
-    const presentsAuj = presAuj.filter(p=>p.statut==='Present').length;
-    const taux = totalElevesEcole>0 && presAuj.length>0 ? Math.round(presentsAuj/totalElevesEcole*100) : 0;
-    html += '<div class="grid g4" style="margin-bottom:18px">';
-    html += statCard(mesEleves.length,'Total élèves','');
-    html += statCard(mesProfs,'Total enseignants','');
-    html += statCard(classesSet,'Total classes','g');
-    html += statCard(taux+'%','Taux présence (auj.)','g');
-    html += '</div>';
-    const absentsAuj = presAuj.filter(p=>p.statut==='Absent');
-    html += '<div class="card"><h3>Absents du jour ('+absentsAuj.length+')</h3>';
-    if(absentsAuj.length===0){ html += '<div class="empty">Aucun absent enregistré aujourd\'hui.</div>'; }
-    else {
-      html += '<table><thead><tr><th>Élève</th><th>Classe</th><th>Motif</th></tr></thead><tbody>';
-      absentsAuj.forEach(p=>{
-        const e = eleves().find(x=>x.id===p.eleveId);
-        if(e) html += '<tr><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(p.motif||'—')+'</td></tr>';
-      });
-      html += '</tbody></table>';
-    }
     html += '</div>';
   }
   else if(r === 'Secrétaire' || r === 'Surveillant'){
@@ -885,28 +798,17 @@ function pageAccueil(){
     html += statCard(mesEleves.filter(e=>e.date===today()).length,'Inscriptions du jour','g');
     html += statCard(mesPaiements.length,'Paiements enregistrés','g');
     html += '</div>';
-    html += '<div class="card"><h3>Derniers élèves</h3>';
-    if(mesEleves.length===0){ html += '<div class="empty">Aucun élève inscrit.</div>'; }
-    else {
-      html += '<table><thead><tr><th>Matricule</th><th>Nom</th><th>Classe</th><th>Date</th></tr></thead><tbody>';
-      mesEleves.slice(-10).reverse().forEach(e=>{
-        html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom)+' '+esc(e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(e.date)+'</td></tr>';
-      });
-      html += '</tbody></table>';
-    }
-    html += '</div>';
   }
   else if(r === 'Comptable'){
     const mesPaiements = paiementsVisibles();
     const mesEleves = elevesVisibles();
     const total = mesPaiements.reduce((s,p)=>s+mPaye(p),0);
-    const jour = mesPaiements.filter(p=>p.date===today()).reduce((s,p)=>s+mPaye(p),0);
+    const jour = mesPaiements.filter(p=>pDate(p)===today()).reduce((s,p)=>s+mPaye(p),0);
     html += '<div class="grid g3" style="margin-bottom:18px">';
     html += statCard(mesEleves.length,'Élèves','');
     html += statCard(fmtFCFA(total),'Total encaissé','g');
     html += statCard(fmtFCFA(jour),'Caisse du jour','g');
     html += '</div>';
-    html += '<div class="alerte">Accédez au module <b>Finances</b>.</div>';
   }
   else if(r === 'Enseignant'){
     const mesEleves = elevesVisibles();
@@ -917,20 +819,8 @@ function pageAccueil(){
     html += statCard(mesEleves.length,'Mes élèves','');
     html += statCard(mesNotes,'Notes saisies','g');
     html += '</div>';
-    html += '<div class="card"><h3>Mes classes</h3>';
-    if(mesClasses.length===0){ html += '<div class="empty">Aucune classe ne vous est encore affectée.</div>'; }
-    else {
-      html += '<table><thead><tr><th>Classe</th><th>Effectif</th></tr></thead><tbody>';
-      mesClasses.forEach(c=>{
-        html += '<tr><td>'+esc(c)+'</td><td>'+mesEleves.filter(e=>e.classe===c).length+'</td></tr>';
-      });
-      html += '</tbody></table>';
-    }
-    html += '</div>';
   }
-  else if(r === 'Parent'){
-    html += pageParentAccueil();
-  }
+  else if(r === 'Parent'){ html += pageParentAccueil(); }
   else if(r === 'Élève'){
     const moi = elevesVisibles();
     const trimCourant = getTrimestreFromDate(today());
@@ -953,24 +843,16 @@ function statCard(val, label, couleur){
   return '<div class="stat '+(couleur||'')+'"><div class="k">'+esc(val)+'</div><div class="l">'+esc(label)+'</div></div>';
 }
 
-/* =========================================================================
-   PHASE 4 : ACCUEIL PARENT
-   ========================================================================= */
 function pageParentAccueil(){
   const mesEnfants = enfantsDuParent(S.user.id);
   const trim = getTrimestreFromDate(today());
   let html = '<div class="card"><h3>Mes enfants ('+mesEnfants.length+')</h3>';
-  if(mesEnfants.length===0){
-    html += '<div class="empty">Aucun enfant lié à votre compte. Contactez l\'administration.</div>';
-    html += '</div>';
-    return html;
-  }
+  if(mesEnfants.length===0){ return html + '<div class="empty">Aucun enfant lié à votre compte.</div></div>'; }
   html += '<div class="grid g2">';
   mesEnfants.forEach(e=>{
     const moy = eleveMoyenneB(e.ecole, e.classe, trim, e.id).moy;
     const pres = statsPresencesEleveTrimestre(e.id, trim);
     const sit = situationEleve(e);
-    const statut = sit.statut, cls = sit.cls;
     const initiales = (e.prenom||'?').charAt(0).toUpperCase();
     html += '<div class="enfant-card" onclick="ouvrirEnfant(\''+e.id+'\')">';
     html += '<div class="avatar">'+(e.photo?'<img src="'+esc(e.photo)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':initiales)+'</div>';
@@ -978,9 +860,9 @@ function pageParentAccueil(){
     html += '<div class="classe">'+esc(e.classe)+' · '+esc(e.ecole)+(e._relation?' · '+esc(e._relation):'')+'</div>';
     html += '<div class="info"><span>Moyenne '+trim+'</span><b>'+(moy===null?'—':moy.toFixed(2))+'</b></div>';
     html += '<div class="info"><span>Absences '+trim+'</span><b>'+pres.absences+' j</b></div>';
-    html += '<div class="info"><span>Paiement</span><span class="tag '+cls+'">'+statut+'</span></div>';
+    html += '<div class="info"><span>Paiement</span><span class="tag '+sit.cls+'">'+sit.statut+'</span></div>';
     html += '<div class="info"><span>Payé</span><b style="color:var(--vert)">'+fmtFCFA(sit.paye)+'</b></div>';
-    html += '<div class="info"><span>Reste à payer</span><b style="color:'+(sit.reste>0?'var(--rouge)':'var(--vert)')+'">'+fmtFCFA(sit.reste)+'</b></div>';
+    html += '<div class="info"><span>Reste</span><b style="color:'+(sit.reste>0?'var(--rouge)':'var(--vert)')+'">'+fmtFCFA(sit.reste)+'</b></div>';
     html += barreProgression(sit.pct, sit.cls);
     html += '</div>';
   });
@@ -988,11 +870,8 @@ function pageParentAccueil(){
   return html;
 }
 
-
 /* =========================================================================
-   PHASE 6 : TABLEAU DE BORD DIRECTEUR / SUPER ADMIN (page d'accueil)
-   Calculé en temps réel depuis e360_eleves, e360_notes, e360_presences,
-   e360_paiements (+ e360_echeances). HTML/CSS uniquement, sans librairie.
+   DASHBOARD DIRECTEUR / SUPER ADMIN
    ========================================================================= */
 function trimestreCourantDash(){
   const m = Number(today().slice(5,7));
@@ -1001,25 +880,12 @@ function trimestreCourantDash(){
   return 'T3';
 }
 function pctDash(a, b){ return b>0 ? Math.round(a/b*100) : 0; }
-/* % de hauteur/largeur : valeur / max * 100 ; 0 (ou max = 0) => 0, jamais de division par zéro */
-function dashPct(v, max){
-  v = Number(v)||0; max = Number(max)||0;
-  if(v<=0 || max<=0) return 0;
-  return Math.min(100, Math.round(v/max*10000)/100);
-}
-function dashCourt(v){
-  v = Number(v)||0;
-  if(v>=1000000) return (Math.round(v/100000)/10)+'M';
-  if(v>=1000) return Math.round(v/1000)+'k';
-  return String(v);
-}
+function dashPct(v, max){ v = Number(v)||0; max = Number(max)||0; if(v<=0 || max<=0) return 0; return Math.min(100, Math.round(v/max*10000)/100); }
+function dashCourt(v){ v = Number(v)||0; if(v>=1000000) return (Math.round(v/100000)/10)+'M'; if(v>=1000) return Math.round(v/1000)+'k'; return String(v); }
 function moisCourt(label){ return String(label).split(' ')[0].slice(0,3); }
 
-/* Périmètre sécurisé : le Directeur est TOUJOURS limité à son école, quoi que contienne l'état de la page */
 function dashEcolesDisponibles(){
-  if(S.user.role==='Super Admin'){
-    return [...new Set(ecoles().map(e=>e.nom).concat(eleves().map(e=>e.ecole)))].filter(n=>n && n!=='—').sort();
-  }
+  if(S.user.role==='Super Admin') return [...new Set(ecoles().map(e=>e.nom).concat(eleves().map(e=>e.ecole)))].filter(n=>n && n!=='—').sort();
   return [S.user.ecole];
 }
 function dashEcoleActive(){
@@ -1032,7 +898,6 @@ function dashEleves(){
   if(S.user.role==='Super Admin') return ec==='*' ? eleves() : eleves().filter(e=>e.ecole===ec);
   return eleves().filter(e=>e.ecole===S.user.ecole);
 }
-
 function dashMoyennes(scope, trim){
   const notes = notesE360(), idx = {};
   notes.forEach(n=>{
@@ -1052,23 +917,12 @@ function dashMoyennes(scope, trim){
   });
   return res;
 }
-
-/* Montants par mois Octobre→Juin pour tout le périmètre. N'utilise AUCUN filtre (ni Mois, ni Trimestre). */
-/* Mois (libellé de l'année scolaire) d'une date AAAA-MM-JJ, ou null si hors Octobre→Juin */
 function dashMoisDeDate(iso, labels){
-  const d = String(iso||'');
-  const m = Number(d.slice(5,7)), y = Number(d.slice(0,4));
-  const nom = MOIS_SCOLAIRES.find(k=>MOIS_NUM[k]===m);
-  if(!nom) return null;
-  const lab = nom+' '+y;
-  return labels.includes(lab) ? lab : null;
+  const d = String(iso||''); const m = Number(d.slice(5,7)), y = Number(d.slice(0,4));
+  const nom = MOIS_SCOLAIRES.find(k=>MOIS_NUM[k]===m); if(!nom) return null;
+  const lab = nom+' '+y; return labels.includes(lab) ? lab : null;
 }
 function dashFinancesParMois(sits, labels, pays){
-  /* Calculé UNE SEULE FOIS par rendu, sans aucun filtre (ni Mois ni Trimestre).
-     TOUS les types de paiement sont comptés :
-       - Mensualité            → mois d'échéance (réglée via l'échéance de ce mois)
-       - Inscription / Autre   → mois de la date du paiement (date du reçu)
-       - Cantine / Transport   → mois rattaché au paiement (sinon date du paiement) */
   const res = labels.map(lab=>{
     let du=0, paye=0;
     sits.forEach(s=>{
@@ -1077,7 +931,7 @@ function dashFinancesParMois(sits, labels, pays){
     });
     return { label:lab, du:du, paye:paye, autres:0, encaisse:paye, reste:Math.max(0, du-paye) };
   });
-  let hors = 0;   /* encaissé daté hors Octobre→Juin (ex. inscription en septembre) */
+  let hors = 0;
   (pays||[]).forEach(p=>{
     if(p.type==='Mensualité') return;
     let lab;
@@ -1090,7 +944,6 @@ function dashFinancesParMois(sits, labels, pays){
   res.hors = hors;
   return res;
 }
-/* Bornes (AAAA-MM-JJ) d'un trimestre de l'année scolaire en cours : T1 Oct–Déc, T2 Jan–Mar, T3 Avr–Juin */
 function dashBornesTrimestre(trim, debut){
   if(trim==='T2') return { de:(debut+1)+'-01-01', a:(debut+1)+'-03-31', txt:'Janv–Mars' };
   if(trim==='T3') return { de:(debut+1)+'-04-01', a:(debut+1)+'-06-30', txt:'Avr–Juin' };
@@ -1107,7 +960,6 @@ function dashDonnees(){
   if(!labels.includes(mois)) mois = moisCourantLabel();
   window.__dashTrim = trim; window.__dashMois = mois;
 
-  /* Élèves */
   const filles = scope.filter(e=>e.sexe==='Fille').length;
   const garcons = scope.filter(e=>e.sexe==='Garçon').length;
   const classes = CLASSES_DEFAUT.concat([...new Set(scope.map(e=>e.classe))].filter(c=>c && !CLASSES_DEFAUT.includes(c)));
@@ -1116,23 +968,21 @@ function dashDonnees(){
     return { classe:c, total:l.length, f:l.filter(e=>e.sexe==='Fille').length, g:l.filter(e=>e.sexe==='Garçon').length };
   });
 
-  /* Finances : échéances (mensualités) par mois, situation par élève */
   const ctx = ctxFin();
   let nouveau = false;
   const ayant = new Set(ctx.ech.map(x=>x.eleveId));
   scope.forEach(e=>{ if(!ayant.has(e.id)){ genererEcheances(e, ctx.ech); nouveau = true; } });
   if(nouveau) sauverEcheances(ctx.ech);
   const sits = scope.map(e=>situationEleve(e, ctx));
-  const parMois = dashFinancesParMois(sits, labels, ctx.pay.filter(p=>ids.has(p.eleveId)));   /* TOUS les mois Oct→Juin, indépendant du filtre Mois */
-  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, autres:0, encaisse:0, reste:0 };   /* filtre Mois : carte KPI uniquement */
+  const parMois = dashFinancesParMois(sits, labels, ctx.pay.filter(p=>ids.has(p.eleveId)));
+  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, autres:0, encaisse:0, reste:0 };
 
-  /* Présences */
   const pres = presencesE360().filter(p=>ids.has(p.eleveId));
   const auj = pres.filter(p=>p.date===today());
   const nP = auj.filter(p=>p.statut==='Present').length;
   const nA = auj.filter(p=>p.statut==='Absent').length;
   const nR = auj.filter(p=>p.statut==='Retard').length;
-  const bornes = dashBornesTrimestre(trim, debut);   /* présence par classe : trimestre sélectionné (pas le mois) */
+  const bornes = dashBornesTrimestre(trim, debut);
   const presTrim = pres.filter(p=>{ const d = String(p.date||'').slice(0,10); return d>=bornes.de && d<=bornes.a; });
   const presParClasse = classes.map(c=>{
     const ids2 = new Set(scope.filter(e=>e.classe===c).map(e=>e.id));
@@ -1141,7 +991,6 @@ function dashDonnees(){
     return { classe:c, n:l.length, taux:pctDash(ok, l.length) };
   });
 
-  /* Notes */
   const moys = dashMoyennes(scope, trim);
   const notes = scope.filter(e=>moys[e.id]!==null).map(e=>({ e:e, moy:moys[e.id] }));
   const moyEcole = notes.length ? Math.round(notes.reduce((s,x)=>s+x.moy,0)/notes.length*100)/100 : null;
@@ -1165,7 +1014,6 @@ function pageDashboard(){
   const portee = r==='Super Admin' ? (ecoleSel==='*' ? 'Toutes les écoles' : ecoleSel) : S.user.ecole;
   let h = '<div class="page-title">Tableau de bord</div><div class="page-sub">'+esc(r)+' · '+esc(portee)+' · données en temps réel</div>';
 
-  /* ---- Filtres ---- */
   h += '<div class="card"><div class="dash-filtres">';
   if(r==='Super Admin'){
     h += '<div class="champ"><label>École</label><select onchange="dashChanger(\'ecole\',this.value)"><option value="*" '+(ecoleSel==='*'?'selected':'')+'>Toutes les écoles</option>'
@@ -1177,7 +1025,6 @@ function pageDashboard(){
   h += '<div class="champ"><label>Mois</label><select onchange="dashChanger(\'mois\',this.value)">'+D.labels.map(l=>'<option '+(l===D.mois?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
   h += '</div></div>';
 
-  /* ---- 4 KPI ---- */
   h += '<div class="dash-kpi">';
   h += '<div class="kpi"><div class="kt"><span>Élèves total</span><span>👦</span></div><div class="kv">'+D.scope.length+'</div>'
      + '<div class="ks"><span>Filles <b>'+D.filles+'</b></span><span>Garçons <b>'+D.garcons+'</b></span></div>'
@@ -1193,9 +1040,7 @@ function pageDashboard(){
      + '<div class="kbar"><i style="width:'+Math.min(100,(D.moyEcole||0)*10)+'%"></i></div></div>';
   h += '</div>';
 
-  /* ---- 3 graphiques : hauteur/largeur = valeur / max * 100 ; 0 => 0, aucune barre dessinée ---- */
   h += '<div class="dash-3">';
-
   const maxC = Math.max(0, ...D.parClasse.map(c=>c.total));
   h += '<div class="card"><h3>Élèves par classe</h3>';
   D.parClasse.forEach(c=>{
@@ -1207,7 +1052,6 @@ function pageDashboard(){
   });
   h += '<div class="legende"><span style="--c:var(--bleu)">Garçons</span><span style="--c:var(--or)">Filles</span></div></div>';
 
-  /* Finances : une barre = montant ENCAISSÉ du mois ; max = plus grand encaissé du graphique */
   const maxF = Math.max(0, ...D.parMois.map(m=>m.encaisse));
   h += '<div class="card"><h3>Finances par mois <small>encaissé · tous les mois</small></h3><div class="vchart"><div class="vcols">';
   D.parMois.forEach(m=>{
@@ -1219,9 +1063,8 @@ function pageDashboard(){
   h += '</div><div class="vlabels">'+D.parMois.map(m=>'<span class="'+(m.label===D.mois?'sel':'')+'">'+moisCourt(m.label)+'</span>').join('')+'</div>';
   h += '<div class="vlabels vamts">'+D.parMois.map(m=>'<span>'+(m.encaisse>0 ? dashCourt(m.encaisse) : '–')+'</span>').join('')+'</div></div>';
   h += '<div class="muted" style="margin-top:6px">Total encaissé sur les 9 mois : <b>'+fmtFCFA(D.parMois.reduce((t,m)=>t+m.encaisse,0))+'</b>'+(D.parMois.hors>0 ? ' · hors Oct–Juin : <b>'+fmtFCFA(D.parMois.hors)+'</b>' : '')+'</div>';
-  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:var(--or);opacity:1">Mois sélectionné = étiquette dorée</span></div></div>';
+  h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span></div></div>';
 
-  /* Présence : le taux est déjà un pourcentage (échelle 0–100) */
   h += '<div class="card"><h3>Présence par classe <small>'+esc(D.trim)+' · '+esc(D.bornes.txt)+'</small></h3>';
   D.presParClasse.forEach(c=>{
     const col = c.n===0 ? '#c9d3df' : c.taux>=90 ? 'var(--vert)' : c.taux>=75 ? 'var(--or)' : 'var(--rouge)';
@@ -1231,9 +1074,7 @@ function pageDashboard(){
   h += '<div class="legende"><span style="--c:var(--vert)">≥ 90%</span><span style="--c:var(--or)">≥ 75%</span><span style="--c:var(--rouge)">&lt; 75%</span></div></div>';
   h += '</div>';
 
-  /* ---- 3 listes ---- */
   h += '<div class="dash-3">';
-
   h += '<div class="card dash-liste"><h3>🏆 Top 5 élèves · '+D.trim+'</h3>';
   if(D.top.length===0) h += '<div class="empty">Aucune note pour ce trimestre.</div>';
   D.top.forEach((x,i)=>{
@@ -1257,8 +1098,6 @@ function pageDashboard(){
   if(D.absents.length>8) h += '<div class="muted">+ '+(D.absents.length-8)+' autre(s)</div>';
   h += '<div class="voir"><button class="btn btn-o btn-sm" onclick="dashVoirTout(\'presences\')">Voir tout →</button></div></div>';
   h += '</div>';
-
-  h += '<div class="muted" style="margin-bottom:10px">Taux de présence : les retards comptent comme présents, calculé sur les élèves pointés. Encaissé d\'un mois : mensualités de ce mois d\'échéance + inscriptions, cantine, transport et autres encaissés ce mois-là (date du reçu). Top impayés : classés par montant échu non payé.</div>';
   return h;
 }
 
@@ -1268,8 +1107,6 @@ function dashChanger(cle, v){
   else if(cle==='mois') window.__dashMois = v;
   rendre();
 }
-
-/* Voir tout : on transmet l'école filtrée aux pages cibles (Super Admin) */
 function dashVoirTout(page){
   const ec = dashEcoleActive();
   if(S.user.role==='Super Admin' && ec!=='*'){
@@ -1280,7 +1117,7 @@ function dashVoirTout(page){
 }
 
 /* =========================================================================
-   PAGE ÉCOLES
+   ÉCOLES
    ========================================================================= */
 function pageEcoles(){
   const list = ecoles();
@@ -1304,11 +1141,10 @@ function pageEcoles(){
   html += '</div>';
   return html;
 }
-
 function creerEcole(){
   const nom = document.getElementById('ecNom').value.trim();
   const mode = document.getElementById('ecMode').value;
-  if(!nom){ alert('Veuillez saisir le nom de l\'école.'); return; }
+  if(!nom){ alert('Veuillez saisir le nom.'); return; }
   const list = ecoles();
   if(list.some(e=>e.nom.toLowerCase()===nom.toLowerCase())){ alert('Cette école existe déjà.'); return; }
   list.push({ id:uid(), nom:nom, mode:mode, date:today() });
@@ -1317,7 +1153,7 @@ function creerEcole(){
 }
 
 /* =========================================================================
-   PAGE ÉLÈVES (PHASE 4 : colonne Parents + filtre sans parent)
+   ÉLÈVES
    ========================================================================= */
 function pageEleves(){
   const r = S.user.role;
@@ -1325,11 +1161,9 @@ function pageEleves(){
   const list = elevesVisibles();
   const peutVoirParents = ['Super Admin','Promoteur','Directeur','Secrétaire'].includes(r);
   const filtreSansParent = window.__filtreSansParent || false;
-  const listAffichee = filtreSansParent && peutVoirParents
-    ? list.filter(e=>parentsDeLEleve(e.id).length===0)
-    : list;
+  const listAffichee = filtreSansParent && peutVoirParents ? list.filter(e=>parentsDeLEleve(e.id).length===0) : list;
 
-  let html = '<div class="page-title">Élèves</div><div class="page-sub">'+listAffichee.length+' élève(s) dans votre périmètre</div>';
+  let html = '<div class="page-title">Élèves</div><div class="page-sub">'+listAffichee.length+' élève(s)</div>';
 
   if(peutAjouter){
     html += '<div class="card"><h3>Ajouter un élève</h3>';
@@ -1354,8 +1188,7 @@ function pageEleves(){
   html += '<div class="card"><h3>Liste des élèves</h3>';
   if(list.length===0){ html += '<div class="empty">Aucun élève enregistré.</div>'; }
   else {
-    html += '<div class="toolbar">';
-    html += '<input id="rechercheEleve" placeholder="Rechercher…" oninput="filtrerEleves()">';
+    html += '<div class="toolbar"><input id="rechercheEleve" placeholder="Rechercher…" oninput="filtrerEleves()">';
     if(peutVoirParents){
       html += '<label style="text-transform:none;font-weight:600;font-size:13px;color:#12263f;display:flex;align-items:center;gap:6px;margin:0">'
         + '<input type="checkbox" '+(filtreSansParent?'checked':'')+' onchange="basculerFiltreSansParent(this.checked)" style="width:auto"> Voir seulement les élèves sans parent lié</label>';
@@ -1373,23 +1206,17 @@ function pageEleves(){
       html += '<td><button class="btn btn-o btn-sm" onclick="voirEleve(\''+e.id+'\')">Voir fiche</button></td></tr>';
     });
     html += '</tbody></table></div>';
-    if(listAffichee.length===0 && filtreSansParent){
-      html += '<div class="empty">Tous les élèves sont déjà liés à au moins un parent.</div>';
-    }
   }
   html += '</div>';
   return html;
 }
-
 function basculerFiltreSansParent(v){ window.__filtreSansParent = v; rendre(); }
-
 function filtrerEleves(){
   const q = document.getElementById('rechercheEleve').value.toLowerCase();
   document.querySelectorAll('#tabEleves tbody tr').forEach(tr=>{
     tr.style.display = tr.getAttribute('data-search').includes(q) ? '' : 'none';
   });
 }
-
 function genererMatricule(){
   const list = eleves();
   let n = list.length + 1;
@@ -1397,7 +1224,6 @@ function genererMatricule(){
   while(list.some(e=>e.matricule === mat)){ n++; mat = 'E360-' + String(n).padStart(3,'0'); }
   return mat;
 }
-
 function ajouterEleve(){
   const nom = document.getElementById('elNom').value.trim();
   const prenom = document.getElementById('elPrenom').value.trim();
@@ -1413,7 +1239,6 @@ function ajouterEleve(){
   if(!naissance){ alert('La date de naissance est obligatoire.'); return; }
   const ecole = ecoleSel ? ecoleSel.value : S.user.ecole;
   if(!ecole || ecole === '—'){ alert('Aucune école valide.'); return; }
-
   const finir = (photoData)=>{
     const list = eleves();
     const nouvelEleve = {
@@ -1425,10 +1250,9 @@ function ajouterEleve(){
     };
     list.push(nouvelEleve);
     sauverEleves(list);
-    genererEcheances(nouvelEleve);   /* PHASE 5 : Inscription + Mensualités Oct→Juin */
+    genererEcheances(nouvelEleve);
     rendre();
   };
-
   if(photoInput && photoInput.files && photoInput.files[0]){
     const reader = new FileReader();
     reader.onload = ev => finir(ev.target.result);
@@ -1439,13 +1263,7 @@ function ajouterEleve(){
 function voirEleve(id){
   const e = eleves().find(x=>x.id===id);
   if(!e) return;
-
-  /* PHASE 4 : sécurité — un parent ne peut voir que ses enfants */
-  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, id)){
-    alert('Accès refusé : cet élève n\'est pas lié à votre compte.');
-    return;
-  }
-
+  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, id)){ alert('Accès refusé.'); return; }
   const mesPaiements = paiements().filter(p=>p.eleveId===id);
   const totalPaye = mesPaiements.reduce((s,p)=>s+mPaye(p),0);
   const parents = parentsDeLEleve(id);
@@ -1459,20 +1277,30 @@ function voirEleve(id){
   html += '<div class="fiche-row"><span>Classe</span><b>'+esc(e.classe)+'</b></div>';
   html += '<div class="fiche-row"><span>Groupe</span><b>'+esc(e.groupe||'—')+'</b></div>';
   html += '<div class="fiche-row"><span>École</span><b>'+esc(e.ecole)+'</b></div>';
+  html += '<div class="fiche-row"><span>Téléphone parent</span><b>'+(e.telephoneParent?esc(e.telephoneParent):'<span class="muted">Non renseigné</span>')+'</b></div>';
   html += '<div class="fiche-row"><span>Total payé</span><b>'+fmtFCFA(totalPaye)+'</b></div>';
   if(e.photo){ html += '<div style="margin-top:12px"><img src="'+e.photo+'" style="max-width:120px;border-radius:8px"></div>'; }
 
-  /* PHASE 4 : parents liés */
+  /* Phase 7 : bloc numéro WhatsApp */
+  const tel1 = (parents[0] && parents[0].telephone) || e.telephoneParent || '';
+  html += '<h3 style="margin-top:20px">Contact WhatsApp</h3>';
+  html += '<div class="alerte '+(tel1?'v':'o')+'">';
+  if(tel1){ html += 'Numéro du parent : <b>'+esc(tel1)+'</b>'; }
+  else { html += 'Numéro manquant, ajoutez le numéro du parent dans la fiche élève.'; }
+  html += '</div>';
+  html += '<div class="champ"><label>Modifier le numéro de téléphone du parent</label><div class="inline">'
+    + '<input id="telEdit" placeholder="Ex: +221771234567 ou 771234567" value="'+esc(tel1)+'">'
+    + '<button class="btn btn-p btn-sm" onclick="enregistrerTelParent(\''+e.id+'\')">Enregistrer</button></div></div>';
+
+  /* Parents liés */
   html += '<h3 style="margin-top:20px">Parents liés</h3>';
-  if(parents.length===0){
-    html += '<div class="empty">Aucun parent lié à cet élève.</div>';
-  } else {
-    html += '<table><thead><tr><th>Nom</th><th>Relation</th><th>Email</th><th>Action</th></tr></thead><tbody>';
+  if(parents.length===0){ html += '<div class="empty">Aucun parent lié à cet élève.</div>'; }
+  else {
+    html += '<table><thead><tr><th>Nom</th><th>Relation</th><th>Email</th><th>Téléphone</th><th>Action</th></tr></thead><tbody>';
     parents.forEach(p=>{
       const tel = p.telephone || '';
-      html += '<tr><td>'+esc(p.nom)+'</td><td><span class="tag b">'+esc(p._relation)+'</span></td><td>'+esc(p.email)+'</td><td>';
-      if(tel) html += '<a class="btn btn-v btn-sm" href="tel:'+esc(tel)+'">📞 Appeler</a>';
-      else html += '<span class="muted">Pas de téléphone</span>';
+      html += '<tr><td>'+esc(p.nom)+'</td><td><span class="tag b">'+esc(p._relation)+'</span></td><td>'+esc(p.email)+'</td><td>'+(tel?esc(tel):'—')+'</td><td>';
+      if(tel) html += '<a class="btn btn-v btn-sm" href="tel:'+esc(tel)+'">📞</a>';
       html += '</td></tr>';
     });
     html += '</tbody></table>';
@@ -1494,6 +1322,19 @@ function voirEleve(id){
   html += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button></div>';
   ouvrirModal(html);
 }
+function enregistrerTelParent(eleveId){
+  if(!ROLES_MESSAGES.includes(S.user.role) && S.user.role!=='Enseignant' && S.user.role!=='Comptable' && S.user.role!=='Élève' && S.user.role!=='Parent'){
+    alert('Accès refusé.'); return;
+  }
+  const v = (document.getElementById('telEdit').value||'').trim();
+  const list = eleves();
+  const e = list.find(x=>x.id===eleveId);
+  if(!e){ alert('Élève introuvable.'); return; }
+  e.telephoneParent = v;
+  sauverEleves(list);
+  alert('Numéro enregistré.');
+  voirEleve(eleveId);
+}
 
 function exporterCSV(){
   const list = elevesVisibles();
@@ -1510,11 +1351,7 @@ function exporterCSV(){
 }
 
 /* =========================================================================
-   PAGE FINANCES
-   ========================================================================= */
-
-/* =========================================================================
-   PAGE FINANCES (Phase 5)
+   FINANCES
    ========================================================================= */
 function classesDeEcole(ecole){
   const els = eleves().filter(e=>e.ecole===ecole);
@@ -1530,7 +1367,7 @@ function pageFinances(){
     ? [...new Set(ecoles().map(e=>e.nom).concat(eleves().map(e=>e.ecole)))].filter(n=>n && n!=='—')
     : [S.user.ecole];
   let html = '<div class="page-title">Finances</div><div class="page-sub">Tarifs, échéances, paiements, reçus, impayés et caisse</div>';
-  if(nomsEcoles.length===0){ return html + '<div class="alerte o">Aucune école disponible. Créez d\'abord une école.</div>'; }
+  if(nomsEcoles.length===0){ return html + '<div class="alerte o">Aucune école.</div>'; }
 
   const ecole = nomsEcoles.includes(window.__finEcole) ? window.__finEcole : nomsEcoles[0];
   window.__finEcole = ecole;
@@ -1546,13 +1383,13 @@ function pageFinances(){
   const peutTarifs = ROLES_TARIFS.includes(S.user.role);
   const ctx = ctxFin();
 
-  /* ---- 1. TARIFS ---- */
+  /* 1. TARIFS */
   const tarifsEcole = tarifsE360().filter(t=>t.ecoleId===ecole);
   html += '<div class="card"><h3>Tarifs par classe — '+esc(ecole)+' (FCFA)</h3>';
   if(tarifsEcole.length===0){
     html += '<div class="alerte or">'+(peutTarifs
-      ? '<b>Étape 1 :</b> configurez les tarifs de chaque classe (Inscription + Mensualité) avant d\'encaisser. Les échéances des élèves seront mises à jour automatiquement.'
-      : 'Les tarifs de cette école n\'ont pas encore été configurés par le Directeur.')+'</div>';
+      ? '<b>Étape 1 :</b> configurez les tarifs (Inscription + Mensualité) avant d\'encaisser.'
+      : 'Les tarifs n\'ont pas encore été configurés par le Directeur.')+'</div>';
   }
   html += '<div style="overflow-x:auto"><table><thead><tr><th>Classe</th><th>Inscription</th><th>Mensualité</th><th>Cantine (mois)</th><th>Transport (mois)</th></tr></thead><tbody>';
   CLASSES_DEFAUT.forEach(cl=>{
@@ -1568,23 +1405,23 @@ function pageFinances(){
   if(peutTarifs) html += '<div style="margin-top:12px"><button class="btn btn-p" onclick="enregistrerTarifs()">Enregistrer les tarifs</button></div>';
   html += '</div>';
 
-  /* ---- 2. SÉLECTION École > Classe > Élève ---- */
+  /* 2. Sélection */
   html += '<div class="card"><h3>Paiements — choisir l\'élève</h3><div class="fin-sel">';
   html += '<div class="champ"><label>École</label><select '+(admin?'':'disabled')+' onchange="changerFinEcole(this.value)">'+nomsEcoles.map(n=>'<option '+(n===ecole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Classe</label><select onchange="changerFinClasse(this.value)">'
-    + '<option value="*" '+(classe==='*'?'selected':'')+'>Toutes les classes</option>'
+    + '<option value="*" '+(classe==='*'?'selected':'')+'>Toutes</option>'
     + classes.map(c=>'<option '+(c===classe?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
-  html += '<div class="champ"><label>Élève</label><select onchange="changerFinEleve(this.value)"><option value="">— Choisir un élève —</option>'
-    + elevesScope.map(e=>'<option value="'+e.id+'" '+(e.id===eleveId?'selected':'')+'>'+esc(e.matricule+' — '+e.nom+' '+e.prenom+' ('+e.classe+')')+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Élève</label><select onchange="changerFinEleve(this.value)"><option value="">— Choisir —</option>'
+    + elevesScope.map(e=>'<option value="'+e.id+'" '+(e.id===eleveId?'selected':'')+'>'+esc(e.matricule+' — '+e.nom+' '+e.prenom)+'</option>').join('')+'</select></div>';
   html += '</div></div>';
 
-  /* ---- 3. SITUATION DE L'ÉLÈVE ---- */
+  /* 3. Situation */
   if(eleveId){
     const e = elevesScope.find(x=>x.id===eleveId);
-    html += blocPaiementsEleve(e, situationEleve(e, ctx), ctx, 'gestion');
+    html += blocPaiementsEleve(e, situationEleve(e, ctx), ctx);
   }
 
-  /* ---- 4. LISTE PAR STATUT + IMPAYÉS ---- */
+  /* 4. Suivi + Impayés (Phase 7 : bouton Rappeler WhatsApp) */
   const sits = elevesScope.map(e=>situationEleve(e, ctx));
   const cnt = { tous:sits.length, paye:sits.filter(s=>s.statut==='Tout payé').length, retard:sits.filter(s=>s.statut==='En retard').length, partiel:sits.filter(s=>s.statut==='Partiel').length };
   const sitsF = sits.filter(s=>filtre==='tous' || (filtre==='paye'&&s.statut==='Tout payé') || (filtre==='retard'&&s.statut==='En retard') || (filtre==='partiel'&&s.statut==='Partiel'));
@@ -1593,25 +1430,34 @@ function pageFinances(){
   [['tous','Tous'],['paye','✅ Tout payé'],['partiel','🟠 Partiel'],['retard','🔴 En retard']].forEach(f=>{
     html += '<button class="btn btn-sm '+(filtre===f[0]?'btn-p':'btn-o')+'" onclick="changerFinFiltre(\''+f[0]+'\')">'+f[1]+' ('+cnt[f[0]]+')</button>';
   });
-  html += '<span style="flex:1"></span><button class="btn btn-or btn-sm" onclick="ouvrirImpayes()">📋 Liste des impayés du mois</button>';
   html += '</div>';
-  html += '<div class="muted" style="margin-bottom:10px">Tout payé = toutes les échéances échues (jusqu\'au mois en cours) sont réglées · Partiel = a payé mais il reste des échéances échues · En retard = aucun paiement alors que des échéances sont échues.</div>';
-  if(sitsF.length===0){ html += '<div class="empty">Aucun élève dans cette catégorie.</div>'; }
+  if(sitsF.length===0){ html += '<div class="empty">Aucun élève.</div>'; }
   else {
-    html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Total dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Progression</th><th></th></tr></thead><tbody>';
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Progression</th><th>Actions</th></tr></thead><tbody>';
     sitsF.forEach(s=>{
       const e = s.eleve;
+      const parents = parentsDeLEleve(e.id);
+      const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '';
       html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td>'
         + '<td>'+fmtFCFA(s.du)+'</td><td>'+fmtFCFA(s.paye)+'</td><td>'+fmtFCFA(s.reste)+'</td>'
         + '<td><span class="tag '+s.cls+'">'+s.statut+'</span></td>'
         + '<td style="min-width:110px">'+barreProgression(s.pct, s.cls)+'<div class="muted">'+s.pct+'%</div></td>'
-        + '<td><button class="btn btn-o btn-sm" onclick="changerFinEleve(\''+e.id+'\');window.scrollTo(0,0)">Ouvrir</button></td></tr>';
+        + '<td><div class="inline">'
+        + '<button class="btn btn-o btn-sm" onclick="changerFinEleve(\''+e.id+'\');window.scrollTo(0,0)">Ouvrir</button>';
+      if(s.resteEchu>0){
+        if(tel){
+          html += '<button class="btn btn-wa btn-sm" onclick="messageImpaye(\''+e.id+'\')">💬 Rappeler</button>';
+        } else {
+          html += '<button class="btn btn-o btn-sm" onclick="voirEleve(\''+e.id+'\')" title="Numéro manquant">⚠️ N° manquant</button>';
+        }
+      }
+      html += '</div></td></tr>';
     });
     html += '</tbody></table></div>';
   }
   html += '</div>';
 
-  /* ---- 5. CAISSE DU JOUR (conservée) ---- */
+  /* 5. Caisse */
   const jour = ctx.pay.filter(p=>(p.ecoleId||p.ecole)===ecole && pDate(p)===today());
   const totalJour = jour.reduce((s,p)=>s+mPaye(p),0);
   const parMode = {}; MODES_PAIEMENT.forEach(m=>{ parMode[m]=0; });
@@ -1633,7 +1479,7 @@ function pageFinances(){
   }
   html += '</div>';
 
-  /* ---- 6. DÉPENSES (conservées) ---- */
+  /* 6. Dépenses */
   const listeDepenses = depensesVisibles();
   html += '<div class="card"><h3>Dépenses</h3>';
   html += '<div class="grid g3">';
@@ -1643,7 +1489,7 @@ function pageFinances(){
   html += '<div class="champ"><label>Montant (FCFA)</label><input type="number" min="0" id="depMontant"></div>';
   html += '<div class="champ"><label>&nbsp;</label><button class="btn btn-p" onclick="ajouterDepense()">Ajouter</button></div>';
   html += '</div>';
-  if(listeDepenses.length===0){ html += '<div class="empty">Aucune dépense enregistrée.</div>'; }
+  if(listeDepenses.length===0){ html += '<div class="empty">Aucune dépense.</div>'; }
   else {
     html += '<table><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Montant</th></tr></thead><tbody>';
     listeDepenses.slice().reverse().forEach(d=>{
@@ -1663,7 +1509,7 @@ function changerFinFiltre(v){ window.__finFiltre=v; rendre(); }
 function enregistrerTarifs(){
   if(!ROLES_TARIFS.includes(S.user.role)){ alert('Accès refusé.'); return; }
   const ecole = window.__finEcole;
-  if(!financeAdmin() && ecole!==S.user.ecole){ alert('Vous ne pouvez configurer que votre école.'); return; }
+  if(!financeAdmin() && ecole!==S.user.ecole){ alert('École non autorisée.'); return; }
   const lire_ = id => Math.max(0, Number(document.getElementById(id).value)||0);
   const liste = tarifsE360().filter(t=>t.ecoleId!==ecole);
   CLASSES_DEFAUT.forEach(cl=>{
@@ -1673,15 +1519,11 @@ function enregistrerTarifs(){
   const ctx = ctxFin();
   eleves().filter(e=>e.ecole===ecole).forEach(e=>rafraichirEcheances(e, ctx));
   sauverEcheances(ctx.ech);
-  alert('Tarifs enregistrés. Les échéances des élèves ont été mises à jour.');
+  alert('Tarifs enregistrés.');
   rendre();
 }
 
-/* =========================================================================
-   BLOC SITUATION + ÉCHÉANCES + HISTORIQUE (gestion ET parent)
-   ========================================================================= */
-function blocPaiementsEleve(e, sit, ctx, mode){
-  const gestion = mode==='gestion';
+function blocPaiementsEleve(e, sit, ctx){
   const pays = ctx.pay.filter(p=>p.eleveId===e.id).slice().reverse();
   let h = '<div class="card"><h3>'+esc(e.prenom+' '+e.nom)+' — '+esc(e.classe)+' <span class="tag '+sit.cls+'" style="margin-left:8px">'+sit.statut+'</span></h3>';
   h += '<div class="grid g3" style="margin-bottom:10px">';
@@ -1690,225 +1532,28 @@ function blocPaiementsEleve(e, sit, ctx, mode){
   h += statCard(fmtFCFA(sit.reste),'Reste à payer', sit.reste>0?'r':'g');
   h += '</div>';
   h += barreProgression(sit.pct, sit.cls);
-  h += '<div class="muted" style="margin:4px 0 12px">'+sit.pct+'% réglé'+(sit.resteEchu>0 ? ' · dont '+fmtFCFA(sit.resteEchu)+' échus et impayés' : '')+(sit.annexes>0 ? ' · services annexes encaissés : '+fmtFCFA(sit.annexes) : '')+'</div>';
-  if(sit.du===0){
-    h += '<div class="alerte or">Aucun tarif défini pour la classe '+esc(e.classe)+'. '+(gestion?'Configurez-le dans « Tarifs par classe ».':'Contactez l\'administration.')+'</div>';
-  }
-  if(gestion && peutGererFinanceEleve(e)){
-    h += '<div style="margin-bottom:14px"><button class="btn btn-or" onclick="ouvrirFormPaiement(\''+e.id+'\')">➕ Enregistrer un paiement</button></div>';
-  }
-
-  h += '<h3 style="margin-top:6px">Échéances</h3><div style="overflow-x:auto"><table><thead><tr><th>Échéance</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th>'+(gestion?'<th></th>':'')+'</tr></thead><tbody>';
+  h += '<div class="muted" style="margin:4px 0 12px">'+sit.pct+'% réglé'+(sit.resteEchu>0 ? ' · dont '+fmtFCFA(sit.resteEchu)+' échus et impayés' : '')+'</div>';
+  h += '<h3>Échéancier</h3>';
+  h += '<div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Mois</th><th>Montant</th><th>Payé</th><th>Reste</th><th>Statut</th><th></th></tr></thead><tbody>';
   sit.lignes.forEach(l=>{
-    const lib = l.ech.type==='Inscription' ? 'Inscription '+l.ech.anneeDebut+'-'+(l.ech.anneeDebut+1) : 'Mensualité — '+l.ech.mois;
-    h += '<tr><td>'+esc(lib)+'</td><td>'+fmtFCFA(l.ech.montant)+'</td><td>'+fmtFCFA(l.paye)+'</td><td>'+fmtFCFA(l.reste)+'</td><td><span class="tag '+l.cls+'">'+l.statut+'</span></td>';
-    if(gestion){
-      h += '<td>'+((l.reste>0 && l.ech.montant>0 && peutGererFinanceEleve(e)) ? '<button class="btn btn-v btn-sm" onclick="ouvrirFormPaiement(\''+e.id+'\',\''+l.ech.type+'\',\''+esc(l.ech.mois)+'\')">Payer</button>' : '')+'</td>';
-    }
-    h += '</tr>';
+    h += '<tr><td>'+esc(l.ech.type)+'</td><td>'+esc(l.ech.mois||'—')+'</td><td>'+fmtFCFA(l.ech.montant)+'</td><td>'+fmtFCFA(l.paye)+'</td><td>'+fmtFCFA(l.reste)+'</td>'
+      + '<td><span class="tag '+l.cls+'">'+l.statut+'</span></td>'
+      + '<td>'+(l.reste>0 && l.ech.montant>0 ? '<button class="btn btn-v btn-sm" onclick="ouvrirFormPaiement(\''+e.id+'\',\''+l.ech.type+'\',\''+(l.ech.mois||'')+'\')">Encaisser</button>' : '')+'</td></tr>';
   });
   h += '</tbody></table></div>';
-
-  h += '<h3 style="margin-top:18px">Historique des paiements</h3>';
-  if(pays.length===0){ h += '<div class="empty">Aucun paiement enregistré.</div>'; }
+  h += '<div class="inline" style="margin-top:12px"><button class="btn btn-or" onclick="ouvrirFormPaiement(\''+e.id+'\')">+ Enregistrer un paiement</button></div>';
+  h += '<h3 style="margin-top:20px">Historique des paiements</h3>';
+  if(pays.length===0){ h += '<div class="empty">Aucun paiement.</div>'; }
   else {
-    h += '<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>N° Reçu</th><th>Désignation</th><th>Mode</th><th>Payé</th><th>Reste total</th>'+(gestion?'<th>Caissier</th>':'')+'<th>Reçu</th></tr></thead><tbody>';
+    h += '<div style="overflow-x:auto"><table><thead><tr><th>N° Reçu</th><th>Date</th><th>Type</th><th>Montant</th><th>Mode</th><th></th></tr></thead><tbody>';
     pays.forEach(p=>{
-      h += '<tr><td>'+fmtDate(pDate(p))+'</td><td>'+esc(pRecu(p))+'</td><td>'+esc(p.type+(p.mois?' — '+p.mois:''))+'</td><td>'+esc(p.mode)+'</td><td><b>'+fmtFCFA(mPaye(p))+'</b></td>';
-      h += '<td>'+(p.resteAPayer!==undefined ? fmtFCFA(p.resteAPayer) : '—')+'</td>';
-      if(gestion) h += '<td>'+esc(p.caissierNom||p.saisiPar||'—')+'</td>';
-      h += '<td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">'+(gestion?'🖨 Reçu':'📄 Reçu PDF')+'</button></td></tr>';
+      h += '<tr><td>'+esc(pRecu(p))+'</td><td>'+fmtDate(pDate(p))+'</td><td>'+esc(p.type+(p.mois?' — '+p.mois:''))+'</td><td>'+fmtFCFA(mPaye(p))+'</td><td>'+esc(p.mode)+'</td>'
+        + '<td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">Reçu</button></td></tr>';
     });
     h += '</tbody></table></div>';
   }
   h += '</div>';
   return h;
-}
-
-/* Onglet Paiements de la fiche enfant (Parent) : n'affiche QUE l'enfant ouvert (déjà contrôlé par pageEnfant) */
-function blocPaiementsEnfant(e){
-  const ctx = ctxFin();
-  return blocPaiementsEleve(e, situationEleve(e, ctx), ctx, 'parent');
-}
-
-/* =========================================================================
-   REÇU A5 (aperçu + impression)
-   ========================================================================= */
-function infosEcole(ecole, classe){
-  const b = getReglages(ecole, classe);
-  let ville=b.ville||'', ief=b.ief||'', ia=b.ia||'';
-  if(!ville || !ief || !ia){
-    const r = reglagesBulletin();
-    Object.keys(r).forEach(k=>{
-      if(k.indexOf(ecole+'|')===0){ ville = ville||r[k].ville||''; ief = ief||r[k].ief||''; ia = ia||r[k].ia||''; }
-    });
-  }
-  return { ville:ville, ief:ief, ia:ia };
-}
-
-function recuHTML(p){
-  const e = eleves().find(x=>x.id===p.eleveId);
-  const ecole = p.ecoleId || p.ecole || (e?e.ecole:'');
-  const classe = e ? e.classe : (p.classe||p.classeId||'');
-  const nomEleve = e ? (e.nom+' '+e.prenom) : (p.eleveNom||'—');
-  const inf = infosEcole(ecole, classe);
-  let designation = p.type;
-  if(p.type==='Inscription'){ const d = anneeDebut(pDate(p)); designation += ' '+d+'-'+(d+1); }
-  else if(p.mois){ designation += ' — '+p.mois; }
-  let resteTotal = p.resteAPayer;
-  if(resteTotal===undefined){ resteTotal = e ? situationEleve(e).reste : 0; }   /* anciens reçus */
-  const caissier = p.caissierNom || (users().find(u=>u.id===p.caissierId)||users().find(u=>u.email===p.saisiPar)||{}).nom || '';
-  let h = '<div class="recu-a5">';
-  h += '<div class="rc-top"><div><b>République du Sénégal</b><br>Ministère de l\'Éducation Nationale</div>'
-     + '<div class="r">IA : <b>'+esc(inf.ia||'—')+'</b><br>IEF : <b>'+esc(inf.ief||'—')+'</b></div></div>';
-  h += '<div class="rc-ecole">'+esc(ecole||'—')+'</div>';
-  h += '<div class="rc-ville">'+esc(inf.ville||'—')+'</div>';
-  h += '<div class="rc-titre">REÇU DE PAIEMENT</div>';
-  h += '<div class="rc-meta"><span>N° <b>'+esc(pRecu(p))+'</b></span><span>Date : <b>'+fmtDate(pDate(p))+'</b></span></div>';
-  h += '<div class="rc-row"><span>Élève</span><b>'+esc(nomEleve)+'</b></div>';
-  h += '<div class="rc-row"><span>Classe</span><b>'+esc(classe||'—')+'</b></div>';
-  h += '<div class="rc-row"><span>Désignation</span><b>'+esc(designation)+'</b></div>';
-  h += '<div class="rc-row"><span>Mode de paiement</span><b>'+esc(p.mode||'—')+'</b></div>';
-  h += '<div class="rc-montant"><span>Montant payé</span><span>'+fmtFCFA(mPaye(p))+'</span></div>';
-  if(p.resteEcheance!==undefined && (p.type==='Inscription'||p.type==='Mensualité')){
-    h += '<div class="rc-row"><span>Reste sur cette échéance</span><b>'+fmtFCFA(p.resteEcheance)+'</b></div>';
-  }
-  h += '<div class="rc-reste"><span>Reste à payer (total)</span><span>'+fmtFCFA(resteTotal)+'</span></div>';
-  h += '<div class="rc-sign"><div>Signature du Caissier<div class="rc-box"></div><small>'+esc(caissier)+'</small></div>'
-     + '<div>Cachet de l\'école<div class="rc-cachet"></div></div></div>';
-  h += '<div class="rc-foot">Reçu généré par ÉDUCATION 360 · À conserver comme preuve de paiement</div>';
-  h += '</div>';
-  return h;
-}
-
-function voirRecu(paiementId, apresPaiement){
-  const p = paiements().find(x=>x.id===paiementId);
-  if(!p) return;
-  if(!peutVoirPaiement(p)){ alert('Accès refusé : ce paiement ne concerne pas votre compte.'); return; }
-  const e = eleves().find(x=>x.id===p.eleveId);
-  const inf = infosEcole(p.ecoleId||p.ecole||'', e?e.classe:(p.classe||''));
-  const gestion = ROLES_FINANCE.includes(S.user.role);
-  let h = '<h3>'+(apresPaiement ? '✅ Paiement enregistré — Reçu '+esc(pRecu(p)) : 'Reçu de paiement')+'</h3>';
-  if(gestion && (!inf.ville || !inf.ief || !inf.ia)){
-    h += '<div class="alerte or">Ville / IEF / IA non renseignés : complétez-les dans <b>Réglages Bulletin</b> pour qu\'ils apparaissent sur le reçu.</div>';
-  }
-  h += '<div class="recu-prev">'+recuHTML(p)+'</div>';
-  h += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button>'
-     + '<button class="btn btn-p" onclick="imprimerRecu(\''+p.id+'\')">🖨 '+(gestion?'Imprimer Reçu':'Imprimer / Télécharger PDF')+'</button></div>';
-  ouvrirModal(h);
-}
-
-function imprimerRecu(paiementId){
-  const p = paiements().find(x=>x.id===paiementId);
-  if(!p || !peutVoirPaiement(p)) return;
-  lancerImpression(recuHTML(p), 'A5 portrait');
-}
-
-/* Impression générique : masque toute l'interface, comme pour le bulletin */
-function lancerImpression(html, format){
-  const zone = document.getElementById('zoneRecu');
-  zone.innerHTML = html;
-  const ancien = document.getElementById('stylePagePrint'); if(ancien) ancien.remove();
-  const st = document.createElement('style');
-  st.id = 'stylePagePrint';
-  st.textContent = '@page{size:'+format+';margin:6mm}';
-  document.head.appendChild(st);
-  document.body.classList.add('print-doc');
-  const fin = function(){
-    document.body.classList.remove('print-doc');
-    zone.innerHTML = '';
-    const s = document.getElementById('stylePagePrint'); if(s) s.remove();
-    window.removeEventListener('afterprint', fin);
-  };
-  window.addEventListener('afterprint', fin);
-  setTimeout(function(){ window.print(); }, 150);
-}
-
-/* =========================================================================
-   LISTE DES IMPAYÉS DU MOIS
-   ========================================================================= */
-function donneesImpayes(label){
-  const ecole = window.__finEcole, classe = window.__finClasse;
-  const ctx = ctxFin();
-  const scope = eleves().filter(e=>e.ecole===ecole && (classe==='*' || e.classe===classe));
-  const rows = [];
-  scope.forEach(e=>{
-    const sit = situationEleve(e, ctx);
-    const l = sit.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===label);
-    if(!l || l.ech.montant<=0 || l.reste<=0) return;
-    const par = parentsDeLEleve(e.id).find(x=>x.telephone);
-    rows.push({ e:e, du:l.ech.montant, paye:l.paye, reste:l.reste, statut:l.paye>0?'Partiel':'Impayé', tel: par ? par.telephone : (e.telephoneParent||'') });
-  });
-  return rows;
-}
-
-function ouvrirImpayes(){
-  window.__impMois = window.__impMois || moisCourantLabel();
-  rendreImpayes();
-}
-function changerImpMois(v){ window.__impMois = v; rendreImpayes(); }
-
-function rendreImpayes(){
-  const debut = anneeDebut(today());
-  const labels = MOIS_SCOLAIRES.map(m=>labelMois(m, debut));
-  if(!labels.includes(window.__impMois)) window.__impMois = moisCourantLabel();
-  const label = window.__impMois;
-  const rows = donneesImpayes(label);
-  const total = rows.reduce((s,r)=>s+r.reste,0);
-  const portee = window.__finClasse==='*' ? 'toutes les classes' : 'classe '+window.__finClasse;
-  let h = '<h3>Impayés du mois — '+esc(window.__finEcole)+' ('+esc(portee)+')</h3>';
-  h += '<div class="inline" style="margin-bottom:12px"><div style="flex:1;min-width:160px"><label>Mois</label><select onchange="changerImpMois(this.value)">'+labels.map(l=>'<option '+(l===label?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div></div>';
-  if(rows.length===0){ h += '<div class="alerte v">Aucun impayé pour '+esc(label)+'. 🎉</div>'; }
-  else {
-    h += '<div class="alerte r"><b>'+rows.length+'</b> élève(s) · total à recouvrer : <b>'+fmtFCFA(total)+'</b></div>';
-    h += '<div style="overflow-x:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Tél. parent</th></tr></thead><tbody>';
-    rows.forEach(r=>{
-      h += '<tr><td>'+esc(r.e.nom+' '+r.e.prenom)+'</td><td>'+esc(r.e.classe)+'</td><td>'+fmtFCFA(r.du)+'</td><td>'+fmtFCFA(r.paye)+'</td><td><b>'+fmtFCFA(r.reste)+'</b></td>'
-        + '<td><span class="tag '+(r.paye>0?'o':'r')+'">'+r.statut+'</span></td><td>'+esc(r.tel||'—')+'</td></tr>';
-    });
-    h += '</tbody></table></div>';
-  }
-  h += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button>'
-     + (rows.length ? '<button class="btn btn-o" onclick="exporterImpayesCSV()">Exporter CSV</button><button class="btn btn-p" onclick="imprimerImpayes()">🖨 Imprimer</button>' : '')+'</div>';
-  ouvrirModal(h);
-  document.getElementById('modalBox').classList.add('lg');
-}
-
-function exporterImpayesCSV(){
-  const label = window.__impMois, rows = donneesImpayes(label);
-  const lignes = ['Matricule,Nom,Prenom,Classe,Mois,Du,Paye,Reste,Telephone parent'];
-  rows.forEach(r=>{
-    lignes.push([r.e.matricule,r.e.nom,r.e.prenom,r.e.classe,label,r.du,r.paye,r.reste,r.tel]
-      .map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(','));
-  });
-  const blob = new Blob(["\uFEFF"+lignes.join('\n')], {type:'text/csv;charset=utf-8;'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'impayes_'+label.replace(/\s+/g,'_')+'.csv';
-  a.click();
-}
-
-function imprimerImpayes(){
-  const label = window.__impMois, rows = donneesImpayes(label);
-  const total = rows.reduce((s,r)=>s+r.reste,0);
-  let h = '<div class="imp-print"><h2>Impayés — '+esc(label)+'</h2><p>'+esc(window.__finEcole)+' · édité le '+fmtDate(today())+' · '+rows.length+' élève(s) · total '+fmtFCFA(total)+'</p>';
-  h += '<table><thead><tr><th>Élève</th><th>Classe</th><th>Dû</th><th>Payé</th><th>Reste</th><th>Tél. parent</th></tr></thead><tbody>';
-  rows.forEach(r=>{ h += '<tr><td>'+esc(r.e.nom+' '+r.e.prenom)+'</td><td>'+esc(r.e.classe)+'</td><td>'+fmtFCFA(r.du)+'</td><td>'+fmtFCFA(r.paye)+'</td><td>'+fmtFCFA(r.reste)+'</td><td>'+esc(r.tel||'—')+'</td></tr>'; });
-  h += '</tbody></table></div>';
-  lancerImpression(h, 'A4 portrait');
-}
-
-function sauverFrais(){
-  const f = {};
-  CLASSES_DEFAUT.forEach(cl=>{
-    f[cl] = {
-      inscription: Number(document.getElementById('fraisI_'+cl).value)||0,
-      mensualite: Number(document.getElementById('fraisM_'+cl).value)||0
-    };
-  });
-  ecrire(LS.frais, f);
-  alert('Frais enregistrés.');
-  rendre();
 }
 
 function ajouterDepense(){
@@ -1924,7 +1569,7 @@ function ajouterDepense(){
 }
 
 /* =========================================================================
-   PAGE COMPTES (PHASE 4 : liaison Parent-Enfant)
+   COMPTES
    ========================================================================= */
 function pageComptes(){
   if(!['Super Admin','Directeur','Promoteur'].includes(S.user.role)){ return '<div class="alerte r">Accès refusé.</div>'; }
@@ -1946,17 +1591,15 @@ function pageComptes(){
   html += '<div class="champ"><label>Mot de passe temporaire (6 car. min)</label><input id="cuPass"></div>';
   html += '<div class="champ"><label>Rôle</label><select id="cuRole" onchange="changerRoleCreation(this.value)">'+ROLES.filter(r=>r!=='Super Admin' || S.user.role==='Super Admin').map(r=>'<option>'+r+'</option>').join('')+'</select></div>';
   if(S.user.role === 'Super Admin'){
-    html += '<div class="champ"><label>École</label><select id="cuEcole" onchange="changerEcoleCreation(this.value)"><option value="—">— (Super Admin / Promoteur)</option>'+ecoles().map(e=>'<option>'+esc(e.nom)+'</option>').join('')+'</select></div>';
+    html += '<div class="champ"><label>École</label><select id="cuEcole" onchange="rendreListeEnfantsCreation()"><option value="—">— (Super Admin / Promoteur)</option>'+ecoles().map(e=>'<option>'+esc(e.nom)+'</option>').join('')+'</select></div>';
   } else {
     html += '<div class="champ"><label>École</label><input id="cuEcole" value="'+esc(S.user.ecole)+'" disabled></div>';
   }
-  html += '<div class="champ"><label>Téléphone (optionnel)</label><input id="cuTel"></div>';
+  html += '<div class="champ"><label>Téléphone (optionnel)</label><input id="cuTel" placeholder="Ex: +221771234567"></div>';
   html += '</div>';
 
-  /* PHASE 4 : section enfants pour Parent */
   html += '<div id="zoneEnfantsCreation" style="display:none">';
   html += '<h3 style="margin-top:20px">Enfants à lier (optionnel)</h3>';
-  html += '<div class="muted" style="margin-bottom:10px">Recherchez par nom pour filtrer. Cochez 1 à plusieurs enfants et choisissez la relation.</div>';
   html += '<input id="rechercheEnfantCreation" placeholder="Rechercher un élève…" oninput="filtrerEnfantsCreation()" style="margin-bottom:10px">';
   html += '<div id="listeEnfantsCreation"></div>';
   html += '</div>';
@@ -1990,9 +1633,7 @@ function pageComptes(){
   }
   html += '</div>';
 
-  /* Initialiser la liste enfants après insertion DOM */
   setTimeout(rendreListeEnfantsCreation, 0);
-
   return html;
 }
 
@@ -2002,27 +1643,16 @@ function changerRoleCreation(role){
   rendreListeEnfantsCreation();
 }
 
-function changerEcoleCreation(v){
-  rendreListeEnfantsCreation();
-}
-
 function rendreListeEnfantsCreation(){
   const zone = document.getElementById('listeEnfantsCreation');
   if(!zone) return;
   const roleSel = document.getElementById('cuRole');
   if(!roleSel || roleSel.value !== 'Parent') return;
-
   const ecoleSel = document.getElementById('cuEcole');
   const ecole = ecoleSel ? ecoleSel.value : S.user.ecole;
-  if(!ecole || ecole === '—'){
-    zone.innerHTML = '<div class="empty">Sélectionnez d\'abord une école.</div>';
-    return;
-  }
+  if(!ecole || ecole === '—'){ zone.innerHTML = '<div class="empty">Sélectionnez une école.</div>'; return; }
   const liste = eleves().filter(e=>e.ecole===ecole);
-  if(liste.length===0){
-    zone.innerHTML = '<div class="empty">Aucun élève dans cette école.</div>';
-    return;
-  }
+  if(liste.length===0){ zone.innerHTML = '<div class="empty">Aucun élève.</div>'; return; }
   zone.innerHTML = liste.map(e=>{
     const nbParents = parentsDeLEleve(e.id).length;
     const desactive = nbParents >= 2 ? 'disabled' : '';
@@ -2034,14 +1664,12 @@ function rendreListeEnfantsCreation(){
       + '</div>';
   }).join('');
 }
-
 function filtrerEnfantsCreation(){
   const q = document.getElementById('rechercheEnfantCreation').value.toLowerCase();
   document.querySelectorAll('#listeEnfantsCreation .enfant-check').forEach(el=>{
     el.style.display = el.getAttribute('data-search').includes(q) ? '' : 'none';
   });
 }
-
 function basculerFiltreParentsSansEnfant(v){ window.__filtreParentsSansEnfant = v; rendre(); }
 
 function creerCompte(){
@@ -2054,18 +1682,16 @@ function creerCompte(){
   const tel = document.getElementById('cuTel') ? document.getElementById('cuTel').value.trim() : '';
   if(!nom){ alert('Nom obligatoire.'); return; }
   if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ alert('Email invalide.'); return; }
-  if(!pass || pass.length < 6){ alert('Mot de passe : 6 caractères minimum.'); return; }
-  if(users().some(u=>u.email.toLowerCase()===email)){ alert('Cet email existe déjà.'); return; }
+  if(!pass || pass.length < 6){ alert('Mot de passe : 6 caractères min.'); return; }
+  if(users().some(u=>u.email.toLowerCase()===email)){ alert('Email existe déjà.'); return; }
   if(role !== 'Super Admin' && role !== 'Promoteur' && (!ecole || ecole==='—')){ alert('Sélectionnez une école.'); return; }
-  if(S.user.role !== 'Super Admin' && ecole !== S.user.ecole){ alert('Vous ne pouvez créer que pour votre école.'); return; }
+  if(S.user.role !== 'Super Admin' && ecole !== S.user.ecole){ alert('École non autorisée.'); return; }
 
   const list = users();
   const newId = uid();
-  const newUser = { id:newId, nom:nom, email:email, motdepasse:pass, role:role, ecole:ecole, statut:'Actif', date:today(), telephone: tel };
-  list.push(newUser);
+  list.push({ id:newId, nom:nom, email:email, motdepasse:pass, role:role, ecole:ecole, statut:'Actif', date:today(), telephone: tel });
   sauverUsers(list);
 
-  /* PHASE 4 : enregistrer les liens si Parent */
   if(role === 'Parent'){
     const liens = liensParent();
     const checks = document.querySelectorAll('#listeEnfantsCreation input[data-el-id]:checked');
@@ -2075,18 +1701,17 @@ function creerCompte(){
       const relation = relSel ? relSel.value : 'Tuteur';
       const eleve = eleves().find(e=>e.id===eleveId);
       if(!eleve) return;
-      if(parentsDeLEleve(eleveId).length >= 2){ return; }
+      if(parentsDeLEleve(eleveId).length >= 2) return;
       liens.push({ id:uid(), parentId:newId, eleveId:eleveId, ecoleId:eleve.ecole, relation:relation, dateCreation:today() });
     });
     sauverLiensParent(liens);
   }
-
   alert('Compte créé.');
   rendre();
 }
 
 function suppr(mail){
-  if(mail === 'admin@education360.sn'){ alert('Impossible de désactiver l\'Admin de secours.'); return; }
+  if(mail === 'admin@education360.sn'){ alert('Impossible de désactiver l\'Admin.'); return; }
   if(!confirm('Désactiver ce compte ?')) return;
   const list = users();
   const u = list.find(x=>x.email === mail);
@@ -2106,13 +1731,11 @@ function voirCompte(id){
   html += '<div class="fiche-row"><span>Statut</span><b>'+esc(u.statut)+'</b></div>';
   html += '<div class="fiche-row"><span>Date</span><b>'+esc(u.date)+'</b></div>';
 
-  /* PHASE 4 : lister les enfants liés si Parent */
   if(u.role === 'Parent'){
     const enfants = enfantsDuParent(u.id);
     html += '<h3 style="margin-top:20px">Enfants liés ('+enfants.length+')</h3>';
-    if(enfants.length===0){
-      html += '<div class="alerte o">Aucun enfant lié à ce compte parent.</div>';
-    } else {
+    if(enfants.length===0){ html += '<div class="alerte o">Aucun enfant lié.</div>'; }
+    else {
       html += '<table><thead><tr><th>Élève</th><th>Classe</th><th>Relation</th><th>Action</th></tr></thead><tbody>';
       enfants.forEach(e=>{
         html += '<tr><td>'+esc(e.prenom+' '+e.nom)+'</td><td>'+esc(e.classe)+'</td><td><span class="tag b">'+esc(e._relation)+'</span></td>';
@@ -2120,7 +1743,6 @@ function voirCompte(id){
       });
       html += '</tbody></table>';
     }
-    /* Ajouter un nouvel enfant */
     const ecole = u.ecole;
     const enfantsDeja = enfants.map(e=>e.id);
     const dispo = eleves().filter(e=>e.ecole===ecole && !enfantsDeja.includes(e.id) && parentsDeLEleve(e.id).length<2);
@@ -2136,16 +1758,13 @@ function voirCompte(id){
   html += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button></div>';
   ouvrirModal(html);
 }
-
 function dissocierParent(parentId, eleveId){
-  if(!confirm('Dissocier cet enfant du parent ?')) return;
-  let liens = liensParent();
-  liens = liens.filter(l=>!(l.parentId===parentId && l.eleveId===eleveId));
+  if(!confirm('Dissocier ?')) return;
+  let liens = liensParent().filter(l=>!(l.parentId===parentId && l.eleveId===eleveId));
   sauverLiensParent(liens);
   fermerModal();
   rendre();
 }
-
 function lierEnfant(parentId){
   const sel = document.getElementById('addEnfantSel');
   const relSel = document.getElementById('addEnfantRel');
@@ -2154,7 +1773,7 @@ function lierEnfant(parentId){
   const relation = relSel.value;
   const eleve = eleves().find(e=>e.id===eleveId);
   if(!eleve){ alert('Élève introuvable.'); return; }
-  if(parentsDeLEleve(eleveId).length >= 2){ alert('Cet élève a déjà 2 parents liés.'); return; }
+  if(parentsDeLEleve(eleveId).length >= 2){ alert('2 parents max.'); return; }
   const liens = liensParent();
   if(liens.some(l=>l.parentId===parentId && l.eleveId===eleveId)){ alert('Déjà lié.'); return; }
   liens.push({ id:uid(), parentId:parentId, eleveId:eleveId, ecoleId:eleve.ecole, relation:relation, dateCreation:today() });
@@ -2164,7 +1783,7 @@ function lierEnfant(parentId){
 }
 
 /* =========================================================================
-   PAGE MES CLASSES
+   MES CLASSES
    ========================================================================= */
 function pageMesClasses(){
   const list = elevesVisibles();
@@ -2186,16 +1805,14 @@ function pageMesClasses(){
 }
 
 /* =========================================================================
-   PAGE MON ESPACE
+   MON ESPACE (Élève)
    ========================================================================= */
 function pageMonEspace(){
-  if(S.user.role === 'Parent'){
-    return pageParentAccueil();
-  }
+  if(S.user.role === 'Parent') return pageParentAccueil();
   const list = elevesVisibles();
   const trimCourant = getTrimestreFromDate(today());
   let html = '<div class="page-title">Mon espace</div>';
-  if(list.length===0){ return html + '<div class="empty">Aucun élève rattaché à votre compte.</div>'; }
+  if(list.length===0){ return html + '<div class="empty">Aucun élève rattaché.</div>'; }
   list.forEach(e=>{
     const paye = paiementsVisibles().filter(p=>p.eleveId===e.id).reduce((s,p)=>s+mPaye(p),0);
     const st = statsPresencesEleveTrimestre(e.id, trimCourant);
@@ -2203,7 +1820,6 @@ function pageMonEspace(){
     html += '<div class="fiche-row"><span>Matricule</span><b>'+esc(e.matricule)+'</b></div>';
     html += '<div class="fiche-row"><span>École</span><b>'+esc(e.ecole)+'</b></div>';
     html += '<div class="fiche-row"><span>Total payé</span><b>'+fmtFCFA(paye)+'</b></div>';
-    html += '<div class="fiche-row"><span>Reste à payer</span><b>'+fmtFCFA(situationEleve(e).reste)+'</b></div>';
     html += '<div class="fiche-row"><span>Absences ('+trimCourant+')</span><b>'+st.absences+' jour(s)</b></div>';
     html += '<div class="fiche-row"><span>Retards ('+trimCourant+')</span><b>'+st.retards+' jour(s)</b></div>';
     html += '</div>';
@@ -2212,27 +1828,21 @@ function pageMonEspace(){
 }
 
 /* =========================================================================
-   PHASE 4 : OUVERTURE D'UN ENFANT (PARENT)
+   PHASE 4 : OUVERTURE D'UN ENFANT
    ========================================================================= */
 function ouvrirEnfant(eleveId){
-  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){
-    alert('Accès refusé : cet élève n\'est pas lié à votre compte.');
-    return;
-  }
+  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){ alert('Accès refusé.'); return; }
   window.__enfantOuvert = eleveId;
   window.__enfantOnglet = 'notes';
   PAGE = 'enfant';
   document.querySelectorAll('nav.side a[data-k]').forEach(a=>a.classList.remove('active'));
   document.getElementById('mainContent').innerHTML = pageEnfant();
 }
-
 function pageEnfant(){
   const eleveId = window.__enfantOuvert;
   const e = eleves().find(x=>x.id===eleveId);
   if(!e){ return '<div class="alerte r">Élève introuvable.</div>'; }
-  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){
-    return '<div class="alerte r">Accès refusé : cet élève n\'est pas lié à votre compte.</div>';
-  }
+  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){ return '<div class="alerte r">Accès refusé.</div>'; }
   const onglet = window.__enfantOnglet || 'notes';
   const trimCourant = getTrimestreFromDate(today());
 
@@ -2270,7 +1880,6 @@ function pageEnfant(){
     }
     html += '</div>';
   }
-
   else if(onglet === 'bulletin'){
     html += '<div class="card"><h3>Bulletin ' + trimCourant + '</h3>';
     html += '<div class="inline" style="margin-bottom:12px">';
@@ -2280,7 +1889,6 @@ function pageEnfant(){
     html += '<div id="zoneBulletinEnfant"></div>';
     html += '</div>';
   }
-
   else if(onglet === 'presences'){
     html += '<div class="card"><h3>Présences de '+trimCourant+'</h3>';
     const st = statsPresencesEleveTrimestre(e.id, trimCourant);
@@ -2289,58 +1897,61 @@ function pageEnfant(){
     html += statCard(st.retards+' j','Retards','o');
     html += '</div>';
     const hist = presencesE360().filter(p=>p.eleveId===e.id && (p.statut==='Absent'||p.statut==='Retard')).sort((a,b)=>b.date.localeCompare(a.date));
-    if(hist.length===0){ html += '<div class="empty">Aucune absence ou retard enregistré.</div>'; }
+    if(hist.length===0){ html += '<div class="empty">Aucune absence enregistrée.</div>'; }
     else {
-      html += '<table><thead><tr><th>Date</th><th>Statut</th><th>Motif</th><th>Commentaire</th></tr></thead><tbody>';
+      html += '<table><thead><tr><th>Date</th><th>Statut</th><th>Motif</th></tr></thead><tbody>';
       hist.forEach(p=>{
         const cls = p.statut==='Absent'?'r':'o';
-        html += '<tr><td>'+esc(p.date)+'</td><td><span class="tag '+cls+'">'+esc(p.statut)+'</span></td><td>'+esc(p.motif||'—')+'</td><td>'+esc(p.commentaire||'—')+'</td></tr>';
+        html += '<tr><td>'+esc(p.date)+'</td><td><span class="tag '+cls+'">'+esc(p.statut)+'</span></td><td>'+esc(p.motif||'—')+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+  }
+  else if(onglet === 'paiements'){
+    const sit = situationEleve(e);
+    html += '<div class="card"><h3>Paiements de '+esc(e.prenom)+'</h3>';
+    html += '<div class="grid g3" style="margin-bottom:14px">';
+    html += statCard(fmtFCFA(sit.du),'Total dû','');
+    html += statCard(fmtFCFA(sit.paye),'Total payé','g');
+    html += statCard(fmtFCFA(sit.reste),'Reste', sit.reste>0?'r':'g');
+    html += '</div>';
+    html += barreProgression(sit.pct, sit.cls);
+    html += '<div class="muted" style="margin:6px 0 14px">'+sit.pct+'% réglé</div>';
+    const mesPaiements = paiements().filter(p=>p.eleveId===e.id);
+    if(mesPaiements.length===0){ html += '<div class="empty">Aucun paiement enregistré.</div>'; }
+    else {
+      html += '<table><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Montant</th><th>Reçu</th></tr></thead><tbody>';
+      mesPaiements.slice().reverse().forEach(p=>{
+        html += '<tr><td>'+fmtDate(pDate(p))+'</td><td>'+esc(p.type+(p.mois?' — '+p.mois:''))+'</td><td>'+esc(p.mode)+'</td><td>'+fmtFCFA(mPaye(p))+'</td><td>'+esc(pRecu(p))+'</td></tr>';
       });
       html += '</tbody></table>';
     }
     html += '</div>';
   }
 
-  else if(onglet === 'paiements'){
-    html += blocPaiementsEnfant(e);   /* PHASE 5 : échéances + reçus, uniquement cet enfant */
-  }
-
   return html;
 }
-
-function retourParent(){
-  window.__enfantOuvert = null;
-  PAGE = 'accueil';
-  rendre();
-}
-
+function retourParent(){ window.__enfantOuvert = null; PAGE = 'accueil'; rendre(); }
 function changerOngletEnfant(tab){
   window.__enfantOnglet = tab;
   document.getElementById('mainContent').innerHTML = pageEnfant();
   if(tab === 'bulletin') apercevoirBulletinEnfant();
 }
-
 function apercevoirBulletinEnfant(){
   const eleveId = window.__enfantOuvert;
   const e = eleves().find(x=>x.id===eleveId);
   if(!e) return;
-  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){
-    alert('Accès refusé.');
-    return;
-  }
+  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){ alert('Accès refusé.'); return; }
   const trim = getTrimestreFromDate(today());
   const zone = document.getElementById('zoneBulletinEnfant');
   if(zone) zone.innerHTML = genererBulletinHTML(e, trim);
 }
-
 function imprimerBulletinEnfant(){
   const eleveId = window.__enfantOuvert;
   const e = eleves().find(x=>x.id===eleveId);
   if(!e){ alert('Élève introuvable.'); return; }
-  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){
-    alert('Accès refusé.');
-    return;
-  }
+  if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){ alert('Accès refusé.'); return; }
   const trim = getTrimestreFromDate(today());
   const zone = document.getElementById('zoneBulletinEnfant');
   if(zone) zone.innerHTML = genererBulletinHTML(e, trim);
@@ -2348,10 +1959,9 @@ function imprimerBulletinEnfant(){
 }
 
 /* =========================================================================
-   PHASE 2 : NOTES
+   NOTES
    ========================================================================= */
 function trimestres(){ return ['T1','T2','T3']; }
-
 function getMatieresClasse(ecole, classe){
   const m = matieresE360();
   const key = ecole+'|'+classe;
@@ -2362,7 +1972,6 @@ function getMatieresClasse(ecole, classe){
     : [];
   return defaut;
 }
-
 function getReglages(ecole, classe){
   const r = reglagesBulletin();
   const key = ecole+'|'+classe;
@@ -2377,7 +1986,6 @@ function sauverReglagesClasse(ecole, classe, obj){
   r[ecole+'|'+classe] = obj;
   sauverReglages(r);
 }
-
 function isVerrouille(ecole, classe, trimestre){
   const v = verrousE360();
   return !!v[ecole+'|'+classe+'|'+trimestre];
@@ -2427,7 +2035,6 @@ function pageNotes(){
   html += '</div>';
   return html;
 }
-
 function changerEcoleNotes(v){ window.__selEcoleNotes=v; window.__selClasseNotes=''; window.__selMatNotes=''; rendre(); }
 function changerClasseNotes(v){ window.__selClasseNotes=v; window.__selMatNotes=''; rendre(); }
 function changerMatNotes(v){ window.__selMatNotes=v; rendre(); }
@@ -2445,10 +2052,9 @@ function observationNote(val, bareme){
   if(p>=35) return '<span class="tag o">Doit faire plus d\'efforts</span>';
   return '<span class="tag r">Efforts insuffisants</span>';
 }
-
 function saisirNote(eleveId, classeId, matiereId, trimestre, ecoleId, val){
   if(!ROLES_NOTES.includes(S.user.role)){ alert('Accès refusé.'); return; }
-  if(isVerrouille(ecoleId, classeId, trimestre)){ alert('Trimestre verrouillé.'); rendre(); return; }
+  if(isVerrouille(ecoleId, classeId, trimestre)){ alert('Verrouillé.'); rendre(); return; }
   const mat = getMatieresClasse(ecoleId, classeId).find(m=>m.id===matiereId);
   if(!mat) return;
   const notes = notesE360();
@@ -2459,7 +2065,7 @@ function saisirNote(eleveId, classeId, matiereId, trimestre, ecoleId, val){
   else if(s === 'ABS') noteV = 'ABS';
   else {
     const n = parseFloat(String(val).replace(',','.'));
-    if(isNaN(n) || n<0 || n>mat.bareme){ alert('Note invalide : entre 0 et '+mat.bareme+' ou ABS'); rendre(); return; }
+    if(isNaN(n) || n<0 || n>mat.bareme){ alert('Note invalide : 0 à '+mat.bareme+' ou ABS'); rendre(); return; }
     noteV = n;
   }
   if(noteV === null){ if(idx>=0) notes.splice(idx,1); }
@@ -2488,13 +2094,11 @@ function eleveMoyenneB(ecoleId, classeId, trimestre, eleveId){
   const moy = bar>0 ? Math.round(tot/bar*1000)/100 : null;
   return { tot, bar, moy, detail };
 }
-
 function eleveMoyenneAnnuelle(ecoleId, classeId, eleveId){
   const ms = trimestres().map(t => eleveMoyenneB(ecoleId, classeId, t, eleveId).moy);
   if(ms.every(x=>x!==null)) return Math.round((ms[0]+ms[1]+ms[2])/3*100)/100;
   return null;
 }
-
 function eleveRang(ecoleId, classeId, trimestre, eleveId, groupe){
   const list = eleves().filter(e=>e.ecole===ecoleId && e.classe===classeId && (groupe==null || (e.groupe||'')===groupe));
   const moys = list.map(e=>({id:e.id, m:eleveMoyenneB(ecoleId, classeId, trimestre, e.id).moy})).filter(x=>x.m!==null);
@@ -2503,7 +2107,6 @@ function eleveRang(ecoleId, classeId, trimestre, eleveId, groupe){
   const rang = 1 + moys.filter(x=>x.m > mine.m).length;
   return { rang, total:moys.length };
 }
-
 function statsClasse(ecoleId, classeId, trimestre){
   const list = eleves().filter(e=>e.ecole===ecoleId && e.classe===classeId);
   const moys = list.map(e=>eleveMoyenneB(ecoleId, classeId, trimestre, e.id).moy).filter(x=>x!==null);
@@ -2577,31 +2180,27 @@ function apprAuto(m){
   if(m>=3.5) return 'Avertissement';
   return 'Blâme';
 }
-
 function classeSuivante(classe){
   const i = CLASSES_DEFAUT.indexOf(classe);
   if(i>=0 && i<CLASSES_DEFAUT.length-1) return CLASSES_DEFAUT[i+1];
   return null;
 }
-
 function codeEleveBulletin(ecoleNom, classeId, groupe, trimestre, e){
   const idx = eleves().filter(x=>x.ecole===ecoleNom && x.classe===classeId && (x.groupe||'')===(groupe||'')).findIndex(x=>x.id===e.id)+1;
   return classeId.replace(/\s+/g,'')+'-G'+(groupe||'X')+'-'+trimestre+'-'+String(idx).padStart(4,'0');
 }
 
 /* =========================================================================
-   PHASE 3 : PRÉSENCES
+   PRÉSENCES
    ========================================================================= */
 function getTrimestreFromDate(dateStr){
   if(!dateStr) return 'T1';
-  const d = new Date(dateStr);
-  const m = d.getMonth() + 1;
-  if(m >= 10 || m <= 12) return 'T1';
-  if(m >= 1 && m <= 3) return 'T2';
-  if(m >= 4 && m <= 6) return 'T3';
+  const d = new Date(dateStr); const m = d.getMonth()+1;
+  if(m>=10 || m<=12) return 'T1';
+  if(m>=1 && m<=3) return 'T2';
+  if(m>=4 && m<=6) return 'T3';
   return 'T3';
 }
-
 function statsPresencesEleveTrimestre(eleveId, trimestre){
   const list = presencesE360().filter(p=>p.eleveId===eleveId && getTrimestreFromDate(p.date)===trimestre);
   return {
@@ -2609,26 +2208,19 @@ function statsPresencesEleveTrimestre(eleveId, trimestre){
     retards: list.filter(p=>p.statut==='Retard').length
   };
 }
-
 function presencesDuJour(ecoleId, classeId, date){
   return presencesE360().filter(p=>p.ecoleId===ecoleId && p.classeId===classeId && p.date===date);
 }
 
 function pagePresences(){
   if(!ROLES_PRESENCES.includes(S.user.role)) return '<div class="alerte r">Accès refusé.</div>';
-
-  const mesEcoles = (S.user.role==='Super Admin'||S.user.role==='Promoteur')
-    ? ecoles().map(e=>e.nom) : [S.user.ecole];
+  const mesEcoles = (S.user.role==='Super Admin'||S.user.role==='Promoteur') ? ecoles().map(e=>e.nom) : [S.user.ecole];
   if(mesEcoles.length===0) return '<div class="alerte r">Aucune école.</div>';
-
   const selEcole = window.__presEcole && mesEcoles.includes(window.__presEcole) ? window.__presEcole : mesEcoles[0];
   const classesEcole = [...new Set(eleves().filter(e=>e.ecole===selEcole).map(e=>e.classe))];
   const selClasse = window.__presClasse && classesEcole.includes(window.__presClasse) ? window.__presClasse : (classesEcole[0]||'');
   const selDate = window.__presDate || today();
-
-  window.__presEcole = selEcole;
-  window.__presClasse = selClasse;
-  window.__presDate = selDate;
+  window.__presEcole = selEcole; window.__presClasse = selClasse; window.__presDate = selDate;
 
   let html = '<div class="page-title">Présences / Absences</div><div class="page-sub">Saisie journalière et suivi</div>';
   html += '<div class="card"><div class="grid g3">';
@@ -2637,10 +2229,9 @@ function pagePresences(){
   html += '<div class="champ"><label>Date</label><input type="date" value="'+esc(selDate)+'" onchange="changerPresDate(this.value)"></div>';
   html += '</div></div>';
 
-  if(!selClasse) return html + '<div class="empty">Aucune classe pour cette école.</div>';
-
+  if(!selClasse) return html + '<div class="empty">Aucune classe.</div>';
   const listeElevesClasse = eleves().filter(e=>e.ecole===selEcole && e.classe===selClasse);
-  if(listeElevesClasse.length===0) return html + '<div class="empty">Aucun élève dans cette classe.</div>';
+  if(listeElevesClasse.length===0) return html + '<div class="empty">Aucun élève.</div>';
 
   const presAuj = presencesDuJour(selEcole, selClasse, selDate);
   const nPresents = presAuj.filter(p=>p.statut==='Present').length;
@@ -2654,22 +2245,19 @@ function pagePresences(){
   html += statCard(nPresents,'Présents','g');
   html += statCard(nAbsents,'Absents','r');
   html += statCard(nRetards,'Retards','o');
-  html += statCard(taux+'%','Taux présence','o');
+  html += statCard(taux+'%','Taux','o');
   html += '</div>';
 
   const dejaSaisie = presAuj.length > 0;
   const peutModifier = S.user.role === 'Super Admin' || S.user.role === 'Promoteur' || S.user.role === 'Directeur' || selDate === today();
   html += '<div class="alerte '+(dejaSaisie?'o':'v')+'">';
-  if(dejaSaisie){ html += 'Présence <b>déjà saisie</b> pour '+esc(selClasse)+' le '+esc(selDate)+'. Vous pouvez modifier puis enregistrer à nouveau.'; }
-  else { html += 'Aucune présence saisie pour '+esc(selClasse)+' le '+esc(selDate)+'. Par défaut tout le monde est <b>Présent</b>.'; }
+  if(dejaSaisie){ html += 'Présence déjà saisie pour '+esc(selClasse)+' le '+esc(selDate)+'. Vous pouvez modifier.'; }
+  else { html += 'Aucune présence saisie. Par défaut tout le monde est <b>Présent</b>.'; }
   html += '</div>';
-
-  if(!peutModifier){
-    html += '<div class="alerte r">Vous ne pouvez modifier que la présence du jour même.</div>';
-  }
+  if(!peutModifier){ html += '<div class="alerte r">Seule la présence du jour peut être modifiée.</div>'; }
 
   html += '<div class="card"><h3>Appel du '+esc(selDate)+' — '+esc(selClasse)+'</h3>';
-  html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Statut</th><th>Motif / Commentaire</th></tr></thead><tbody>';
+  html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Statut</th><th>Motif / Commentaire</th><th>WhatsApp</th></tr></thead><tbody>';
   listeElevesClasse.forEach(e=>{
     const p = presAuj.find(x=>x.eleveId===e.id);
     const st = p ? p.statut : 'Present';
@@ -2685,45 +2273,52 @@ function pagePresences(){
     html += '</div></td>';
     html += '<td><div class="inline" id="motif_'+e.id+'" style="'+(st==='Absent'?'':'display:none')+'">';
     html += '<select data-motif="'+e.id+'" '+(dis?'disabled':'')+' style="max-width:130px">'+MOTIFS_ABSENCE.map(m=>'<option '+(m===motif?'selected':'')+'>'+m+'</option>').join('')+'</select>';
-    html += '<input data-comm="'+e.id+'" placeholder="Commentaire (optionnel)" value="'+esc(comm)+'" '+(dis?'disabled':'')+' style="max-width:220px">';
+    html += '<input data-comm="'+e.id+'" placeholder="Commentaire" value="'+esc(comm)+'" '+(dis?'disabled':'')+' style="max-width:220px">';
     html += '</div></td>';
-    html += '</tr>';
+    html += '<td>';
+    if(st==='Absent'){
+      const parents = parentsDeLEleve(e.id);
+      const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '';
+      if(tel){
+        html += '<button class="btn btn-wa btn-sm" onclick="messageAbsence(\''+e.id+'\',\''+selDate+'\')">💬 Prévenir</button>';
+      } else {
+        html += '<span class="tag o">N° manquant</span>';
+      }
+    }
+    html += '</td></tr>';
   });
   html += '</tbody></table></div>';
-
   if(peutModifier){
-    html += '<div style="margin-top:14px"><button class="btn btn-v" onclick="enregistrerPresenceJour()">Enregistrer la présence du jour</button></div>';
+    html += '<div style="margin-top:14px"><button class="btn btn-v" onclick="enregistrerPresenceJour()">Enregistrer</button></div>';
   }
   html += '</div>';
 
   if(S.user.role === 'Directeur' || S.user.role === 'Super Admin' || S.user.role === 'Promoteur'){
     const absentsEcole = presencesE360().filter(p=>p.ecoleId===selEcole && p.date===selDate && p.statut==='Absent');
     html += '<div class="card"><h3>Absents du jour — toute l\'école ('+absentsEcole.length+')</h3>';
-    if(absentsEcole.length===0){ html += '<div class="empty">Aucun absent enregistré pour '+esc(selDate)+'.</div>'; }
+    if(absentsEcole.length===0){ html += '<div class="empty">Aucun absent.</div>'; }
     else {
-      html += '<div style="overflow-x:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Motif</th><th>Téléphone parent</th></tr></thead><tbody>';
+      html += '<div style="overflow-x:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Motif</th><th>Téléphone parent</th><th>Action</th></tr></thead><tbody>';
       absentsEcole.forEach(p=>{
         const e = eleves().find(x=>x.id===p.eleveId);
         if(e){
           const parents = parentsDeLEleve(e.id);
-          const tel = parents.length ? (parents[0].telephone||'—') : (e.telephoneParent||'—');
-          html += '<tr><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(p.motif||'—')+'</td><td>'+esc(tel)+'</td></tr>';
+          const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '—';
+          html += '<tr><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(p.motif||'—')+'</td><td>'+esc(tel)+'</td>';
+          html += '<td>'+((tel && tel!=='—') ? '<button class="btn btn-wa btn-sm" onclick="messageAbsence(\''+e.id+'\',\''+selDate+'\')">💬</button>' : '<span class="tag o">N° manquant</span>')+'</td></tr>';
         }
       });
       html += '</tbody></table></div>';
     }
     html += '</div>';
   }
-
   return html;
 }
-
 function changerPresEcole(v){ window.__presEcole=v; window.__presClasse=''; rendre(); }
 function changerPresClasse(v){ window.__presClasse=v; rendre(); }
 function changerPresDate(v){ window.__presDate=v; rendre(); }
 
 let PRES_ETAT = {};
-
 function setStatut(eleveId, statut, btn){
   const wrap = btn.parentElement;
   wrap.querySelectorAll('.pres-btn').forEach(b=>{ b.classList.remove('on-p','on-a','on-r'); });
@@ -2740,20 +2335,17 @@ function enregistrerPresenceJour(){
   const ecole = window.__presEcole, classeId = window.__presClasse, date = window.__presDate;
   if(!ROLES_PRESENCES.includes(S.user.role)){ alert('Accès refusé.'); return; }
   if(!(S.user.role === 'Directeur' || S.user.role === 'Super Admin' || S.user.role === 'Promoteur') && date !== today()){
-    alert('Vous ne pouvez modifier que la présence du jour.'); return;
+    alert('Modification uniquement le jour même.'); return;
   }
   const liste = eleves().filter(e=>e.ecole===ecole && e.classe===classeId);
   const presences = presencesE360();
-  let nb = 0;
-  let erreur = false;
-
+  let nb = 0, erreur = false;
   liste.forEach(e=>{
     const wrap = document.querySelector('.pres-btns[data-e="'+e.id+'"]');
     if(!wrap) return;
     let statut = 'Present';
     if(wrap.querySelector('.pres-btn.on-a')) statut = 'Absent';
     else if(wrap.querySelector('.pres-btn.on-r')) statut = 'Retard';
-
     let motif = '', commentaire = '';
     if(statut === 'Absent'){
       const selM = document.querySelector('[data-motif="'+e.id+'"]');
@@ -2762,7 +2354,6 @@ function enregistrerPresenceJour(){
       commentaire = inpC ? inpC.value.trim() : '';
       if(!motif){ alert('Motif obligatoire pour '+e.nom+' '+e.prenom); erreur = true; return; }
     }
-
     const idx = presences.findIndex(p=>p.eleveId===e.id && p.ecoleId===ecole && p.classeId===classeId && p.date===date);
     const enr = {
       id: idx>=0 ? presences[idx].id : uid(),
@@ -2773,9 +2364,7 @@ function enregistrerPresenceJour(){
     if(idx>=0) presences[idx] = enr; else presences.push(enr);
     nb++;
   });
-
   if(erreur) return;
-
   sauverPresences(presences);
   PRES_ETAT = {};
   alert(nb+' présence(s) enregistrée(s) pour '+date+'.');
@@ -2783,17 +2372,13 @@ function enregistrerPresenceJour(){
 }
 
 /* =========================================================================
-   PAGE BULLETINS
+   BULLETINS PAGE
    ========================================================================= */
 function pageBulletins(){
   if(!ROLES_BULLETINS.includes(S.user.role)) return '<div class="alerte r">Accès refusé.</div>';
-
   const r = S.user.role;
-  const mesEcoles = (r==='Super Admin'||r==='Promoteur')
-    ? ecoles().map(e=>e.nom)
-    : (r==='Parent'||r==='Élève') ? [...new Set(elevesVisibles().map(e=>e.ecole))] : [S.user.ecole];
-  if(mesEcoles.length===0) return '<div class="alerte r">Aucune école disponible.</div>';
-
+  const mesEcoles = (r==='Super Admin'||r==='Promoteur') ? ecoles().map(e=>e.nom) : (r==='Parent'||r==='Élève') ? [...new Set(elevesVisibles().map(e=>e.ecole))] : [S.user.ecole];
+  if(mesEcoles.length===0) return '<div class="alerte r">Aucune école.</div>';
   const selEcole = window.__bulEcole && mesEcoles.includes(window.__bulEcole) ? window.__bulEcole : mesEcoles[0];
   const elevesEcole = elevesVisibles().filter(e=>e.ecole===selEcole);
   const classesEcole = [...new Set(elevesEcole.map(e=>e.classe))];
@@ -2811,10 +2396,9 @@ function pageBulletins(){
   html += '<div class="card"><div class="grid g4">';
   html += '<div class="champ"><label>École</label><select onchange="changerBulEcole(this.value)">'+mesEcoles.map(n=>'<option '+(n===selEcole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Classe</label><select onchange="changerBulClasse(this.value)">'+classesEcole.map(c=>'<option '+(c===selClasse?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
-  html += '<div class="champ"><label>Groupe</label><select onchange="changerBulGroupe(this.value)">'+groupesClasse.map(g=>'<option value="'+esc(g)+'" '+(g===selGroupe?'selected':'')+'>'+(g||'(sans groupe)')+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Groupe</label><select onchange="changerBulGroupe(this.value)">'+groupesClasse.map(g=>'<option value="'+esc(g)+'" '+(g===selGroupe?'selected':'')+'>'+(g||'(sans)')+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Trimestre</label><select onchange="changerBulTrim(this.value)">'+trimestres().map(t=>'<option '+(t===selTrim?'selected':'')+'>'+t+'</option>').join('')+'</select></div>';
   html += '</div></div>';
-
   if(!selClasse) return html + '<div class="empty">Aucun élève pour cette école.</div>';
   if(elevesClasse.length===0) return html + '<div class="empty">Aucun élève dans cette classe/groupe.</div>';
 
@@ -2825,19 +2409,21 @@ function pageBulletins(){
   html += '<button class="btn btn-v" onclick="imprimerBulletinCourant()">Imprimer ce bulletin</button>';
   html += '<button class="btn btn-o" onclick="imprimerGroupeCourant()">Imprimer tout le groupe</button>';
   html += '<button class="btn btn-o" onclick="imprimerTousClasse()">Imprimer tous</button>';
+  /* Phase 7 : Envoyer bulletin par WhatsApp */
+  if(ROLES_MESSAGES.includes(S.user.role)){
+    html += '<button class="btn btn-wa" onclick="messageBulletin(\''+selEleveId+'\')">💬 Envoyer bulletin</button>';
+  }
   html += '</div></div>';
   html += '</div></div>';
 
   html += '<div id="zoneBulletin"></div>';
   return html;
 }
-
 function changerBulEcole(v){ window.__bulEcole=v; window.__bulClasse=''; window.__bulGroupe=''; window.__bulEleveId=''; rendre(); }
 function changerBulClasse(v){ window.__bulClasse=v; window.__bulGroupe=''; window.__bulEleveId=''; rendre(); }
 function changerBulGroupe(v){ window.__bulGroupe=v; window.__bulEleveId=''; rendre(); }
 function changerBulTrim(v){ window.__bulTrim=v; rendre(); }
 function changerBulEleve(v){ window.__bulEleveId=v; rendre(); }
-
 function apercevoirBulletin(){
   const zone = document.getElementById('zoneBulletin');
   if(!zone) return;
@@ -2847,7 +2433,6 @@ function apercevoirBulletin(){
   zone.innerHTML = genererBulletinHTML(e, trim);
   zone.scrollIntoView({behavior:'smooth', block:'start'});
 }
-
 function imprimerBulletinCourant(){
   const ecole = window.__bulEcole, classeId = window.__bulClasse, trim = window.__bulTrim, eid = window.__bulEleveId;
   const e = elevesVisibles().find(x=>x.id===eid && x.ecole===ecole && x.classe===classeId);
@@ -2855,7 +2440,6 @@ function imprimerBulletinCourant(){
   document.getElementById('zoneBulletin').innerHTML = genererBulletinHTML(e, trim);
   setTimeout(()=>window.print(), 100);
 }
-
 function imprimerGroupeCourant(){
   const ecole = window.__bulEcole, classeId = window.__bulClasse, groupe = window.__bulGroupe, trim = window.__bulTrim;
   const list = elevesVisibles().filter(e=>e.ecole===ecole && e.classe===classeId && (e.groupe||'')===groupe);
@@ -2863,7 +2447,6 @@ function imprimerGroupeCourant(){
   document.getElementById('zoneBulletin').innerHTML = list.map(e=>genererBulletinHTML(e, trim)).join('');
   setTimeout(()=>window.print(), 100);
 }
-
 function imprimerTousClasse(){
   const ecole = window.__bulEcole, classeId = window.__bulClasse, trim = window.__bulTrim;
   const list = elevesVisibles().filter(e=>e.ecole===ecole && e.classe===classeId);
@@ -2872,11 +2455,7 @@ function imprimerTousClasse(){
   setTimeout(()=>window.print(), 100);
 }
 
-/* =========================================================================
-   GÉNÉRATION BULLETIN
-   ========================================================================= */
-function genererBulletinHTML(e, trimestre, opts){
-  opts = opts || {};
+function genererBulletinHTML(e, trimestre){
   const Z = getReglages(e.ecole, e.classe);
   const O = Z.opts;
   const ecole = ecoles().find(x=>x.nom===e.ecole) || {nom:e.ecole};
@@ -2964,23 +2543,20 @@ function genererBulletinHTML(e, trimestre, opts){
    + '<div class="cpb-bar2" style="background:'+C+'">'+esc(ecole.nom)+' - '+esc(e.classe)+' - '+esc(Z.maitre||'')+'</div>'
    + '</div>';
 }
-
 const cpbF = x => x===null||x===undefined?'-':(Math.round(x*100)/100).toFixed(2).replace('.',',');
 
 /* =========================================================================
-   RÉGLAGES BULLETIN
+   RÉGLAGES
    ========================================================================= */
 function pageReglages(){
   if(!ROLES_REGLAGES.includes(S.user.role)) return '<div class="alerte r">Accès refusé.</div>';
   const mesEcoles = (S.user.role==='Super Admin'||S.user.role==='Promoteur') ? ecoles().map(e=>e.nom) : [S.user.ecole];
-  if(mesEcoles.length===0) return '<div class="alerte r">Créez d\'abord une école.</div>';
-
+  if(mesEcoles.length===0) return '<div class="alerte r">Créez une école.</div>';
   const selEcole = window.__regEcole && mesEcoles.includes(window.__regEcole) ? window.__regEcole : mesEcoles[0];
   const classesEcole = [...new Set(eleves().filter(e=>e.ecole===selEcole).map(e=>e.classe))];
   const toutesClasses = [...new Set([...CLASSES_DEFAUT, ...classesEcole])];
   const selClasse = window.__regClasse && toutesClasses.includes(window.__regClasse) ? window.__regClasse : toutesClasses[0];
   window.__regEcole = selEcole; window.__regClasse = selClasse;
-
   const Z = getReglages(selEcole, selClasse);
   const mats = getMatieresClasse(selEcole, selClasse);
   const optsList = [
@@ -3004,9 +2580,9 @@ function pageReglages(){
   html += '<div class="champ"><label>Année scolaire</label><input id="regAnnee" value="'+esc(Z.annee)+'"></div>';
   html += '<div class="champ"><label>Nom Maître</label><input id="regMaitre" value="'+esc(Z.maitre)+'"></div>';
   html += '<div class="champ"><label>Nom Chef d\'établissement</label><input id="regChef" value="'+esc(Z.chef)+'"></div>';
-  html += '<div class="champ"><label>Date du bulletin</label><input id="regDate" value="'+esc(Z.date)+'" placeholder="15/12/2026"></div>';
+  html += '<div class="champ"><label>Date du bulletin</label><input id="regDate" value="'+esc(Z.date)+'"></div>';
   html += '</div>';
-  html += '<button class="btn btn-p" onclick="enregistrerReglages()">Enregistrer les réglages</button></div>';
+  html += '<button class="btn btn-p" onclick="enregistrerReglages()">Enregistrer</button></div>';
 
   html += '<div class="card"><h3>Options ON/OFF</h3><div class="grid g2">';
   optsList.forEach(([k,l])=>{
@@ -3025,9 +2601,9 @@ function pageReglages(){
     html += '</tr>';
   });
   html += '</tbody></table></div>';
-  html += '<div class="inline" style="margin-top:12px"><button class="btn btn-v" onclick="ajouterMatiere()">+ Ajouter une matière</button></div></div>';
+  html += '<div class="inline" style="margin-top:12px"><button class="btn btn-v" onclick="ajouterMatiere()">+ Ajouter</button></div></div>';
 
-  html += '<div class="card"><h3>Verrouillage des trimestres</h3><p class="muted" style="margin-bottom:10px">Un trimestre verrouillé bloque la saisie des notes.</p>';
+  html += '<div class="card"><h3>Verrouillage des trimestres</h3>';
   html += '<div class="grid g3">';
   trimestres().forEach(t=>{
     const v = isVerrouille(selEcole, selClasse, t);
@@ -3036,10 +2612,8 @@ function pageReglages(){
   html += '</div></div>';
   return html;
 }
-
 function changerRegEcole(v){ window.__regEcole=v; window.__regClasse=''; rendre(); }
 function changerRegClasse(v){ window.__regClasse=v; rendre(); }
-
 function enregistrerReglages(){
   const ecole = window.__regEcole, classe = window.__regClasse;
   const Z = getReglages(ecole, classe);
@@ -3058,13 +2632,11 @@ function enregistrerReglages(){
   alert('Réglages enregistrés.');
   rendre();
 }
-
 function setMats(ecole, classe, list){
   const m = matieresE360();
   m[ecole+'|'+classe] = list;
   sauverMatieres(m);
 }
-
 document.addEventListener('change', function(ev){
   const t = ev.target;
   if(t.matches('[data-mat]')){
@@ -3080,7 +2652,6 @@ document.addEventListener('change', function(ev){
     rendre();
   }
 });
-
 function ajouterMatiere(){
   const ecole = window.__regEcole, classe = window.__regClasse;
   const mats = getMatieresClasse(ecole, classe);
@@ -3089,10 +2660,9 @@ function ajouterMatiere(){
   rendre();
 }
 function supprimerMatiere(id){
-  if(!confirm('Supprimer cette matière ?')) return;
+  if(!confirm('Supprimer ?')) return;
   const ecole = window.__regEcole, classe = window.__regClasse;
-  let mats = getMatieresClasse(ecole, classe);
-  mats = mats.filter(m=>m.id!==id);
+  let mats = getMatieresClasse(ecole, classe).filter(m=>m.id!==id);
   setMats(ecole, classe, mats);
   rendre();
 }
@@ -3106,10 +2676,178 @@ function basculerVerrou(trimestre){
 }
 
 /* =========================================================================
+   PHASE 7 : MESSAGES WHATSAPP
+   ========================================================================= */
+
+/* Normalise un numéro sénégalais : retire espaces/tirets/+, garde 12 chiffres max, préfixe 221 si 9 chiffres */
+function normaliserTel(tel){
+  if(!tel) return null;
+  let t = String(tel).replace(/[\s\-\.\(\)]/g,'');
+  if(t.indexOf('+')===0) t = t.slice(1);
+  if(!/^\d+$/.test(t)) return null;
+  if(t.length===9) t = '221'+t;
+  else if(t.length===12 && t.indexOf('221')===0){}
+  else if(t.length===10 && t.indexOf('0')===0 && t.slice(1).length===9) t = '221'+t.slice(1);
+  else if(t.length<9 || t.length>15) return null;
+  return t;
+}
+
+function trouverTelParentEleve(e){
+  const parents = parentsDeLEleve(e.id);
+  for(const p of parents){ const n = normaliserTel(p.telephone); if(n) return { tel:n, parent:p }; }
+  const direct = normaliserTel(e.telephoneParent);
+  if(direct) return { tel:direct, parent:parents[0]||{nom:'Parent'} };
+  return { tel:null, parent:parents[0]||null };
+}
+
+function enregistrerMessage(msg){
+  const list = messagesE360();
+  const m = Object.assign({ id:uid(), dateEnvoi: new Date().toISOString(), envoyePar: S.user ? S.user.nom : '', envoyeParId: S.user ? S.user.id : '', ecole: S.user ? S.user.ecole : '' }, msg);
+  list.push(m);
+  sauverMessages(list);
+  return m;
+}
+
+/* Message d'absence (Présences) */
+function messageAbsence(eleveId, dateStr){
+  if(!ROLES_MESSAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  const e = eleves().find(x=>x.id===eleveId);
+  if(!e){ alert('Élève introuvable.'); return; }
+  const tr = trouverTelParentEleve(e);
+  if(!tr.tel){
+    alert('Numéro manquant, ajoutez le numéro du parent dans la fiche élève.');
+    voirEleve(eleveId);
+    return;
+  }
+  const date = dateStr || today();
+  const prenomParent = (tr.parent && tr.parent.nom) ? tr.parent.nom.split(' ')[0] : 'Parent';
+  const genre = e.sexe==='Fille' ? 'fille' : 'fils';
+  const ecoleNom = e.ecole || 'École';
+  const message = 'Bonjour '+prenomParent+', votre '+genre+' '+e.prenom+' '+e.nom+' ('+e.classe+') est absent(e) aujourd\'hui '+fmtDate(date)+'. Merci de nous confirmer le motif. École '+ecoleNom+'.';
+  const url = 'https://wa.me/'+tr.tel+'?text='+encodeURIComponent(message);
+  enregistrerMessage({ type:'absence', eleveId:e.id, eleveNom:e.prenom+' '+e.nom, ecoleId:e.ecole, classeId:e.classe, tel:tr.tel, motif: message, statut:'envoye' });
+  window.open(url, '_blank');
+}
+
+/* Message d'impayé (Finances) */
+function messageImpaye(eleveId){
+  if(!ROLES_MESSAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  const e = eleves().find(x=>x.id===eleveId);
+  if(!e){ alert('Élève introuvable.'); return; }
+  const tr = trouverTelParentEleve(e);
+  if(!tr.tel){
+    alert('Numéro manquant, ajoutez le numéro du parent dans la fiche élève.');
+    voirEleve(eleveId);
+    return;
+  }
+  const sit = situationEleve(e);
+  const detail = sit.lignes.filter(l=>l.reste>0 && l.echu).map(l=>l.ech.type+(l.ech.mois?' '+l.ech.mois:'')).slice(0,3).join(', ');
+  const prenomParent = (tr.parent && tr.parent.nom) ? tr.parent.nom.split(' ')[0] : 'Parent';
+  const ecoleNom = e.ecole || 'École';
+  const message = 'Bonjour '+prenomParent+', rappel : il reste '+fmtFCFA(sit.reste)+' à payer pour '+e.prenom+' '+e.nom+' ('+e.classe+')'+(detail?' - '+detail:'')+'. Merci de passer au bureau. École '+ecoleNom+'.';
+  const url = 'https://wa.me/'+tr.tel+'?text='+encodeURIComponent(message);
+  enregistrerMessage({ type:'impaye', eleveId:e.id, eleveNom:e.prenom+' '+e.nom, ecoleId:e.ecole, classeId:e.classe, tel:tr.tel, motif: message, montant: sit.reste, statut:'envoye' });
+  window.open(url, '_blank');
+}
+
+/* Message bulletin (Bulletins) */
+function messageBulletin(eleveId){
+  if(!ROLES_MESSAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  const e = eleves().find(x=>x.id===eleveId);
+  if(!e){ alert('Élève introuvable.'); return; }
+  const tr = trouverTelParentEleve(e);
+  if(!tr.tel){
+    alert('Numéro manquant, ajoutez le numéro du parent dans la fiche élève.');
+    voirEleve(eleveId);
+    return;
+  }
+  const trim = window.__bulTrim || getTrimestreFromDate(today());
+  const res = eleveMoyenneB(e.ecole, e.classe, trim, e.id);
+  const rangG = eleveRang(e.ecole, e.classe, trim, e.id, e.groupe||'');
+  const prenomParent = (tr.parent && tr.parent.nom) ? tr.parent.nom.split(' ')[0] : 'Parent';
+  const ecoleNom = e.ecole || 'École';
+  const m = res.moy;
+  const message = 'Bonjour '+prenomParent+', voici le bulletin de '+e.prenom+' '+e.nom+' ('+e.classe+') - '+trim+' : Moyenne '+(m===null?'non disponible':cpbF(m)+'/10')+', Rang '+(rangG.rang==='-'?'non classé':rangG.rang+'/'+rangG.total)+'. École '+ecoleNom+'.';
+  const url = 'https://wa.me/'+tr.tel+'?text='+encodeURIComponent(message);
+  enregistrerMessage({ type:'bulletin', eleveId:e.id, eleveNom:e.prenom+' '+e.nom, ecoleId:e.ecole, classeId:e.classe, tel:tr.tel, motif: message, moyenne: m, trimestre:trim, statut:'envoye' });
+  window.open(url, '_blank');
+}
+
+/* Copier dans le presse-papier (fallback) */
+function copierTexte(txt){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); alert('Message copié !'); return; }
+  }catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); alert('Message copié !'); }catch(e){ alert('Impossible de copier.'); }
+  document.body.removeChild(ta);
+}
+
+/* Page Messages */
+function pageMessages(){
+  if(!ROLES_MESSAGES.includes(S.user.role)){
+    return '<div class="alerte r">Accès refusé.</div>';
+  }
+  const admin = S.user.role === 'Super Admin' || S.user.role === 'Promoteur';
+  const tous = messagesE360().filter(m=>{
+    if(admin) return true;
+    return m.ecole === S.user.ecole || !m.ecole;
+  });
+  const types = ['tous','absence','impaye','bulletin'];
+  const filtreType = window.__msgType || 'tous';
+  const filtreDate = window.__msgDate || '';
+  const filtreClasse = window.__msgClasse || '*';
+  const listeClasses = [...new Set(tous.map(m=>m.classeId).filter(Boolean))].sort();
+
+  const liste = tous.filter(m=>{
+    if(filtreType!=='tous' && m.type!==filtreType) return false;
+    if(filtreDate && String(m.dateEnvoi).slice(0,10)!==filtreDate) return false;
+    if(filtreClasse!=='*' && m.classeId!==filtreClasse) return false;
+    return true;
+  }).sort((a,b)=>String(b.dateEnvoi).localeCompare(String(a.dateEnvoi)));
+
+  let html = '<div class="page-title">Messages WhatsApp</div><div class="page-sub">'+liste.length+' message(s) envoyé(s)</div>';
+
+  html += '<div class="card"><h3>Filtres</h3><div class="grid g3">';
+  html += '<div class="champ"><label>Type</label><select onchange="changerFiltreMsg(\'type\',this.value)">'+types.map(t=>'<option value="'+t+'" '+(filtreType===t?'selected':'')+'>'+(t==='tous'?'Tous':t.charAt(0).toUpperCase()+t.slice(1))+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Date</label><input type="date" value="'+esc(filtreDate)+'" onchange="changerFiltreMsg(\'date\',this.value)"></div>';
+  html += '<div class="champ"><label>Classe</label><select onchange="changerFiltreMsg(\'classe\',this.value)"><option value="*" '+(filtreClasse==='*'?'selected':'')+'>Toutes</option>'+listeClasses.map(c=>'<option '+(c===filtreClasse?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
+  html += '</div></div>';
+
+  html += '<div class="card"><h3>Historique</h3>';
+  if(liste.length===0){ html += '<div class="empty">Aucun message.</div>'; }
+  else {
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Type</th><th>Élève</th><th>Classe</th><th>École</th><th>Envoyé par</th><th>Message</th><th></th></tr></thead><tbody>';
+    liste.forEach(m=>{
+      const cls = m.type==='absence'?'r' : m.type==='impaye'?'o' : 'b';
+      html += '<tr><td>'+fmtDate(String(m.dateEnvoi).slice(0,10))+'</td>';
+      html += '<td><span class="tag '+cls+'">'+esc(m.type)+'</span></td>';
+      html += '<td>'+esc(m.eleveNom||'—')+'</td><td>'+esc(m.classeId||'—')+'</td><td>'+esc(m.ecoleId||m.ecole||'—')+'</td><td>'+esc(m.envoyePar||'—')+'</td>';
+      html += '<td style="max-width:340px;font-size:12px">'+esc((m.motif||'').slice(0,100))+((m.motif||'').length>100?'…':'')+'</td>';
+      html += '<td><button class="btn btn-o btn-sm" onclick="copierMessage(\''+m.id+'\')">📋 Copier</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+  return html;
+}
+function changerFiltreMsg(cle, v){
+  if(cle==='type') window.__msgType = v;
+  else if(cle==='date') window.__msgDate = v;
+  else if(cle==='classe') window.__msgClasse = v;
+  rendre();
+}
+function copierMessage(id){
+  const m = messagesE360().find(x=>x.id===id);
+  if(!m) return;
+  copierTexte(m.motif||'');
+}
+
+/* =========================================================================
    MODAL
    ========================================================================= */
 function ouvrirModal(html){
-  document.getElementById('modalBox').classList.remove('lg');
   document.getElementById('modalBox').innerHTML = html;
   document.getElementById('modalBg').classList.add('on');
 }
