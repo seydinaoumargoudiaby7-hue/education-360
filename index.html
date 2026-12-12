@@ -1046,6 +1046,24 @@ function dashMoyennes(scope, trim){
   return res;
 }
 
+/* Montants par mois Octobre→Juin pour tout le périmètre. N'utilise AUCUN filtre (ni Mois, ni Trimestre). */
+function dashFinancesParMois(sits, labels){
+  return labels.map(lab=>{
+    let du=0, paye=0;
+    sits.forEach(s=>{
+      const l = s.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===lab);
+      if(l){ du += l.ech.montant; paye += l.paye; }
+    });
+    return { label:lab, du:du, paye:paye, reste:du-paye };
+  });
+}
+/* Bornes (AAAA-MM-JJ) d'un trimestre de l'année scolaire en cours : T1 Oct–Déc, T2 Jan–Mar, T3 Avr–Juin */
+function dashBornesTrimestre(trim, debut){
+  if(trim==='T2') return { de:(debut+1)+'-01-01', a:(debut+1)+'-03-31', txt:'Janv–Mars' };
+  if(trim==='T3') return { de:(debut+1)+'-04-01', a:(debut+1)+'-06-30', txt:'Avr–Juin' };
+  return { de:debut+'-10-01', a:debut+'-12-31', txt:'Oct–Déc' };
+}
+
 function dashDonnees(){
   const scope = dashEleves();
   const ids = new Set(scope.map(e=>e.id));
@@ -1072,15 +1090,8 @@ function dashDonnees(){
   scope.forEach(e=>{ if(!ayant.has(e.id)){ genererEcheances(e, ctx.ech); nouveau = true; } });
   if(nouveau) sauverEcheances(ctx.ech);
   const sits = scope.map(e=>situationEleve(e, ctx));
-  const parMois = labels.map(lab=>{
-    let du=0, paye=0;
-    sits.forEach(s=>{
-      const l = s.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===lab);
-      if(l){ du += l.ech.montant; paye += l.paye; }
-    });
-    return { label:lab, du:du, paye:paye, reste:du-paye };
-  });
-  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, reste:0 };
+  const parMois = dashFinancesParMois(sits, labels);   /* TOUS les mois Oct→Juin, indépendant du filtre Mois */
+  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, reste:0 };   /* filtre Mois : carte KPI uniquement */
 
   /* Présences */
   const pres = presencesE360().filter(p=>ids.has(p.eleveId));
@@ -1088,11 +1099,11 @@ function dashDonnees(){
   const nP = auj.filter(p=>p.statut==='Present').length;
   const nA = auj.filter(p=>p.statut==='Absent').length;
   const nR = auj.filter(p=>p.statut==='Retard').length;
-  const prefMois = isoDebutMois(mois).slice(0,7);
-  const presMois = pres.filter(p=>String(p.date||'').slice(0,7)===prefMois);
+  const bornes = dashBornesTrimestre(trim, debut);   /* présence par classe : trimestre sélectionné (pas le mois) */
+  const presTrim = pres.filter(p=>{ const d = String(p.date||'').slice(0,10); return d>=bornes.de && d<=bornes.a; });
   const presParClasse = classes.map(c=>{
     const ids2 = new Set(scope.filter(e=>e.classe===c).map(e=>e.id));
-    const l = presMois.filter(p=>ids2.has(p.eleveId));
+    const l = presTrim.filter(p=>ids2.has(p.eleveId));
     const ok = l.filter(p=>p.statut!=='Absent').length;
     return { classe:c, n:l.length, taux:pctDash(ok, l.length) };
   });
@@ -1108,7 +1119,7 @@ function dashDonnees(){
   return { scope:scope, trim:trim, mois:mois, labels:labels, filles:filles, garcons:garcons, parClasse:parClasse,
            parMois:parMois, mm:mm, tauxMois:pctDash(mm.paye, mm.du),
            nP:nP, nA:nA, nR:nR, pointes:auj.length, tauxAuj:pctDash(nP+nR, auj.length),
-           presParClasse:presParClasse, moyEcole:moyEcole, nbNotes:notes.length, top:top, impayes:impayes, absents:absents };
+           presParClasse:presParClasse, bornes:bornes, moyEcole:moyEcole, nbNotes:notes.length, top:top, impayes:impayes, absents:absents };
 }
 
 function pageDashboard(){
@@ -1165,7 +1176,7 @@ function pageDashboard(){
 
   /* Finances : une barre = montant ENCAISSÉ du mois ; max = plus grand encaissé du graphique */
   const maxF = Math.max(0, ...D.parMois.map(m=>m.paye));
-  h += '<div class="card"><h3>Finances par mois <small>encaissé</small></h3><div class="vchart"><div class="vcols">';
+  h += '<div class="card"><h3>Finances par mois <small>encaissé · tous les mois</small></h3><div class="vchart"><div class="vcols">';
   D.parMois.forEach(m=>{
     const hp = dashPct(m.paye, maxF);
     h += '<div class="vcol '+(m.label===D.mois?'sel':'')+'" title="'+esc(m.label)+' — encaissé '+fmtFCFA(m.paye)+' · reste '+fmtFCFA(m.reste)+'"><div class="vbar">'
@@ -1176,7 +1187,7 @@ function pageDashboard(){
   h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:#fdf6df">Mois sélectionné</span></div></div>';
 
   /* Présence : le taux est déjà un pourcentage (échelle 0–100) */
-  h += '<div class="card"><h3>Présence par classe <small>'+esc(D.mois)+'</small></h3>';
+  h += '<div class="card"><h3>Présence par classe <small>'+esc(D.trim)+' · '+esc(D.bornes.txt)+'</small></h3>';
   D.presParClasse.forEach(c=>{
     const col = c.n===0 ? '#c9d3df' : c.taux>=90 ? 'var(--vert)' : c.taux>=75 ? 'var(--or)' : 'var(--rouge)';
     const wp = dashPct(c.taux, 100);
