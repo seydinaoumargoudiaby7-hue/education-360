@@ -234,7 +234,7 @@
   .vbar i{position:absolute;left:50%;bottom:0;width:62%;max-width:22px;transform:translateX(-50%);background:var(--or);border-radius:4px 4px 0 0;}
   .vcols{height:auto;}
   .vcol{height:auto;}
-  .vcol.sel{background:rgba(212,175,55,.10);outline:none;}
+  .vcol.sel{background:none;outline:none;}
   .vbar{height:136px;}
   .vlabels span.sel{background:var(--or);color:var(--bleu);border-radius:6px;}
   .vlabels.vamts{margin-top:2px;}
@@ -1054,21 +1054,41 @@ function dashMoyennes(scope, trim){
 }
 
 /* Montants par mois Octobre→Juin pour tout le périmètre. N'utilise AUCUN filtre (ni Mois, ni Trimestre). */
+/* Mois (libellé de l'année scolaire) d'une date AAAA-MM-JJ, ou null si hors Octobre→Juin */
+function dashMoisDeDate(iso, labels){
+  const d = String(iso||'');
+  const m = Number(d.slice(5,7)), y = Number(d.slice(0,4));
+  const nom = MOIS_SCOLAIRES.find(k=>MOIS_NUM[k]===m);
+  if(!nom) return null;
+  const lab = nom+' '+y;
+  return labels.includes(lab) ? lab : null;
+}
 function dashFinancesParMois(sits, labels, pays){
   /* Calculé UNE SEULE FOIS par rendu, sans aucun filtre (ni Mois ni Trimestre).
-     encaisse = mensualités réglées pour le mois d'échéance + Cantine/Transport rattachés à ce mois. */
-  return labels.map(lab=>{
+     TOUS les types de paiement sont comptés :
+       - Mensualité            → mois d'échéance (réglée via l'échéance de ce mois)
+       - Inscription / Autre   → mois de la date du paiement (date du reçu)
+       - Cantine / Transport   → mois rattaché au paiement (sinon date du paiement) */
+  const res = labels.map(lab=>{
     let du=0, paye=0;
     sits.forEach(s=>{
       const l = s.lignes.find(x=>x.ech.type==='Mensualité' && x.ech.mois===lab);
       if(l){ du += l.ech.montant; paye += l.paye; }
     });
-    let annexes = 0;
-    (pays||[]).forEach(p=>{
-      if((p.type==='Cantine' || p.type==='Transport') && p.mois===lab) annexes += mPaye(p);
-    });
-    return { label:lab, du:du, paye:paye, annexes:annexes, encaisse:paye+annexes, reste:Math.max(0, du-paye) };
+    return { label:lab, du:du, paye:paye, autres:0, encaisse:paye, reste:Math.max(0, du-paye) };
   });
+  let hors = 0;   /* encaissé daté hors Octobre→Juin (ex. inscription en septembre) */
+  (pays||[]).forEach(p=>{
+    if(p.type==='Mensualité') return;
+    let lab;
+    if((p.type==='Cantine' || p.type==='Transport') && p.mois && labels.includes(p.mois)) lab = p.mois;
+    else lab = dashMoisDeDate(pDate(p), labels);
+    const ligne = lab ? res.find(x=>x.label===lab) : null;
+    if(ligne){ ligne.autres += mPaye(p); ligne.encaisse += mPaye(p); }
+    else hors += mPaye(p);
+  });
+  res.hors = hors;
+  return res;
 }
 /* Bornes (AAAA-MM-JJ) d'un trimestre de l'année scolaire en cours : T1 Oct–Déc, T2 Jan–Mar, T3 Avr–Juin */
 function dashBornesTrimestre(trim, debut){
@@ -1104,7 +1124,7 @@ function dashDonnees(){
   if(nouveau) sauverEcheances(ctx.ech);
   const sits = scope.map(e=>situationEleve(e, ctx));
   const parMois = dashFinancesParMois(sits, labels, ctx.pay.filter(p=>ids.has(p.eleveId)));   /* TOUS les mois Oct→Juin, indépendant du filtre Mois */
-  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, annexes:0, encaisse:0, reste:0 };   /* filtre Mois : carte KPI uniquement */
+  const mm = parMois.find(x=>x.label===mois) || { du:0, paye:0, autres:0, encaisse:0, reste:0 };   /* filtre Mois : carte KPI uniquement */
 
   /* Présences */
   const pres = presencesE360().filter(p=>ids.has(p.eleveId));
@@ -1198,7 +1218,7 @@ function pageDashboard(){
   });
   h += '</div><div class="vlabels">'+D.parMois.map(m=>'<span class="'+(m.label===D.mois?'sel':'')+'">'+moisCourt(m.label)+'</span>').join('')+'</div>';
   h += '<div class="vlabels vamts">'+D.parMois.map(m=>'<span>'+(m.encaisse>0 ? dashCourt(m.encaisse) : '–')+'</span>').join('')+'</div></div>';
-  h += '<div class="muted" style="margin-top:6px">Total encaissé sur les 9 mois : <b>'+fmtFCFA(D.parMois.reduce((t,m)=>t+m.encaisse,0))+'</b></div>';
+  h += '<div class="muted" style="margin-top:6px">Total encaissé sur les 9 mois : <b>'+fmtFCFA(D.parMois.reduce((t,m)=>t+m.encaisse,0))+'</b>'+(D.parMois.hors>0 ? ' · hors Oct–Juin : <b>'+fmtFCFA(D.parMois.hors)+'</b>' : '')+'</div>';
   h += '<div class="legende"><span style="--c:var(--or)">Encaissé</span><span style="--c:var(--or);opacity:1">Mois sélectionné = étiquette dorée</span></div></div>';
 
   /* Présence : le taux est déjà un pourcentage (échelle 0–100) */
@@ -1238,7 +1258,7 @@ function pageDashboard(){
   h += '<div class="voir"><button class="btn btn-o btn-sm" onclick="dashVoirTout(\'presences\')">Voir tout →</button></div></div>';
   h += '</div>';
 
-  h += '<div class="muted" style="margin-bottom:10px">Taux de présence : les retards comptent comme présents, calculé sur les élèves pointés. Finances du mois : mensualités de '+esc(D.mois)+' (hors inscription). Top impayés : classés par montant échu non payé.</div>';
+  h += '<div class="muted" style="margin-bottom:10px">Taux de présence : les retards comptent comme présents, calculé sur les élèves pointés. Encaissé d\'un mois : mensualités de ce mois d\'échéance + inscriptions, cantine, transport et autres encaissés ce mois-là (date du reçu). Top impayés : classés par montant échu non payé.</div>';
   return h;
 }
 
