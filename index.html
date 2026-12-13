@@ -132,6 +132,12 @@
   .enfant-check input[type=checkbox]{width:auto;}
   .enfant-check select{max-width:120px;margin-left:auto;}
 
+  /* Phase 8 : cases à cocher classes */
+  .classes-check{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0;}
+  .classes-check label{display:inline-flex;align-items:center;gap:6px;text-transform:none;font-weight:600;font-size:13px;color:#12263f;background:#fff;border:1px solid var(--gris2);border-radius:8px;padding:8px 12px;cursor:pointer;margin:0;}
+  .classes-check label:hover{border-color:var(--bleu);}
+  .classes-check input[type=checkbox]{width:auto;margin:0;}
+
   @media(max-width:860px){
     .layout{flex-direction:column;}
     nav.side{width:100%;display:flex;overflow-x:auto;padding:8px;border-right:none;border-bottom:1px solid var(--gris2);}
@@ -293,7 +299,8 @@
 
 <script>
 /* =========================================================================
-   ÉDUCATION 360 — PHASE 1 à 7 (… + Finances/Reçu PDF + Tableau de bord + Messages WhatsApp)
+   ÉDUCATION 360 — PHASE 1 à 8
+   (… + Messages WhatsApp + Assignation Enseignant → Classes)
    Autonome, sans CDN. Clés localStorage e360_
    ========================================================================= */
 
@@ -319,8 +326,6 @@ const ROLES_REGLAGES = ['Super Admin','Promoteur','Directeur'];
 const ROLES_PRESENCES = ['Super Admin','Promoteur','Directeur','Enseignant'];
 const MOTIFS_ABSENCE = ['Malade','Famille','Sans motif','Autre'];
 const RELATIONS = ['Père','Mère','Tuteur'];
-
-/* PHASE 7 : rôles autorisés à envoyer des messages WhatsApp */
 const ROLES_MESSAGES = ['Super Admin','Promoteur','Directeur','Secrétaire','Surveillant'];
 
 function lire(cle, defaut){
@@ -363,7 +368,36 @@ function sauverPresences(p){ ecrire(LS.presences, p); }
 function sauverLiensParent(l){ ecrire(LS.liensParent, l); }
 function sauverMessages(m){ ecrire(LS.messages, m); }
 
-/* ---------- PHASE 4 : liaison parent-enfant ---------- */
+/* =========================================================================
+   PHASE 8 : Assignation Enseignant → Classes
+   ========================================================================= */
+/* Retourne le tableau des classes assignées à un enseignant */
+function classesAssignees(user){
+  if(!user) return [];
+  if(user.role !== 'Enseignant') return null; /* null = toutes les classes de son école */
+  if(!Array.isArray(user.classes)) return [];
+  return user.classes.filter(c => CLASSES_DEFAUT.includes(c));
+}
+
+/* L'utilisateur peut-il accéder à cette classe ? */
+function peutAccederClasse(classe){
+  if(!S.user) return false;
+  if(S.user.role !== 'Enseignant') return true;
+  const c = classesAssignees(S.user);
+  return Array.isArray(c) && c.includes(classe);
+}
+
+/* Renvoie les classes autorisées pour le périmètre courant (école) */
+function classesAutorisees(ecole){
+  const toutes = classesDeEcole(ecole);
+  if(!S.user || S.user.role !== 'Enseignant') return toutes;
+  const c = classesAssignees(S.user) || [];
+  return toutes.filter(x => c.includes(x));
+}
+
+/* =========================================================================
+   PHASE 4 : liaison parent-enfant
+   ========================================================================= */
 function enfantsDuParent(parentId){
   const liens = liensParent().filter(l=>l.parentId===parentId);
   const ids = liens.map(l=>l.eleveId);
@@ -634,6 +668,53 @@ function enregistrerPaiement(){
   voirRecu(p.id, true);
 }
 
+function voirRecu(paiementId){
+  const p = paiements().find(x=>x.id===paiementId);
+  if(!p) return;
+  const eleve = eleves().find(x=>x.id===p.eleveId);
+  const ecoleNom = p.ecoleId || p.ecole || (eleve ? eleve.ecole : '');
+  const classeNom = p.classeId || p.classe || (eleve ? eleve.classe : '');
+  const nomEleve = p.eleveNom || (eleve ? eleve.nom+' '+eleve.prenom : '—');
+  const Z = getReglages(ecoleNom, classeNom);
+  let h = '<h3>Reçu de paiement</h3>';
+  h += '<div id="zonePrint" style="margin-top:10px">';
+  h += '<div class="recu-a5">';
+  h += '<div class="rc-top"><div><b>République du Sénégal</b><br>Ministère de l\'Éducation Nationale</div><div class="r">'+cpbFlag+'<br><b>ÉDUCATION 360</b></div></div>';
+  h += '<div class="rc-ecole">'+esc(ecoleNom)+'</div>';
+  h += '<div class="rc-ville">'+esc(Z.ville||'')+(Z.tel?' · Tél : '+esc(Z.tel):'')+'</div>';
+  h += '<div class="rc-titre">REÇU DE PAIEMENT</div>';
+  h += '<div class="rc-meta"><span>N° Reçu : <b>'+esc(pRecu(p))+'</b></span><span>Date : <b>'+fmtDate(pDate(p))+'</b></span></div>';
+  h += '<div class="rc-row"><span>Élève</span><b>'+esc(nomEleve)+'</b></div>';
+  h += '<div class="rc-row"><span>Classe</span><b>'+esc(classeNom)+'</b></div>';
+  h += '<div class="rc-row"><span>Désignation</span><b>'+esc(p.type+(p.mois?' — '+p.mois:''))+'</b></div>';
+  h += '<div class="rc-row"><span>Mode de paiement</span><b>'+esc(p.mode)+'</b></div>';
+  h += '<div class="rc-montant"><span>Montant payé</span><span>'+fmtFCFA(mPaye(p))+'</span></div>';
+  if(p.resteAPayer!==undefined){
+    h += '<div class="rc-reste"><span>Reste total à payer</span><span>'+fmtFCFA(p.resteAPayer)+'</span></div>';
+  }
+  h += '<div class="rc-sign"><div>Le Caissier<small>'+esc(p.caissierNom||'')+'</small><div class="rc-box"></div></div><div>Le Parent<small>Signature</small><div class="rc-box"></div></div><div>Cachet de l\'école<div class="rc-cachet"></div></div></div>';
+  h += '<div class="rc-foot">Reçu généré par ÉDUCATION 360 — Merci de conserver ce document.</div>';
+  h += '</div></div>';
+  h += '<div class="actions no-print"><button class="btn btn-o" onclick="fermerModal()">Fermer</button><button class="btn btn-p" onclick="imprimerRecuA5()">Imprimer / PDF</button></div>';
+  ouvrirModal(h);
+}
+
+function imprimerRecuA5(){
+  const zone = document.getElementById('zoneRecu');
+  const modal = document.getElementById('modalBox');
+  if(!zone || !modal) return;
+  const contenu = modal.querySelector('#zonePrint').innerHTML;
+  zone.innerHTML = contenu;
+  document.body.classList.add('print-doc');
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>{
+      document.body.classList.remove('print-doc');
+      zone.innerHTML = '';
+    }, 800);
+  }, 100);
+}
+
 function initialiserAdminSecours(){
   const u = users();
   if(u.length === 0){
@@ -705,7 +786,6 @@ function construireNav(){
   if(ROLES_PRESENCES.includes(r)){ items.push({k:'presences', t:'Présences', i:'✅'}); }
   if(ROLES_BULLETINS.includes(r)){ items.push({k:'bulletins', t:'Bulletins', i:'📄'}); }
   if(ROLES_REGLAGES.includes(r)){ items.push({k:'reglages', t:'Réglages Bulletin', i:'⚙️'}); }
-  /* PHASE 7 : Messages — Parent ne voit PAS cette page */
   if(ROLES_MESSAGES.includes(r)){ items.push({k:'messages', t:'Messages', i:'💬'}); }
   if(r === 'Super Admin' || r === 'Directeur' || r === 'Promoteur'){
     items.push({k:'comptes', t:'Comptes utilisateurs', i:'👥'});
@@ -751,13 +831,17 @@ function rendre(){
 }
 
 /* =========================================================================
-   PÉRIMÈTRE
+   PÉRIMÈTRE (avec filtrage Phase 8 pour Enseignant)
    ========================================================================= */
 function elevesVisibles(){
   if(!S.user) return [];
   if(S.user.role === 'Super Admin' || S.user.role === 'Promoteur') return eleves();
   if(S.user.role === 'Parent') return enfantsDuParent(S.user.id);
   if(S.user.role === 'Élève') return eleves().filter(e => (e.eleveEmail||'').toLowerCase() === S.user.email.toLowerCase());
+  if(S.user.role === 'Enseignant'){
+    const mesClasses = classesAssignees(S.user) || [];
+    return eleves().filter(e => e.ecole === S.user.ecole && mesClasses.includes(e.classe));
+  }
   return eleves().filter(e => e.ecole === S.user.ecole);
 }
 function paiementsVisibles(){
@@ -784,10 +868,10 @@ function pageAccueil(){
 
   if(r === 'Promoteur'){
     html += '<div class="grid g4" style="margin-bottom:18px">';
-    html += statCard(eleves().length,'Total élèves','');
-    html += statCard(users().length,'Total utilisateurs','');
-    html += statCard(eleves().length? new Set(eleves().map(e=>e.ecole)).size:0,'Écoles actives','g');
-    html += statCard(paiements().reduce((s,p)=>s+mPaye(p),0),'Total encaissé (FCFA)','g');
+    html += statCard(eleves().filter(e=>e.ecole===S.user.ecole).length,'Élèves (mon école)','');
+    html += statCard(paiements().filter(p=>(p.ecoleId||p.ecole)===S.user.ecole).length,'Paiements','');
+    html += statCard(0,'—','g');
+    html += statCard(paiements().filter(p=>(p.ecoleId||p.ecole)===S.user.ecole).reduce((s,p)=>s+mPaye(p),0),'Encaissé (FCFA)','g');
     html += '</div>';
   }
   else if(r === 'Secrétaire' || r === 'Surveillant'){
@@ -811,13 +895,20 @@ function pageAccueil(){
     html += '</div>';
   }
   else if(r === 'Enseignant'){
+    const mesClasses = classesAssignees(S.user) || [];
+    if(mesClasses.length===0){
+      html += '<div class="alerte r">Aucune classe assignée, contactez le Directeur.</div>';
+      return html;
+    }
     const mesEleves = elevesVisibles();
-    const mesClasses = [...new Set(mesEleves.map(e=>e.classe))];
     const mesNotes = notesE360().filter(n=>n.enseignantId===S.user.id).length;
     html += '<div class="grid g3" style="margin-bottom:18px">';
-    html += statCard(mesClasses.length,'Mes classes','');
+    html += statCard(mesClasses.length,'Mes classes assignées','');
     html += statCard(mesEleves.length,'Mes élèves','');
     html += statCard(mesNotes,'Notes saisies','g');
+    html += '</div>';
+    html += '<div class="card"><h3>Mes classes</h3>';
+    html += '<div class="inline">'+mesClasses.map(c=>'<span class="tag b">'+esc(c)+'</span>').join(' ')+'</div>';
     html += '</div>';
   }
   else if(r === 'Parent'){ html += pageParentAccueil(); }
@@ -1166,6 +1257,7 @@ function pageEleves(){
   let html = '<div class="page-title">Élèves</div><div class="page-sub">'+listAffichee.length+' élève(s)</div>';
 
   if(peutAjouter){
+    const classesDispo = (r === 'Super Admin' || r === 'Promoteur') ? CLASSES_DEFAUT : CLASSES_DEFAUT;
     html += '<div class="card"><h3>Ajouter un élève</h3>';
     html += '<div class="grid g3">';
     html += '<div class="champ"><label>Nom</label><input id="elNom"></div>';
@@ -1173,7 +1265,7 @@ function pageEleves(){
     html += '<div class="champ"><label>Date de naissance</label><input type="date" id="elNaissance"></div>';
     html += '<div class="champ"><label>Lieu de naissance</label><input id="elLieu"></div>';
     html += '<div class="champ"><label>Sexe</label><select id="elSexe"><option>Fille</option><option>Garçon</option></select></div>';
-    html += '<div class="champ"><label>Classe</label><select id="elClasse">'+CLASSES_DEFAUT.map(c=>'<option>'+c+'</option>').join('')+'</select></div>';
+    html += '<div class="champ"><label>Classe</label><select id="elClasse">'+classesDispo.map(c=>'<option>'+c+'</option>').join('')+'</select></div>';
     html += '<div class="champ"><label>Groupe (optionnel)</label><input id="elGroupe"></div>';
     html += '<div class="champ"><label>Classe doublée</label><select id="elDbl"><option value="0">NON</option><option value="1">OUI</option></select></div>';
     html += '<div class="champ"><label>Photo (optionnelle)</label><input type="file" id="elPhoto" accept="image/*" style="padding:7px"></div>';
@@ -1264,6 +1356,7 @@ function voirEleve(id){
   const e = eleves().find(x=>x.id===id);
   if(!e) return;
   if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, id)){ alert('Accès refusé.'); return; }
+  if(S.user.role === 'Enseignant' && !peutAccederClasse(e.classe)){ alert('Accès refusé : classe non assignée.'); return; }
   const mesPaiements = paiements().filter(p=>p.eleveId===id);
   const totalPaye = mesPaiements.reduce((s,p)=>s+mPaye(p),0);
   const parents = parentsDeLEleve(id);
@@ -1281,7 +1374,6 @@ function voirEleve(id){
   html += '<div class="fiche-row"><span>Total payé</span><b>'+fmtFCFA(totalPaye)+'</b></div>';
   if(e.photo){ html += '<div style="margin-top:12px"><img src="'+e.photo+'" style="max-width:120px;border-radius:8px"></div>'; }
 
-  /* Phase 7 : bloc numéro WhatsApp */
   const tel1 = (parents[0] && parents[0].telephone) || e.telephoneParent || '';
   html += '<h3 style="margin-top:20px">Contact WhatsApp</h3>';
   html += '<div class="alerte '+(tel1?'v':'o')+'">';
@@ -1292,7 +1384,6 @@ function voirEleve(id){
     + '<input id="telEdit" placeholder="Ex: +221771234567 ou 771234567" value="'+esc(tel1)+'">'
     + '<button class="btn btn-p btn-sm" onclick="enregistrerTelParent(\''+e.id+'\')">Enregistrer</button></div></div>';
 
-  /* Parents liés */
   html += '<h3 style="margin-top:20px">Parents liés</h3>';
   if(parents.length===0){ html += '<div class="empty">Aucun parent lié à cet élève.</div>'; }
   else {
@@ -1306,7 +1397,6 @@ function voirEleve(id){
     html += '</tbody></table>';
   }
 
-  /* Historique présences */
   const hist = presencesE360().filter(p=>p.eleveId===id && (p.statut==='Absent' || p.statut==='Retard')).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
   html += '<h3 style="margin-top:20px">Historique Présences</h3>';
   if(hist.length===0){ html += '<div class="empty">Aucune absence ou retard enregistré.</div>'; }
@@ -1323,9 +1413,6 @@ function voirEleve(id){
   ouvrirModal(html);
 }
 function enregistrerTelParent(eleveId){
-  if(!ROLES_MESSAGES.includes(S.user.role) && S.user.role!=='Enseignant' && S.user.role!=='Comptable' && S.user.role!=='Élève' && S.user.role!=='Parent'){
-    alert('Accès refusé.'); return;
-  }
   const v = (document.getElementById('telEdit').value||'').trim();
   const list = eleves();
   const e = list.find(x=>x.id===eleveId);
@@ -1383,7 +1470,6 @@ function pageFinances(){
   const peutTarifs = ROLES_TARIFS.includes(S.user.role);
   const ctx = ctxFin();
 
-  /* 1. TARIFS */
   const tarifsEcole = tarifsE360().filter(t=>t.ecoleId===ecole);
   html += '<div class="card"><h3>Tarifs par classe — '+esc(ecole)+' (FCFA)</h3>';
   if(tarifsEcole.length===0){
@@ -1405,7 +1491,6 @@ function pageFinances(){
   if(peutTarifs) html += '<div style="margin-top:12px"><button class="btn btn-p" onclick="enregistrerTarifs()">Enregistrer les tarifs</button></div>';
   html += '</div>';
 
-  /* 2. Sélection */
   html += '<div class="card"><h3>Paiements — choisir l\'élève</h3><div class="fin-sel">';
   html += '<div class="champ"><label>École</label><select '+(admin?'':'disabled')+' onchange="changerFinEcole(this.value)">'+nomsEcoles.map(n=>'<option '+(n===ecole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Classe</label><select onchange="changerFinClasse(this.value)">'
@@ -1415,13 +1500,11 @@ function pageFinances(){
     + elevesScope.map(e=>'<option value="'+e.id+'" '+(e.id===eleveId?'selected':'')+'>'+esc(e.matricule+' — '+e.nom+' '+e.prenom)+'</option>').join('')+'</select></div>';
   html += '</div></div>';
 
-  /* 3. Situation */
   if(eleveId){
     const e = elevesScope.find(x=>x.id===eleveId);
-    html += blocPaiementsEleve(e, situationEleve(e, ctx), ctx);
+    html += blocPaiementsEleve(e, situationEleve(e, ctx));
   }
 
-  /* 4. Suivi + Impayés (Phase 7 : bouton Rappeler WhatsApp) */
   const sits = elevesScope.map(e=>situationEleve(e, ctx));
   const cnt = { tous:sits.length, paye:sits.filter(s=>s.statut==='Tout payé').length, retard:sits.filter(s=>s.statut==='En retard').length, partiel:sits.filter(s=>s.statut==='Partiel').length };
   const sitsF = sits.filter(s=>filtre==='tous' || (filtre==='paye'&&s.statut==='Tout payé') || (filtre==='retard'&&s.statut==='En retard') || (filtre==='partiel'&&s.statut==='Partiel'));
@@ -1444,7 +1527,7 @@ function pageFinances(){
         + '<td style="min-width:110px">'+barreProgression(s.pct, s.cls)+'<div class="muted">'+s.pct+'%</div></td>'
         + '<td><div class="inline">'
         + '<button class="btn btn-o btn-sm" onclick="changerFinEleve(\''+e.id+'\');window.scrollTo(0,0)">Ouvrir</button>';
-      if(s.resteEchu>0){
+      if(s.resteEchu>0 && ROLES_MESSAGES.includes(S.user.role)){
         if(tel){
           html += '<button class="btn btn-wa btn-sm" onclick="messageImpaye(\''+e.id+'\')">💬 Rappeler</button>';
         } else {
@@ -1457,7 +1540,6 @@ function pageFinances(){
   }
   html += '</div>';
 
-  /* 5. Caisse */
   const jour = ctx.pay.filter(p=>(p.ecoleId||p.ecole)===ecole && pDate(p)===today());
   const totalJour = jour.reduce((s,p)=>s+mPaye(p),0);
   const parMode = {}; MODES_PAIEMENT.forEach(m=>{ parMode[m]=0; });
@@ -1479,7 +1561,6 @@ function pageFinances(){
   }
   html += '</div>';
 
-  /* 6. Dépenses */
   const listeDepenses = depensesVisibles();
   html += '<div class="card"><h3>Dépenses</h3>';
   html += '<div class="grid g3">';
@@ -1523,8 +1604,8 @@ function enregistrerTarifs(){
   rendre();
 }
 
-function blocPaiementsEleve(e, sit, ctx){
-  const pays = ctx.pay.filter(p=>p.eleveId===e.id).slice().reverse();
+function blocPaiementsEleve(e, sit){
+  const pays = paiements().filter(p=>p.eleveId===e.id).slice().reverse();
   let h = '<div class="card"><h3>'+esc(e.prenom+' '+e.nom)+' — '+esc(e.classe)+' <span class="tag '+sit.cls+'" style="margin-left:8px">'+sit.statut+'</span></h3>';
   h += '<div class="grid g3" style="margin-bottom:10px">';
   h += statCard(fmtFCFA(sit.du),'Total dû','');
@@ -1569,7 +1650,7 @@ function ajouterDepense(){
 }
 
 /* =========================================================================
-   COMPTES
+   COMPTES UTILISATEURS (avec Phase 8 : Classes assignées pour Enseignant)
    ========================================================================= */
 function pageComptes(){
   if(!['Super Admin','Directeur','Promoteur'].includes(S.user.role)){ return '<div class="alerte r">Accès refusé.</div>'; }
@@ -1598,6 +1679,17 @@ function pageComptes(){
   html += '<div class="champ"><label>Téléphone (optionnel)</label><input id="cuTel" placeholder="Ex: +221771234567"></div>';
   html += '</div>';
 
+  /* PHASE 8 : Classes assignées (Enseignant uniquement) */
+  html += '<div id="zoneClassesCreation" style="display:none">';
+  html += '<h3 style="margin-top:20px">Classes assignées (Enseignant)</h3>';
+  html += '<div class="muted" style="margin-bottom:8px">Cochez 1 ou plusieurs classes. L\'enseignant ne verra que ces classes dans Notes, Présences et Bulletins.</div>';
+  html += '<div class="classes-check">';
+  CLASSES_DEFAUT.forEach(c=>{
+    html += '<label><input type="checkbox" data-classe-create="'+c+'" value="'+c+'"> '+c+'</label>';
+  });
+  html += '</div></div>';
+
+  /* PHASE 4 : Enfants à lier (Parent) */
   html += '<div id="zoneEnfantsCreation" style="display:none">';
   html += '<h3 style="margin-top:20px">Enfants à lier (optionnel)</h3>';
   html += '<input id="rechercheEnfantCreation" placeholder="Rechercher un élève…" oninput="filtrerEnfantsCreation()" style="margin-bottom:10px">';
@@ -1613,13 +1705,17 @@ function pageComptes(){
   html += '</div>';
   if(list.length===0){ html += '<div class="empty">Aucun compte.</div>'; }
   else {
-    html += '<div style="overflow-x:auto"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>École</th><th>Enfants</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>École</th><th>Enfants / Classes</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
     list.forEach(u=>{
-      const enfants = u.role==='Parent' ? enfantsDuParent(u.id) : [];
       html += '<tr><td>'+esc(u.nom)+'</td><td>'+esc(u.email)+'</td><td>'+esc(u.role)+'</td><td>'+esc(u.ecole)+'</td>';
       if(u.role==='Parent'){
+        const enfants = enfantsDuParent(u.id);
         if(enfants.length===0) html += '<td><span class="tag r">Aucun</span></td>';
         else html += '<td>'+enfants.map(e=>esc(e.prenom+' '+e.nom)+' ('+esc(e._relation)+')').join('<br>')+'</td>';
+      } else if(u.role==='Enseignant'){
+        const cls = classesAssignees(u) || [];
+        if(cls.length===0) html += '<td><span class="tag o">Aucune classe</span></td>';
+        else html += '<td>'+cls.map(c=>'<span class="tag b">'+esc(c)+'</span>').join(' ')+'</td>';
       } else { html += '<td>—</td>'; }
       html += '<td>'+esc(u.date)+'</td>';
       html += '<td><span class="tag '+(u.statut==='Actif'?'g':'r')+'">'+esc(u.statut)+'</span></td>';
@@ -1633,13 +1729,15 @@ function pageComptes(){
   }
   html += '</div>';
 
-  setTimeout(rendreListeEnfantsCreation, 0);
+  setTimeout(()=>{ rendreListeEnfantsCreation(); changerRoleCreation(document.getElementById('cuRole') ? document.getElementById('cuRole').value : 'Parent'); }, 0);
   return html;
 }
 
 function changerRoleCreation(role){
-  const zone = document.getElementById('zoneEnfantsCreation');
-  if(zone) zone.style.display = role === 'Parent' ? 'block' : 'none';
+  const zoneE = document.getElementById('zoneEnfantsCreation');
+  const zoneC = document.getElementById('zoneClassesCreation');
+  if(zoneE) zoneE.style.display = role === 'Parent' ? 'block' : 'none';
+  if(zoneC) zoneC.style.display = role === 'Enseignant' ? 'block' : 'none';
   rendreListeEnfantsCreation();
 }
 
@@ -1687,9 +1785,21 @@ function creerCompte(){
   if(role !== 'Super Admin' && role !== 'Promoteur' && (!ecole || ecole==='—')){ alert('Sélectionnez une école.'); return; }
   if(S.user.role !== 'Super Admin' && ecole !== S.user.ecole){ alert('École non autorisée.'); return; }
 
+  /* PHASE 8 : classes assignées pour Enseignant */
+  let classesAssignee = undefined;
+  if(role === 'Enseignant'){
+    classesAssignee = [];
+    document.querySelectorAll('[data-classe-create]:checked').forEach(cb=>{
+      const v = cb.getAttribute('data-classe-create');
+      if(CLASSES_DEFAUT.includes(v)) classesAssignee.push(v);
+    });
+  }
+
   const list = users();
   const newId = uid();
-  list.push({ id:newId, nom:nom, email:email, motdepasse:pass, role:role, ecole:ecole, statut:'Actif', date:today(), telephone: tel });
+  const newUser = { id:newId, nom:nom, email:email, motdepasse:pass, role:role, ecole:ecole, statut:'Actif', date:today(), telephone: tel };
+  if(role === 'Enseignant') newUser.classes = classesAssignee;
+  list.push(newUser);
   sauverUsers(list);
 
   if(role === 'Parent'){
@@ -1731,6 +1841,19 @@ function voirCompte(id){
   html += '<div class="fiche-row"><span>Statut</span><b>'+esc(u.statut)+'</b></div>';
   html += '<div class="fiche-row"><span>Date</span><b>'+esc(u.date)+'</b></div>';
 
+  /* PHASE 8 : modifier les classes d'un Enseignant */
+  if(u.role === 'Enseignant'){
+    const cls = classesAssignees(u) || [];
+    html += '<h3 style="margin-top:20px">Classes assignées</h3>';
+    html += '<div class="classes-check">';
+    CLASSES_DEFAUT.forEach(c=>{
+      const checked = cls.includes(c) ? 'checked' : '';
+      html += '<label><input type="checkbox" data-classe-edit="'+u.id+'|'+c+'" value="'+c+'" '+checked+'> '+c+'</label>';
+    });
+    html += '</div>';
+    html += '<div class="inline" style="margin-top:10px"><button class="btn btn-v btn-sm" onclick="enregistrerClassesEnseignant(\''+u.id+'\')">Enregistrer les classes</button></div>';
+  }
+
   if(u.role === 'Parent'){
     const enfants = enfantsDuParent(u.id);
     html += '<h3 style="margin-top:20px">Enfants liés ('+enfants.length+')</h3>';
@@ -1758,6 +1881,22 @@ function voirCompte(id){
   html += '<div class="actions"><button class="btn btn-o" onclick="fermerModal()">Fermer</button></div>';
   ouvrirModal(html);
 }
+
+function enregistrerClassesEnseignant(userId){
+  const list = users();
+  const u = list.find(x=>x.id===userId);
+  if(!u){ alert('Utilisateur introuvable.'); return; }
+  const arr = [];
+  document.querySelectorAll('[data-classe-edit^="'+userId+'|"]').forEach(cb=>{
+    if(cb.checked){ arr.push(cb.getAttribute('data-classe-edit').split('|')[1]); }
+  });
+  u.classes = arr;
+  sauverUsers(list);
+  alert('Classes enregistrées pour cet enseignant.');
+  fermerModal();
+  rendre();
+}
+
 function dissocierParent(parentId, eleveId){
   if(!confirm('Dissocier ?')) return;
   let liens = liensParent().filter(l=>!(l.parentId===parentId && l.eleveId===eleveId));
@@ -1783,9 +1922,30 @@ function lierEnfant(parentId){
 }
 
 /* =========================================================================
-   MES CLASSES
+   MES CLASSES (Enseignant, filtré Phase 8)
    ========================================================================= */
 function pageMesClasses(){
+  if(S.user.role === 'Enseignant'){
+    const mesClasses = classesAssignees(S.user) || [];
+    if(mesClasses.length === 0){
+      return '<div class="page-title">Mes classes</div><div class="alerte r">Aucune classe assignée, contactez le Directeur.</div>';
+    }
+    let html = '<div class="page-title">Mes classes</div><div class="page-sub">'+mesClasses.length+' classe(s) assignée(s)</div>';
+    mesClasses.forEach(c=>{
+      const elevesC = eleves().filter(e=>e.ecole===S.user.ecole && e.classe===c);
+      html += '<div class="card"><h3>Classe '+esc(c)+' — '+elevesC.length+' élève(s)</h3>';
+      if(elevesC.length===0){ html += '<div class="empty">Aucun élève dans cette classe.</div>'; }
+      else {
+        html += '<table><thead><tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Sexe</th></tr></thead><tbody>';
+        elevesC.forEach(e=>{
+          html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom)+'</td><td>'+esc(e.prenom)+'</td><td>'+esc(e.sexe)+'</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      html += '</div>';
+    });
+    return html;
+  }
   const list = elevesVisibles();
   const classesSet = [...new Set(list.map(e=>e.classe))];
   let html = '<div class="page-title">Mes classes</div><div class="page-sub">Vos effectifs réels</div>';
@@ -1805,7 +1965,7 @@ function pageMesClasses(){
 }
 
 /* =========================================================================
-   MON ESPACE (Élève)
+   MON ESPACE
    ========================================================================= */
 function pageMonEspace(){
   if(S.user.role === 'Parent') return pageParentAccueil();
@@ -1828,7 +1988,7 @@ function pageMonEspace(){
 }
 
 /* =========================================================================
-   PHASE 4 : OUVERTURE D'UN ENFANT
+   ENFANT (Parent)
    ========================================================================= */
 function ouvrirEnfant(eleveId){
   if(S.user.role === 'Parent' && !parentPeutVoirEleve(S.user.id, eleveId)){ alert('Accès refusé.'); return; }
@@ -1929,7 +2089,6 @@ function pageEnfant(){
     }
     html += '</div>';
   }
-
   return html;
 }
 function retourParent(){ window.__enfantOuvert = null; PAGE = 'accueil'; rendre(); }
@@ -1959,7 +2118,7 @@ function imprimerBulletinEnfant(){
 }
 
 /* =========================================================================
-   NOTES
+   NOTES (avec filtrage Phase 8)
    ========================================================================= */
 function trimestres(){ return ['T1','T2','T3']; }
 function getMatieresClasse(ecole, classe){
@@ -1996,7 +2155,10 @@ function pageNotes(){
   const mesEcoles = S.user.role==='Super Admin'||S.user.role==='Promoteur' ? ecoles().map(e=>e.nom) : [S.user.ecole];
   if(mesEcoles.length===0) return '<div class="alerte r">Aucune école.</div>';
   const selEcole = window.__selEcoleNotes || mesEcoles[0];
-  const classesEcole = [...new Set(eleves().filter(e=>e.ecole===selEcole).map(e=>e.classe))];
+  const classesEcole = classesAutorisees(selEcole);
+  if(S.user.role === 'Enseignant' && classesEcole.length === 0){
+    return '<div class="page-title">Notes</div><div class="alerte r">Aucune classe assignée, contactez le Directeur.</div>';
+  }
   const selClasse = window.__selClasseNotes && classesEcole.includes(window.__selClasseNotes) ? window.__selClasseNotes : (classesEcole[0]||'');
   const mats = selClasse ? getMatieresClasse(selEcole, selClasse).filter(m=>m.active) : [];
   const selMat = window.__selMatNotes && mats.find(m=>m.id===window.__selMatNotes) ? window.__selMatNotes : (mats[0]&&mats[0].id)||'';
@@ -2054,6 +2216,7 @@ function observationNote(val, bareme){
 }
 function saisirNote(eleveId, classeId, matiereId, trimestre, ecoleId, val){
   if(!ROLES_NOTES.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  if(S.user.role === 'Enseignant' && !peutAccederClasse(classeId)){ alert('Accès refusé : classe non assignée.'); rendre(); return; }
   if(isVerrouille(ecoleId, classeId, trimestre)){ alert('Verrouillé.'); rendre(); return; }
   const mat = getMatieresClasse(ecoleId, classeId).find(m=>m.id===matiereId);
   if(!mat) return;
@@ -2119,7 +2282,6 @@ function statsClasse(ecoleId, classeId, trimestre){
   };
 }
 
-/* QR Code (hors-ligne) */
 const cpbQT={1:[7,[[1,19]]],2:[10,[[1,34]]],3:[15,[[1,55]]],4:[20,[[1,80]]],5:[26,[[1,108]]],6:[18,[[2,68]]],7:[20,[[2,78]]],8:[24,[[2,97]]],9:[30,[[2,116]]],10:[18,[[2,68],[2,69]]]};
 const cpbQA={2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
 const cpbEXP=[],cpbLOG=[];(function(){let x=1;for(let i=0;i<255;i++){cpbEXP[i]=x;cpbLOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)cpbEXP[i]=cpbEXP[i-255]})();
@@ -2190,190 +2352,6 @@ function codeEleveBulletin(ecoleNom, classeId, groupe, trimestre, e){
   return classeId.replace(/\s+/g,'')+'-G'+(groupe||'X')+'-'+trimestre+'-'+String(idx).padStart(4,'0');
 }
 
-/* =========================================================================
-   PRÉSENCES
-   ========================================================================= */
-function getTrimestreFromDate(dateStr){
-  if(!dateStr) return 'T1';
-  const d = new Date(dateStr); const m = d.getMonth()+1;
-  if(m>=10 || m<=12) return 'T1';
-  if(m>=1 && m<=3) return 'T2';
-  if(m>=4 && m<=6) return 'T3';
-  return 'T3';
-}
-function statsPresencesEleveTrimestre(eleveId, trimestre){
-  const list = presencesE360().filter(p=>p.eleveId===eleveId && getTrimestreFromDate(p.date)===trimestre);
-  return {
-    absences: list.filter(p=>p.statut==='Absent').length,
-    retards: list.filter(p=>p.statut==='Retard').length
-  };
-}
-function presencesDuJour(ecoleId, classeId, date){
-  return presencesE360().filter(p=>p.ecoleId===ecoleId && p.classeId===classeId && p.date===date);
-}
-
-function pagePresences(){
-  if(!ROLES_PRESENCES.includes(S.user.role)) return '<div class="alerte r">Accès refusé.</div>';
-  const mesEcoles = (S.user.role==='Super Admin'||S.user.role==='Promoteur') ? ecoles().map(e=>e.nom) : [S.user.ecole];
-  if(mesEcoles.length===0) return '<div class="alerte r">Aucune école.</div>';
-  const selEcole = window.__presEcole && mesEcoles.includes(window.__presEcole) ? window.__presEcole : mesEcoles[0];
-  const classesEcole = [...new Set(eleves().filter(e=>e.ecole===selEcole).map(e=>e.classe))];
-  const selClasse = window.__presClasse && classesEcole.includes(window.__presClasse) ? window.__presClasse : (classesEcole[0]||'');
-  const selDate = window.__presDate || today();
-  window.__presEcole = selEcole; window.__presClasse = selClasse; window.__presDate = selDate;
-
-  let html = '<div class="page-title">Présences / Absences</div><div class="page-sub">Saisie journalière et suivi</div>';
-  html += '<div class="card"><div class="grid g3">';
-  html += '<div class="champ"><label>École</label><select onchange="changerPresEcole(this.value)">'+mesEcoles.map(n=>'<option '+(n===selEcole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
-  html += '<div class="champ"><label>Classe</label><select onchange="changerPresClasse(this.value)">'+classesEcole.map(c=>'<option '+(c===selClasse?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
-  html += '<div class="champ"><label>Date</label><input type="date" value="'+esc(selDate)+'" onchange="changerPresDate(this.value)"></div>';
-  html += '</div></div>';
-
-  if(!selClasse) return html + '<div class="empty">Aucune classe.</div>';
-  const listeElevesClasse = eleves().filter(e=>e.ecole===selEcole && e.classe===selClasse);
-  if(listeElevesClasse.length===0) return html + '<div class="empty">Aucun élève.</div>';
-
-  const presAuj = presencesDuJour(selEcole, selClasse, selDate);
-  const nPresents = presAuj.filter(p=>p.statut==='Present').length;
-  const nAbsents = presAuj.filter(p=>p.statut==='Absent').length;
-  const nRetards = presAuj.filter(p=>p.statut==='Retard').length;
-  const totalEleves = listeElevesClasse.length;
-  const taux = presAuj.length>0 ? Math.round(nPresents/Math.max(1,presAuj.length)*100) : 0;
-
-  html += '<div class="grid g5" style="margin-bottom:18px">';
-  html += statCard(totalEleves,'Élèves','');
-  html += statCard(nPresents,'Présents','g');
-  html += statCard(nAbsents,'Absents','r');
-  html += statCard(nRetards,'Retards','o');
-  html += statCard(taux+'%','Taux','o');
-  html += '</div>';
-
-  const dejaSaisie = presAuj.length > 0;
-  const peutModifier = S.user.role === 'Super Admin' || S.user.role === 'Promoteur' || S.user.role === 'Directeur' || selDate === today();
-  html += '<div class="alerte '+(dejaSaisie?'o':'v')+'">';
-  if(dejaSaisie){ html += 'Présence déjà saisie pour '+esc(selClasse)+' le '+esc(selDate)+'. Vous pouvez modifier.'; }
-  else { html += 'Aucune présence saisie. Par défaut tout le monde est <b>Présent</b>.'; }
-  html += '</div>';
-  if(!peutModifier){ html += '<div class="alerte r">Seule la présence du jour peut être modifiée.</div>'; }
-
-  html += '<div class="card"><h3>Appel du '+esc(selDate)+' — '+esc(selClasse)+'</h3>';
-  html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Statut</th><th>Motif / Commentaire</th><th>WhatsApp</th></tr></thead><tbody>';
-  listeElevesClasse.forEach(e=>{
-    const p = presAuj.find(x=>x.eleveId===e.id);
-    const st = p ? p.statut : 'Present';
-    const motif = p ? p.motif : '';
-    const comm = p ? p.commentaire : '';
-    const dis = peutModifier ? '' : 'disabled';
-    html += '<tr data-eleve="'+e.id+'">';
-    html += '<td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td>';
-    html += '<td><div class="pres-btns" data-e="'+e.id+'">';
-    html += '<button class="pres-btn '+(st==='Present'?'on-p':'')+'" '+(dis?'disabled':'')+' onclick="setStatut(\''+e.id+'\',\'Present\',this)">Présent</button>';
-    html += '<button class="pres-btn '+(st==='Absent'?'on-a':'')+'" '+(dis?'disabled':'')+' onclick="setStatut(\''+e.id+'\',\'Absent\',this)">Absent</button>';
-    html += '<button class="pres-btn '+(st==='Retard'?'on-r':'')+'" '+(dis?'disabled':'')+' onclick="setStatut(\''+e.id+'\',\'Retard\',this)">Retard</button>';
-    html += '</div></td>';
-    html += '<td><div class="inline" id="motif_'+e.id+'" style="'+(st==='Absent'?'':'display:none')+'">';
-    html += '<select data-motif="'+e.id+'" '+(dis?'disabled':'')+' style="max-width:130px">'+MOTIFS_ABSENCE.map(m=>'<option '+(m===motif?'selected':'')+'>'+m+'</option>').join('')+'</select>';
-    html += '<input data-comm="'+e.id+'" placeholder="Commentaire" value="'+esc(comm)+'" '+(dis?'disabled':'')+' style="max-width:220px">';
-    html += '</div></td>';
-    html += '<td>';
-    if(st==='Absent'){
-      const parents = parentsDeLEleve(e.id);
-      const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '';
-      if(tel){
-        html += '<button class="btn btn-wa btn-sm" onclick="messageAbsence(\''+e.id+'\',\''+selDate+'\')">💬 Prévenir</button>';
-      } else {
-        html += '<span class="tag o">N° manquant</span>';
-      }
-    }
-    html += '</td></tr>';
-  });
-  html += '</tbody></table></div>';
-  if(peutModifier){
-    html += '<div style="margin-top:14px"><button class="btn btn-v" onclick="enregistrerPresenceJour()">Enregistrer</button></div>';
-  }
-  html += '</div>';
-
-  if(S.user.role === 'Directeur' || S.user.role === 'Super Admin' || S.user.role === 'Promoteur'){
-    const absentsEcole = presencesE360().filter(p=>p.ecoleId===selEcole && p.date===selDate && p.statut==='Absent');
-    html += '<div class="card"><h3>Absents du jour — toute l\'école ('+absentsEcole.length+')</h3>';
-    if(absentsEcole.length===0){ html += '<div class="empty">Aucun absent.</div>'; }
-    else {
-      html += '<div style="overflow-x:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Motif</th><th>Téléphone parent</th><th>Action</th></tr></thead><tbody>';
-      absentsEcole.forEach(p=>{
-        const e = eleves().find(x=>x.id===p.eleveId);
-        if(e){
-          const parents = parentsDeLEleve(e.id);
-          const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '—';
-          html += '<tr><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(p.motif||'—')+'</td><td>'+esc(tel)+'</td>';
-          html += '<td>'+((tel && tel!=='—') ? '<button class="btn btn-wa btn-sm" onclick="messageAbsence(\''+e.id+'\',\''+selDate+'\')">💬</button>' : '<span class="tag o">N° manquant</span>')+'</td></tr>';
-        }
-      });
-      html += '</tbody></table></div>';
-    }
-    html += '</div>';
-  }
-  return html;
-}
-function changerPresEcole(v){ window.__presEcole=v; window.__presClasse=''; rendre(); }
-function changerPresClasse(v){ window.__presClasse=v; rendre(); }
-function changerPresDate(v){ window.__presDate=v; rendre(); }
-
-let PRES_ETAT = {};
-function setStatut(eleveId, statut, btn){
-  const wrap = btn.parentElement;
-  wrap.querySelectorAll('.pres-btn').forEach(b=>{ b.classList.remove('on-p','on-a','on-r'); });
-  if(statut==='Present') btn.classList.add('on-p');
-  else if(statut==='Absent') btn.classList.add('on-a');
-  else btn.classList.add('on-r');
-  const motifRow = document.getElementById('motif_'+eleveId);
-  if(motifRow) motifRow.style.display = statut==='Absent' ? '' : 'none';
-  PRES_ETAT[eleveId] = PRES_ETAT[eleveId] || {};
-  PRES_ETAT[eleveId].statut = statut;
-}
-
-function enregistrerPresenceJour(){
-  const ecole = window.__presEcole, classeId = window.__presClasse, date = window.__presDate;
-  if(!ROLES_PRESENCES.includes(S.user.role)){ alert('Accès refusé.'); return; }
-  if(!(S.user.role === 'Directeur' || S.user.role === 'Super Admin' || S.user.role === 'Promoteur') && date !== today()){
-    alert('Modification uniquement le jour même.'); return;
-  }
-  const liste = eleves().filter(e=>e.ecole===ecole && e.classe===classeId);
-  const presences = presencesE360();
-  let nb = 0, erreur = false;
-  liste.forEach(e=>{
-    const wrap = document.querySelector('.pres-btns[data-e="'+e.id+'"]');
-    if(!wrap) return;
-    let statut = 'Present';
-    if(wrap.querySelector('.pres-btn.on-a')) statut = 'Absent';
-    else if(wrap.querySelector('.pres-btn.on-r')) statut = 'Retard';
-    let motif = '', commentaire = '';
-    if(statut === 'Absent'){
-      const selM = document.querySelector('[data-motif="'+e.id+'"]');
-      const inpC = document.querySelector('[data-comm="'+e.id+'"]');
-      motif = selM ? selM.value : '';
-      commentaire = inpC ? inpC.value.trim() : '';
-      if(!motif){ alert('Motif obligatoire pour '+e.nom+' '+e.prenom); erreur = true; return; }
-    }
-    const idx = presences.findIndex(p=>p.eleveId===e.id && p.ecoleId===ecole && p.classeId===classeId && p.date===date);
-    const enr = {
-      id: idx>=0 ? presences[idx].id : uid(),
-      eleveId: e.id, ecoleId: ecole, classeId: classeId, date: date,
-      statut: statut, motif: motif, commentaire: commentaire,
-      enseignantId: S.user.id
-    };
-    if(idx>=0) presences[idx] = enr; else presences.push(enr);
-    nb++;
-  });
-  if(erreur) return;
-  sauverPresences(presences);
-  PRES_ETAT = {};
-  alert(nb+' présence(s) enregistrée(s) pour '+date+'.');
-  rendre();
-}
-
-/* =========================================================================
-   BULLETINS PAGE
-   ========================================================================= */
 function pageBulletins(){
   if(!ROLES_BULLETINS.includes(S.user.role)) return '<div class="alerte r">Accès refusé.</div>';
   const r = S.user.role;
@@ -2381,7 +2359,10 @@ function pageBulletins(){
   if(mesEcoles.length===0) return '<div class="alerte r">Aucune école.</div>';
   const selEcole = window.__bulEcole && mesEcoles.includes(window.__bulEcole) ? window.__bulEcole : mesEcoles[0];
   const elevesEcole = elevesVisibles().filter(e=>e.ecole===selEcole);
-  const classesEcole = [...new Set(elevesEcole.map(e=>e.classe))];
+  const classesEcole = r==='Enseignant' ? classesAutorisees(selEcole) : [...new Set(elevesEcole.map(e=>e.classe))];
+  if(r === 'Enseignant' && classesEcole.length === 0){
+    return '<div class="page-title">Bulletins</div><div class="alerte r">Aucune classe assignée, contactez le Directeur.</div>';
+  }
   const selClasse = window.__bulClasse && classesEcole.includes(window.__bulClasse) ? window.__bulClasse : (classesEcole[0]||'');
   const groupesClasse = [...new Set(elevesEcole.filter(e=>e.classe===selClasse).map(e=>e.groupe||''))];
   const selGroupe = window.__bulGroupe!=null && groupesClasse.includes(window.__bulGroupe) ? window.__bulGroupe : (groupesClasse[0]!=null?groupesClasse[0]:'');
@@ -2409,7 +2390,6 @@ function pageBulletins(){
   html += '<button class="btn btn-v" onclick="imprimerBulletinCourant()">Imprimer ce bulletin</button>';
   html += '<button class="btn btn-o" onclick="imprimerGroupeCourant()">Imprimer tout le groupe</button>';
   html += '<button class="btn btn-o" onclick="imprimerTousClasse()">Imprimer tous</button>';
-  /* Phase 7 : Envoyer bulletin par WhatsApp */
   if(ROLES_MESSAGES.includes(S.user.role)){
     html += '<button class="btn btn-wa" onclick="messageBulletin(\''+selEleveId+'\')">💬 Envoyer bulletin</button>';
   }
@@ -2676,10 +2656,193 @@ function basculerVerrou(trimestre){
 }
 
 /* =========================================================================
+   PRÉSENCES (avec filtrage Phase 8)
+   ========================================================================= */
+function getTrimestreFromDate(dateStr){
+  if(!dateStr) return 'T1';
+  const d = new Date(dateStr); const m = d.getMonth()+1;
+  if(m>=10 || m<=12) return 'T1';
+  if(m>=1 && m<=3) return 'T2';
+  if(m>=4 && m<=6) return 'T3';
+  return 'T3';
+}
+function statsPresencesEleveTrimestre(eleveId, trimestre){
+  const list = presencesE360().filter(p=>p.eleveId===eleveId && getTrimestreFromDate(p.date)===trimestre);
+  return {
+    absences: list.filter(p=>p.statut==='Absent').length,
+    retards: list.filter(p=>p.statut==='Retard').length
+  };
+}
+function presencesDuJour(ecoleId, classeId, date){
+  return presencesE360().filter(p=>p.ecoleId===ecoleId && p.classeId===classeId && p.date===date);
+}
+
+function pagePresences(){
+  if(!ROLES_PRESENCES.includes(S.user.role)) return '<div class="alerte r">Accès refusé.</div>';
+  const mesEcoles = (S.user.role==='Super Admin'||S.user.role==='Promoteur') ? ecoles().map(e=>e.nom) : [S.user.ecole];
+  if(mesEcoles.length===0) return '<div class="alerte r">Aucune école.</div>';
+  const selEcole = window.__presEcole && mesEcoles.includes(window.__presEcole) ? window.__presEcole : mesEcoles[0];
+  const classesEcole = classesAutorisees(selEcole);
+  if(S.user.role === 'Enseignant' && classesEcole.length === 0){
+    return '<div class="page-title">Présences</div><div class="alerte r">Aucune classe assignée, contactez le Directeur.</div>';
+  }
+  const selClasse = window.__presClasse && classesEcole.includes(window.__presClasse) ? window.__presClasse : (classesEcole[0]||'');
+  const selDate = window.__presDate || today();
+  window.__presEcole = selEcole; window.__presClasse = selClasse; window.__presDate = selDate;
+
+  let html = '<div class="page-title">Présences / Absences</div><div class="page-sub">Saisie journalière et suivi</div>';
+  html += '<div class="card"><div class="grid g3">';
+  html += '<div class="champ"><label>École</label><select onchange="changerPresEcole(this.value)">'+mesEcoles.map(n=>'<option '+(n===selEcole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Classe</label><select onchange="changerPresClasse(this.value)">'+classesEcole.map(c=>'<option '+(c===selClasse?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Date</label><input type="date" value="'+esc(selDate)+'" onchange="changerPresDate(this.value)"></div>';
+  html += '</div></div>';
+
+  if(!selClasse) return html + '<div class="empty">Aucune classe.</div>';
+  const listeElevesClasse = eleves().filter(e=>e.ecole===selEcole && e.classe===selClasse);
+  if(listeElevesClasse.length===0) return html + '<div class="empty">Aucun élève.</div>';
+
+  const presAuj = presencesDuJour(selEcole, selClasse, selDate);
+  const nPresents = presAuj.filter(p=>p.statut==='Present').length;
+  const nAbsents = presAuj.filter(p=>p.statut==='Absent').length;
+  const nRetards = presAuj.filter(p=>p.statut==='Retard').length;
+  const totalEleves = listeElevesClasse.length;
+  const taux = presAuj.length>0 ? Math.round(nPresents/Math.max(1,presAuj.length)*100) : 0;
+
+  html += '<div class="grid g5" style="margin-bottom:18px">';
+  html += statCard(totalEleves,'Élèves','');
+  html += statCard(nPresents,'Présents','g');
+  html += statCard(nAbsents,'Absents','r');
+  html += statCard(nRetards,'Retards','o');
+  html += statCard(taux+'%','Taux','o');
+  html += '</div>';
+
+  const dejaSaisie = presAuj.length > 0;
+  const peutModifier = S.user.role === 'Super Admin' || S.user.role === 'Promoteur' || S.user.role === 'Directeur' || selDate === today();
+  html += '<div class="alerte '+(dejaSaisie?'o':'v')+'">';
+  if(dejaSaisie){ html += 'Présence déjà saisie pour '+esc(selClasse)+' le '+esc(selDate)+'. Vous pouvez modifier.'; }
+  else { html += 'Aucune présence saisie. Par défaut tout le monde est <b>Présent</b>.'; }
+  html += '</div>';
+  if(!peutModifier){ html += '<div class="alerte r">Seule la présence du jour peut être modifiée.</div>'; }
+
+  html += '<div class="card"><h3>Appel du '+esc(selDate)+' — '+esc(selClasse)+'</h3>';
+  html += '<div style="overflow-x:auto"><table><thead><tr><th>Matricule</th><th>Élève</th><th>Statut</th><th>Motif / Commentaire</th><th>WhatsApp</th></tr></thead><tbody>';
+  listeElevesClasse.forEach(e=>{
+    const p = presAuj.find(x=>x.eleveId===e.id);
+    const st = p ? p.statut : 'Present';
+    const motif = p ? p.motif : '';
+    const comm = p ? p.commentaire : '';
+    const dis = peutModifier ? '' : 'disabled';
+    html += '<tr data-eleve="'+e.id+'">';
+    html += '<td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td>';
+    html += '<td><div class="pres-btns" data-e="'+e.id+'">';
+    html += '<button class="pres-btn '+(st==='Present'?'on-p':'')+'" '+(dis?'disabled':'')+' onclick="setStatut(\''+e.id+'\',\'Present\',this)">Présent</button>';
+    html += '<button class="pres-btn '+(st==='Absent'?'on-a':'')+'" '+(dis?'disabled':'')+' onclick="setStatut(\''+e.id+'\',\'Absent\',this)">Absent</button>';
+    html += '<button class="pres-btn '+(st==='Retard'?'on-r':'')+'" '+(dis?'disabled':'')+' onclick="setStatut(\''+e.id+'\',\'Retard\',this)">Retard</button>';
+    html += '</div></td>';
+    html += '<td><div class="inline" id="motif_'+e.id+'" style="'+(st==='Absent'?'':'display:none')+'">';
+    html += '<select data-motif="'+e.id+'" '+(dis?'disabled':'')+' style="max-width:130px">'+MOTIFS_ABSENCE.map(m=>'<option '+(m===motif?'selected':'')+'>'+m+'</option>').join('')+'</select>';
+    html += '<input data-comm="'+e.id+'" placeholder="Commentaire" value="'+esc(comm)+'" '+(dis?'disabled':'')+' style="max-width:220px">';
+    html += '</div></td>';
+    html += '<td>';
+    if(st==='Absent'){
+      const parents = parentsDeLEleve(e.id);
+      const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '';
+      if(tel){
+        html += '<button class="btn btn-wa btn-sm" onclick="messageAbsence(\''+e.id+'\',\''+selDate+'\')">💬 Prévenir</button>';
+      } else {
+        html += '<span class="tag o">N° manquant</span>';
+      }
+    }
+    html += '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  if(peutModifier){
+    html += '<div style="margin-top:14px"><button class="btn btn-v" onclick="enregistrerPresenceJour()">Enregistrer</button></div>';
+  }
+  html += '</div>';
+
+  if(S.user.role === 'Directeur' || S.user.role === 'Super Admin' || S.user.role === 'Promoteur'){
+    const absentsEcole = presencesE360().filter(p=>p.ecoleId===selEcole && p.date===selDate && p.statut==='Absent');
+    html += '<div class="card"><h3>Absents du jour — toute l\'école ('+absentsEcole.length+')</h3>';
+    if(absentsEcole.length===0){ html += '<div class="empty">Aucun absent.</div>'; }
+    else {
+      html += '<div style="overflow-x:auto"><table><thead><tr><th>Élève</th><th>Classe</th><th>Motif</th><th>Téléphone parent</th><th>Action</th></tr></thead><tbody>';
+      absentsEcole.forEach(p=>{
+        const e = eleves().find(x=>x.id===p.eleveId);
+        if(e){
+          const parents = parentsDeLEleve(e.id);
+          const tel = (parents[0] && parents[0].telephone) || e.telephoneParent || '—';
+          html += '<tr><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+esc(e.classe)+'</td><td>'+esc(p.motif||'—')+'</td><td>'+esc(tel)+'</td>';
+          html += '<td>'+((tel && tel!=='—') ? '<button class="btn btn-wa btn-sm" onclick="messageAbsence(\''+e.id+'\',\''+selDate+'\')">💬</button>' : '<span class="tag o">N° manquant</span>')+'</td></tr>';
+        }
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</div>';
+  }
+  return html;
+}
+function changerPresEcole(v){ window.__presEcole=v; window.__presClasse=''; rendre(); }
+function changerPresClasse(v){ window.__presClasse=v; rendre(); }
+function changerPresDate(v){ window.__presDate=v; rendre(); }
+
+let PRES_ETAT = {};
+function setStatut(eleveId, statut, btn){
+  const wrap = btn.parentElement;
+  wrap.querySelectorAll('.pres-btn').forEach(b=>{ b.classList.remove('on-p','on-a','on-r'); });
+  if(statut==='Present') btn.classList.add('on-p');
+  else if(statut==='Absent') btn.classList.add('on-a');
+  else btn.classList.add('on-r');
+  const motifRow = document.getElementById('motif_'+eleveId);
+  if(motifRow) motifRow.style.display = statut==='Absent' ? '' : 'none';
+  PRES_ETAT[eleveId] = PRES_ETAT[eleveId] || {};
+  PRES_ETAT[eleveId].statut = statut;
+}
+
+function enregistrerPresenceJour(){
+  const ecole = window.__presEcole, classeId = window.__presClasse, date = window.__presDate;
+  if(!ROLES_PRESENCES.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  if(S.user.role === 'Enseignant' && !peutAccederClasse(classeId)){ alert('Accès refusé : classe non assignée.'); return; }
+  if(!(S.user.role === 'Directeur' || S.user.role === 'Super Admin' || S.user.role === 'Promoteur') && date !== today()){
+    alert('Modification uniquement le jour même.'); return;
+  }
+  const liste = eleves().filter(e=>e.ecole===ecole && e.classe===classeId);
+  const presences = presencesE360();
+  let nb = 0, erreur = false;
+  liste.forEach(e=>{
+    const wrap = document.querySelector('.pres-btns[data-e="'+e.id+'"]');
+    if(!wrap) return;
+    let statut = 'Present';
+    if(wrap.querySelector('.pres-btn.on-a')) statut = 'Absent';
+    else if(wrap.querySelector('.pres-btn.on-r')) statut = 'Retard';
+    let motif = '', commentaire = '';
+    if(statut === 'Absent'){
+      const selM = document.querySelector('[data-motif="'+e.id+'"]');
+      const inpC = document.querySelector('[data-comm="'+e.id+'"]');
+      motif = selM ? selM.value : '';
+      commentaire = inpC ? inpC.value.trim() : '';
+      if(!motif){ alert('Motif obligatoire pour '+e.nom+' '+e.prenom); erreur = true; return; }
+    }
+    const idx = presences.findIndex(p=>p.eleveId===e.id && p.ecoleId===ecole && p.classeId===classeId && p.date===date);
+    const enr = {
+      id: idx>=0 ? presences[idx].id : uid(),
+      eleveId: e.id, ecoleId: ecole, classeId: classeId, date: date,
+      statut: statut, motif: motif, commentaire: commentaire,
+      enseignantId: S.user.id
+    };
+    if(idx>=0) presences[idx] = enr; else presences.push(enr);
+    nb++;
+  });
+  if(erreur) return;
+  sauverPresences(presences);
+  PRES_ETAT = {};
+  alert(nb+' présence(s) enregistrée(s) pour '+date+'.');
+  rendre();
+}
+
+/* =========================================================================
    PHASE 7 : MESSAGES WHATSAPP
    ========================================================================= */
-
-/* Normalise un numéro sénégalais : retire espaces/tirets/+, garde 12 chiffres max, préfixe 221 si 9 chiffres */
 function normaliserTel(tel){
   if(!tel) return null;
   let t = String(tel).replace(/[\s\-\.\(\)]/g,'');
@@ -2691,7 +2854,6 @@ function normaliserTel(tel){
   else if(t.length<9 || t.length>15) return null;
   return t;
 }
-
 function trouverTelParentEleve(e){
   const parents = parentsDeLEleve(e.id);
   for(const p of parents){ const n = normaliserTel(p.telephone); if(n) return { tel:n, parent:p }; }
@@ -2699,7 +2861,6 @@ function trouverTelParentEleve(e){
   if(direct) return { tel:direct, parent:parents[0]||{nom:'Parent'} };
   return { tel:null, parent:parents[0]||null };
 }
-
 function enregistrerMessage(msg){
   const list = messagesE360();
   const m = Object.assign({ id:uid(), dateEnvoi: new Date().toISOString(), envoyePar: S.user ? S.user.nom : '', envoyeParId: S.user ? S.user.id : '', ecole: S.user ? S.user.ecole : '' }, msg);
@@ -2707,8 +2868,6 @@ function enregistrerMessage(msg){
   sauverMessages(list);
   return m;
 }
-
-/* Message d'absence (Présences) */
 function messageAbsence(eleveId, dateStr){
   if(!ROLES_MESSAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
   const e = eleves().find(x=>x.id===eleveId);
@@ -2728,8 +2887,6 @@ function messageAbsence(eleveId, dateStr){
   enregistrerMessage({ type:'absence', eleveId:e.id, eleveNom:e.prenom+' '+e.nom, ecoleId:e.ecole, classeId:e.classe, tel:tr.tel, motif: message, statut:'envoye' });
   window.open(url, '_blank');
 }
-
-/* Message d'impayé (Finances) */
 function messageImpaye(eleveId){
   if(!ROLES_MESSAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
   const e = eleves().find(x=>x.id===eleveId);
@@ -2749,8 +2906,6 @@ function messageImpaye(eleveId){
   enregistrerMessage({ type:'impaye', eleveId:e.id, eleveNom:e.prenom+' '+e.nom, ecoleId:e.ecole, classeId:e.classe, tel:tr.tel, motif: message, montant: sit.reste, statut:'envoye' });
   window.open(url, '_blank');
 }
-
-/* Message bulletin (Bulletins) */
 function messageBulletin(eleveId){
   if(!ROLES_MESSAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
   const e = eleves().find(x=>x.id===eleveId);
@@ -2772,8 +2927,6 @@ function messageBulletin(eleveId){
   enregistrerMessage({ type:'bulletin', eleveId:e.id, eleveNom:e.prenom+' '+e.nom, ecoleId:e.ecole, classeId:e.classe, tel:tr.tel, motif: message, moyenne: m, trimestre:trim, statut:'envoye' });
   window.open(url, '_blank');
 }
-
-/* Copier dans le presse-papier (fallback) */
 function copierTexte(txt){
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); alert('Message copié !'); return; }
@@ -2783,8 +2936,6 @@ function copierTexte(txt){
   try{ document.execCommand('copy'); alert('Message copié !'); }catch(e){ alert('Impossible de copier.'); }
   document.body.removeChild(ta);
 }
-
-/* Page Messages */
 function pageMessages(){
   if(!ROLES_MESSAGES.includes(S.user.role)){
     return '<div class="alerte r">Accès refusé.</div>';
