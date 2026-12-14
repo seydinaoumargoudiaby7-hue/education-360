@@ -1429,6 +1429,7 @@ function pageNotes(){
   if(elevesFiltres.length===0){ html += '<div class="empty">Aucun élève.</div>'; }
   else { html += '<table><thead><tr><th>Matricule</th><th>Élève</th><th>Note'+(mat?' (/'+mat.bareme+')':'')+'</th><th>Actions</th></tr></thead><tbody>'; elevesFiltres.forEach(e=>{ const n = notes.find(x=>x.eleveId===e.id && x.niveauId===selNiveau && x.matiereId===selMat && x.trimestre===selTrim); const val = n ? n.note : ''; const valide = n && estValide('note', n.id); let input; if(estSuperAdmin() || S.user.role === 'Directeur' || (!valide && S.user.role === 'Enseignant')) input = '<input style="max-width:110px" '+(verrou?'disabled':'')+' value="'+esc(val==='ABS'?'ABS':val)+'" onchange="saisirNote(\''+e.id+'\',\''+selNiveau+'\',\''+selMat+'\',\''+selTrim+'\',\''+selEcole+'\',this.value)">'; else if(valide) input = '<b>'+esc(val)+'</b> <span class="tag gr">validée</span>'; else input = '<b>'+esc(val)+'</b>'; html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+input+'</td><td>'; if(n){ if(estSuperAdmin()){ html += boutonModifier('note', n.id, true) + ' ' + boutonSupprimer('note', n.id, true); } else if(!valide && S.user.role === 'Directeur'){ html += '<button class="btn btn-v btn-sm" onclick="validerNote(\''+n.id+'\')">Valider</button>'; } else if(valide){ html += '<span class="tag gr">lecture seule</span>'; } } html += '</td></tr>'; }); html += '</tbody></table>'; }
   html += '</div>';
+  html += cardConduiteAppr(elevesFiltres, selTrim, verrou);
   return html;
 }
 function validerNote(id){ if(!['Super Admin','Directeur'].includes(S.user.role)){ alert('Accès refusé.'); return; } valider('note', id, true); rendre(); }
@@ -1437,6 +1438,39 @@ function changerClasseNotes(v){ window.__selClasseNotes=v; window.__selNiveauNot
 function changerNiveauNotes(v){ window.__selNiveauNotes=v; window.__selMatNotes=''; rendre(); }
 function changerMatNotes(v){ window.__selMatNotes=v; rendre(); }
 function changerTrimNotes(v){ window.__selTrimNotes=v; rendre(); }
+/* Conduite et appréciation du Maître : saisies par élève et par trimestre, imprimées sur le bulletin. */
+const CONDUITES = ['Très Bonne','Bonne','Passable','Mauvaise'];
+function cardConduiteAppr(liste, trim, verrou){
+  if(!liste || liste.length===0) return '';
+  const peut = estSuperAdmin() || ['Directeur','Enseignant'].includes(S.user.role);
+  let h = '<div class="card"><h3>Conduite et appréciation du Maître · '+esc(trim)+'</h3><table><thead><tr><th>Matricule</th><th>Élève</th><th>Conduite</th><th>Appréciation du Maître</th></tr></thead><tbody>';
+  liste.forEach(e=>{
+    const c = (e.cond && e.cond[trim]) || ''; const a = (e.appr && e.appr[trim]) || '';
+    h += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>';
+    if(peut) h += '<select '+(verrou?'disabled':'')+' onchange="saisirConduite(\''+e.id+'\',\''+trim+'\',this.value)"><option value="">— Choisir —</option>'+CONDUITES.map(x=>'<option '+(x===c?'selected':'')+'>'+x+'</option>').join('')+'</select>'; else h += esc(c || '—');
+    h += '</td><td>';
+    if(peut) h += '<input maxlength="160" style="width:100%" '+(verrou?'disabled':'')+' placeholder="Appréciation (facultatif)" value="'+esc(a)+'" onchange="saisirApprMaitre(\''+e.id+'\',\''+trim+'\',this.value)">'; else h += esc(a || '—');
+    h += '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function majChampBulletin(eleveId, trim, champ, valeur){
+  if(!(estSuperAdmin() || ['Directeur','Enseignant'].includes(S.user.role))){ alert('Accès refusé.'); return false; }
+  if(!trimestres().includes(trim) || !['cond','appr'].includes(champ)) return false;
+  const vis = elevesVisibles().find(x=>x.id===eleveId); if(!vis){ alert('Élève introuvable.'); return false; }
+  if(isVerrouille(vis.ecole, vis.niveau || vis.classe, trim)){ alert('Verrouillé.'); rendre(); return false; }
+  const liste = eleves(); const x = liste.find(z=>z.id===eleveId); if(!x) return false;
+  if(!x[champ] || typeof x[champ] !== 'object') x[champ] = {};
+  if(valeur) x[champ][trim] = valeur; else delete x[champ][trim];
+  sauverEleves(liste); return true;
+}
+function saisirConduite(eleveId, trim, v){
+  if(v && !CONDUITES.includes(v)){ alert('Conduite invalide.'); rendre(); return; }
+  majChampBulletin(eleveId, trim, 'cond', v);
+}
+function saisirApprMaitre(eleveId, trim, v){
+  majChampBulletin(eleveId, trim, 'appr', String(v || '').trim().slice(0,160));
+}
 function saisirNote(eleveId, niveauId, matiereId, trimestre, ecoleId, val){
   if(!ROLES_NOTES.includes(S.user.role)){ alert('Accès refusé.'); return; }
   if(isVerrouille(ecoleId, niveauId, trimestre)){ alert('Verrouillé.'); rendre(); return; }
@@ -1615,6 +1649,7 @@ function genererBulletinHTML(e, trimestre){
   }
   R += rec('Meilleure Moyenne', x=>cpbF(bulStats(ctx, e, x).best)) + rec('Moyenne classe', x=>cpbF(bulStats(ctx, e, x).avg)) + rec('Plus faible Moyenne', x=>cpbF(bulStats(ctx, e, x).low));
   const cond = (e.cond && e.cond[t]) || '........';
+  const dtb = dateBulletinEcole(e.ecole) || Z.date || '';
   const maitreAppr = (e.appr && e.appr[t]) || '';
   const naiss = e.naissance ? fmtDate(e.naissance) : '..........';
   const qr = O.qr ? '<div class="cpb-qrw"><span>'+esc(code)+'</span>'+cpbQRsvg(ec.nom+'\n'+e.prenom+' '+e.nom+'\n'+libClasse+'\n'+ec.annee+' - '+TRIM_SHORT[t]+'\nMoy '+cpbF(res.moy)+' - Rang '+st.rg+'\n'+code)+'</div>' : '';
@@ -1627,7 +1662,7 @@ function genererBulletinHTML(e, trimestre){
    + '<tr><td><b>TOTAL</b> <small>(/'+res.bar+')</small></td><td class="c" style="background:'+C+';font-weight:800">'+(res.n ? res.tot : '')+'</td><td></td><td></td></tr></table>'
    + '<div class="cpb-bot"><table class="cpb-rc">'+R+'</table>'
    + '<div><div class="cpb-sg"><div><b>L\'INSTITUTEUR</b><br><br><br><br>Signature</div>'+(O.par ? '<div><b>LE PARENT</b><br><br><br><br>Signature<br><small>Vu et pris connaissance</small></div>' : '<div></div>')+'<div><b>LE CHEF D\'ÉTABLISSEMENT</b><br>'+esc(chef)+'<div class="cpb-cach"></div>Signature + Cachet</div></div>'
-   + '<div class="cpb-fait">Fait à '+esc(ec.ville)+', le '+esc(Z.date || '....../....../........')+'</div>'+qr+'</div></div>'
+   + '<div class="cpb-fait">Fait à '+esc(ec.ville)+', le '+esc(dtb ? fmtDate(dtb) : '....../....../........')+'</div>'+qr+'</div></div>'
    + '<div class="cpb-ob"><b>OBSERVATIONS GÉNÉRALES :</b> '+esc(res.moy===null ? '' : (O.appr ? apprAuto(res.moy) : ''))+(O.mait && maitreAppr ? ' — <b>Maître :</b> '+esc(maitreAppr) : '')+(t===trs[trs.length-1] && O.dec ? ' &nbsp;|&nbsp; <b>Proposition fin d\'année : '+esc(decision)+'</b>' : '')+'</div>'
    + '<div class="cpb-bar2" style="background:'+C+'">'+esc(ec.nom)+' - '+esc(cl.nom)+(maitre ? ' - '+esc(maitre) : '')+'</div></div>';
 }
@@ -1692,6 +1727,7 @@ function pageReglages(){
   let html = '<div class="page-title">Réglages Bulletin</div><div class="card"><div class="grid g2">';
   html += '<div class="champ"><label>École</label><select onchange="changerRegEcole(this.value)">'+mesEcoles.map(n=>'<option '+(n===selEcole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Niveau</label><select onchange="changerRegNiveau(this.value)">'+NIVEAUX.map(n=>'<option '+(n===selNiveau?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div></div></div>';
+  html += cardDateBulletin(selEcole);
   html += '<div class="card"><h3>Matières niveau '+esc(selNiveau)+'</h3><table><thead><tr><th>Active</th><th>Nom</th><th>Barème</th></tr></thead><tbody>';
   mats.forEach(m=>{ html += '<tr><td><input type="checkbox" data-mat="'+m.id+'|active" '+(m.active?'checked':'')+'></td><td><input data-mat="'+m.id+'|nom" value="'+esc(m.nom)+'"></td><td><input type="number" data-mat="'+m.id+'|bareme" value="'+m.bareme+'"></td></tr>'; });
   html += '</tbody></table></div>';
@@ -1699,13 +1735,36 @@ function pageReglages(){
 }
 function changerRegEcole(v){ window.__regEcole=v; rendre(); }
 function changerRegNiveau(v){ window.__regNiveau=v; rendre(); }
+/* Date imprimée sur tous les bulletins de l'école (« Fait à …, le … ») : une seule date, tous niveaux confondus. */
+function dateBulletinEcole(ecole){ const r = reglagesBulletin()[ecole+'|*']; return (r && typeof r.date === 'string') ? r.date : ''; }
+function cardDateBulletin(ecole){
+  const info = etablissementE360()[ecole] || {};
+  const ville = info.ville || getReglages(ecole, NIVEAUX[0]).ville || '';
+  return '<div class="card"><h3>Date des bulletins</h3><div class="grid g2"><div class="champ"><label>Fait à '+esc(ville || '…')+', le</label><input type="date" value="'+esc(dateBulletinEcole(ecole))+'" onchange="enregistrerDateBulletin(this.value)"></div></div><div class="muted">Une seule date, imprimée sur tous les bulletins de l\'école (tous les niveaux). Laisser vide pour une date à remplir à la main.</div></div>';
+}
+function enregistrerDateBulletin(v){
+  if(!ROLES_REGLAGES.includes(S.user.role)){ alert('Accès refusé.'); return; }
+  const ecole = estSuperAdmin() ? window.__regEcole : S.user.ecole;
+  if(!ecole){ alert('École introuvable.'); return; }
+  if(v && !/^\d{4}-\d{2}-\d{2}$/.test(v)){ alert('Date invalide.'); rendre(); return; }
+  const r = reglagesBulletin(); r[ecole+'|*'] = Object.assign({}, r[ecole+'|*'] || {}, { date: v || '' }); sauverReglages(r); rendre();
+}
 function setMats(ecole, niveau, list){ const m = matieresE360(); m[ecole+'|'+niveau] = list; sauverMatieres(m); }
 document.addEventListener('change', function(ev){ const t = ev.target; if(t.matches('[data-mat]')){ const [id, field] = t.getAttribute('data-mat').split('|'); const ecole = window.__regEcole, niveau = window.__regNiveau; const mats = getMatieresNiveau(ecole, niveau); const m = mats.find(x=>x.id===id); if(!m) return; if(field==='active') m.active = t.checked; else if(field==='nom') m.nom = t.value; else if(field==='bareme') m.bareme = Math.max(1, Number(t.value)||1); setMats(ecole, niveau, mats); rendre(); } });
 
 /* =========================================================================
    PRÉSENCES
    ========================================================================= */
-function getTrimestreFromDate(dateStr){ if(!dateStr) return 'T1'; const d = new Date(dateStr); const m = d.getMonth()+1; if(m>=10 || m<=12) return 'T1'; if(m>=1 && m<=3) return 'T2'; if(m>=4 && m<=6) return 'T3'; return 'T3'; }
+function getTrimestreFromDate(dateStr){
+  /* T1 : octobre à décembre · T2 : janvier à mars · T3 : avril à septembre (fin d'année). Le mois est lu dans la chaîne ISO pour éviter tout décalage de fuseau. */
+  if(!dateStr) return 'T1';
+  const s = String(dateStr);
+  const m = /^\d{4}-\d{2}/.test(s) ? Number(s.slice(5,7)) : (new Date(s).getMonth()+1);
+  if(!(m>=1 && m<=12)) return 'T1';
+  if(m>=10) return 'T1';
+  if(m<=3) return 'T2';
+  return 'T3';
+}
 function statsPresencesEleveTrimestre(eleveId, trimestre){ const list = presencesE360().filter(p=>p.eleveId===eleveId && getTrimestreFromDate(p.date)===trimestre); return { absences:list.filter(p=>p.statut==='Absent').length, retards:list.filter(p=>p.statut==='Retard').length }; }
 function presencesDuJour(ecoleId, cleUnite, date){ return presencesE360().filter(p=>p.ecoleId===ecoleId && p.uniteId===cleUnite && p.date===date); }
 function pagePresences(){
