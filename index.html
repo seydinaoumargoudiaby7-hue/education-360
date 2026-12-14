@@ -161,7 +161,8 @@
 
   #zoneBulletin{font-family:Arial,Helvetica,sans-serif;color:#000;}
   #zoneBulletin .cpb-page{background:#fff;color:#000;font:10.5px/1.25 Arial,Helvetica,sans-serif;width:100%;max-width:794px;margin:10px auto;padding:7mm;border:1px solid #000;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;}
-  .cpb-hd{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;align-items:stretch;}
+  .cpb-hd{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;align-items:stretch;page-break-inside:avoid;break-inside:avoid;}
+  .cpb-hd>div{min-width:0;overflow-wrap:anywhere;page-break-inside:avoid;break-inside:avoid;}
   .cpb-hl,.cpb-hr{font-size:9px;line-height:1.35;text-transform:uppercase;}.cpb-hr{text-align:right;}.cpb-hl b,.cpb-hr b{font-size:10px;}
   .cpb-ctr{border:1.5px solid #000;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:4px;}
   .cpb-ctr .cpb-bt{font:800 13px Arial;letter-spacing:.3px;}.cpb-ctr .cpb-mat{font:900 24px Arial;letter-spacing:1px;margin-top:3px;}
@@ -176,6 +177,11 @@
   .cpb-ob{border:.6px solid #444;margin-top:5px;padding:3px 6px;font-size:10px;}
   .cpb-bar2{margin-top:5px;padding:4px;text-align:center;font:700 9.5px Arial;letter-spacing:.4px;border:1px solid #000;}
   .cpb-fait{margin-top:7px;font-size:9.5px;text-align:right;}.cpb-qrw{margin-top:5px;display:flex;align-items:center;justify-content:flex-end;gap:6px;font:8px monospace;}.cpb-qrw svg{width:82px;height:82px;border:.5px solid #888;}
+  /* beaucoup de matières (Programme MEN CE/CM, matières ajoutées) : lignes plus compactes pour rester sur 1 page A4 */
+  .cpb-dense .cpb-mt th,.cpb-dense .cpb-mt td{padding:1px 4px;font-size:9px;line-height:1.15;}
+  .cpb-dense .cpb-rc th,.cpb-dense .cpb-rc td{padding:0 3px;font-size:8.5px;}
+  .cpb-dense .cpb-sg>div{min-height:84px;}.cpb-dense .cpb-sg .cpb-cach{margin:3px auto 2px;}
+  .cpb-dense2 .cpb-mt th,.cpb-dense2 .cpb-mt td{padding:0 3px;font-size:8px;line-height:1.05;}
   @media print{
     body *{visibility:hidden;}
     #zoneBulletin, #zoneBulletin *{visibility:visible;}
@@ -277,6 +283,9 @@
   .prog-sw.on{background:var(--vert);}
   .prog-sw.on::after{left:23px;}
   .prog-sw:focus-visible{outline:2px solid var(--or);outline-offset:2px;}
+  .prog-det{margin-top:12px;border-top:1px solid var(--gris2);padding-top:10px;}
+  .prog-det>summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style-position:inside;}
+  .prog-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;}.prog-add input{flex:1 1 150px;width:auto;}
 
   .check-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--gris2);border-radius:8px;margin-bottom:8px;background:#fff;}
   .check-item .lbl{font-weight:600;flex:1;}
@@ -364,7 +373,7 @@ const LS = {
   tarifs:'e360_tarifs',
   echeances:'e360_echeances',
   messages:'e360_messages',
-  batiments:'e360_batiments', salles:'e360_salles', programmes:'e360_programmes',
+  batiments:'e360_batiments', salles:'e360_salles', programmes:'e360_programmes', progMatieres:'e360_prog_matieres',
   responsables:'e360_responsables', periodes:'e360_periodes', banque:'e360_banque',
   emploiTemps:'e360_emploi_temps', etablissement:'e360_etablissement',
   rapportsRentree:'e360_rapports_rentree'
@@ -1382,16 +1391,9 @@ function trimestres(){ return ['T1','T2','T3']; }
 function getMatieresNiveau(ecole, niveau){
   const m = matieresE360(); const key = ecole+'|'+niveau;
   if(!NIVEAUX.includes(niveau)){ if(m[key] && Array.isArray(m[key])) return m[key]; return []; }
-  /* Niveau désactivé dans Configuration > Programmes : aucune matière. Niveau activé : matières du programme MEN. */
+  /* Niveau désactivé dans Configuration > Programmes : aucune matière. Niveau activé : liste du niveau (programme MEN, éventuellement modifié). */
   if(!progActifs(ecole)[niveau]) return [];
-  const stored = (m[key] && Array.isArray(m[key])) ? m[key] : [];
-  return progMatieresNiveau(niveau).map(b=>{
-    const s = stored.find(x=>x && x.id===b.id); const o = Object.assign({}, b); if(!s) return o;
-    if(typeof s.nom === 'string' && s.nom.trim()) o.nom = s.nom;
-    if(typeof s.active === 'boolean') o.active = s.active;
-    if(b.evaluee && Number(s.bareme) > 0) o.bareme = Number(s.bareme);
-    return o;
-  });
+  return progListeNiveau(ecole, niveau);
 }
 function getReglages(ecole, niveau){ const r = reglagesBulletin(); const key = ecole+'|'+niveau; return Object.assign({ ville:'', ief:'', ia:'', tel:'', annee:'2026-2027', maitre:'', chef:'', date:'', opts:{ obs:true, cond:true, abs:true, appr:true, mait:true, qr:true, dec:true, ann:true, par:true, rang:true, dbl:true } }, r[key] || {}); }
 function sauverReglagesNiveau(ecole, niveau, obj){ const r = reglagesBulletin(); r[ecole+'|'+niveau] = obj; sauverReglages(r); }
@@ -1569,7 +1571,7 @@ function bulCtx(e, niveau){
   const key = e.ecole+'|'+ue.cle+'|'+niveau;
   window.__bulCache = window.__bulCache || {};
   /* Empreinte des données : le cache n'est réutilisé (impression de toute une classe) que si rien n'a changé. */
-  const fp = [LS.notes, LS.eleves, LS.matieres, LS.programmes, LS.classes].map(k=>localStorage.getItem(k) || '').join('§');
+  const fp = [LS.notes, LS.eleves, LS.matieres, LS.programmes, LS.progMatieres, LS.classes].map(k=>localStorage.getItem(k) || '').join('§');
   if(window.__bulCache[key] && window.__bulCache[key].fp === fp) return window.__bulCache[key];
   const ctx = { fp:fp, niveau:niveau, ue:ue, moy:{}, nmap:new Map(),
     mats:getMatieresNiveau(e.ecole, niveau).filter(m=>m.active),
@@ -1653,7 +1655,8 @@ function genererBulletinHTML(e, trimestre){
   const maitreAppr = (e.appr && e.appr[t]) || '';
   const naiss = e.naissance ? fmtDate(e.naissance) : '..........';
   const qr = O.qr ? '<div class="cpb-qrw"><span>'+esc(code)+'</span>'+cpbQRsvg(ec.nom+'\n'+e.prenom+' '+e.nom+'\n'+libClasse+'\n'+ec.annee+' - '+TRIM_SHORT[t]+'\nMoy '+cpbF(res.moy)+' - Rang '+st.rg+'\n'+code)+'</div>' : '';
-  return '<div class="cpb-page">'
+  const nbLignes = mats.length + new Set(mats.map(m=>m.groupe)).size;
+  return '<div class="cpb-page'+(nbLignes > 34 ? ' cpb-dense cpb-dense2' : (nbLignes > 12 ? ' cpb-dense' : ''))+'">'
    + '<div class="cpb-hd"><div class="cpb-hl"><b>République du Sénégal</b><br>Un Peuple - Un But - Une Foi<br>'+cpbFlag+'<br>Année scolaire '+esc(ec.annee)+'<br><b>'+esc(libClasse)+'</b><br>Effectif : '+st.ng+(dbl ? ' / Total '+esc(cl.nom)+' : '+st.nt : '')+'</div>'
    + '<div class="cpb-ctr" style="background:'+C+'"><div class="cpb-bt">BULLETIN DE NOTES - '+tl.toUpperCase()+' TRIMESTRE</div><div class="cpb-mat" style="font-size:'+(String(mat).length>11 ? 15 : 26)+'px">'+esc(mat)+'</div></div>'
    + '<div class="cpb-hr"><b>Éducation Nationale</b><br>EE '+esc(ec.nom)+'<br>'+esc(ec.ville)+'<br>'+esc(ec.ief)+'<br>'+esc(ec.ia)+'<br>'+(ec.tel ? 'Tél : '+esc(ec.tel) : '')+'</div></div>'
@@ -1749,7 +1752,14 @@ function enregistrerDateBulletin(v){
   if(v && !/^\d{4}-\d{2}-\d{2}$/.test(v)){ alert('Date invalide.'); rendre(); return; }
   const r = reglagesBulletin(); r[ecole+'|*'] = Object.assign({}, r[ecole+'|*'] || {}, { date: v || '' }); sauverReglages(r); rendre();
 }
-function setMats(ecole, niveau, list){ const m = matieresE360(); m[ecole+'|'+niveau] = list; sauverMatieres(m); }
+function setMats(ecole, niveau, list){
+  if(NIVEAUX.includes(niveau)){
+    if(!ROLES_REGLAGES.includes(S.user.role) || (!estSuperAdmin() && ecole !== S.user.ecole)){ alert('Accès refusé.'); return; }
+    if(list.some(x=>!String(x.nom || '').trim())){ alert('Le nom de la matière est obligatoire.'); return; }
+    progEcrireListe(ecole, niveau, list); return;
+  }
+  const m = matieresE360(); m[ecole+'|'+niveau] = list; sauverMatieres(m);
+}
 document.addEventListener('change', function(ev){ const t = ev.target; if(t.matches('[data-mat]')){ const [id, field] = t.getAttribute('data-mat').split('|'); const ecole = window.__regEcole, niveau = window.__regNiveau; const mats = getMatieresNiveau(ecole, niveau); const m = mats.find(x=>x.id===id); if(!m) return; if(field==='active') m.active = t.checked; else if(field==='nom') m.nom = t.value; else if(field==='bareme') m.bareme = Math.max(1, Number(t.value)||1); setMats(ecole, niveau, mats); rendre(); } });
 
 /* =========================================================================
@@ -1970,11 +1980,10 @@ function progMatieresNiveau(niveau){
   const et = progEtapeDe(niveau); if(!et) return [];
   const out = [];
   if(et.type === 'simple'){
-    PROG_E1_LIGNES.forEach((l,i)=>{ const ev = (l[3] !== null); out.push({ id:'men2_'+niveau+'_'+(i+1), nom:l[2], bareme:(ev?l[3]:0), active:true, evaluee:ev, groupe:l[0], groupeLabel:l[0] }); });
+    PROG_E1_LIGNES.forEach((l,i)=>{ const ev = (l[3] !== null); out.push({ id:'men2_'+niveau+'_'+(i+1), nom:l[2], bareme:(ev?l[3]:0), active:true, evaluee:ev, groupe:l[0], bloc:'' }); });
   } else {
-    const tots = {}; progTotauxRC().forEach(t=>{ tots[t.cle] = t; });
-    PROG_RC_LIGNES.forEach((l,i)=>{ const ev = (l[6] !== null); const t = l[5] ? tots[l[5]] : null;
-      out.push({ id:'men2_'+niveau+'_'+(i+1), nom:(l[4]==='Intégration' ? 'Intégration · '+l[5] : l[2]), bareme:(ev?l[6]:0), active:true, evaluee:ev, groupe:(l[5] || l[0]), groupeLabel:(t ? progLibelleTotal(t) : l[0]) }); });
+    PROG_RC_LIGNES.forEach((l,i)=>{ const ev = (l[6] !== null);
+      out.push({ id:'men2_'+niveau+'_'+(i+1), nom:(l[4]==='Intégration' ? 'Intégration · '+l[5] : l[2]), bareme:(ev?l[6]:0), active:true, evaluee:ev, groupe:(l[5] || l[0]), bloc:(l[4] || '') }); });
   }
   return out;
 }
@@ -1987,6 +1996,154 @@ function progOptionsMatieres(mats, selMat){
   });
   if(ouvert) h += '</optgroup>';
   return h;
+}
+/* =========================================================================
+   MATIÈRES MODIFIABLES PAR NIVEAU (Configuration > Programmes)
+   Base : programme MEN par défaut. Une fois modifiée, la liste du niveau est enregistrée
+   dans e360_prog_matieres["école|niveau"] et devient celle de Notes et Bulletins.
+   Droits : Super Admin (toutes écoles), Promoteur et Directeur (leur école), les autres en lecture.
+   ========================================================================= */
+function progPersoE360(){ const o = lire(LS.progMatieres, {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+function progNettoyerListe(liste){
+  const vus = {}, out = [];
+  (Array.isArray(liste) ? liste : []).forEach(m=>{
+    if(!m || typeof m !== 'object') return;
+    const id = String(m.id || '').slice(0,60), nom = String(m.nom || '').trim().slice(0,70), groupe = String(m.groupe || '').trim().slice(0,90);
+    if(!id || vus[id] || !nom || !groupe) return;
+    const evaluee = (m.evaluee !== false); const bareme = evaluee ? Number(m.bareme) : 0;
+    if(evaluee && !(bareme > 0 && bareme <= 1000)) return;
+    vus[id] = true;
+    out.push({ id:id, nom:nom, bareme:(evaluee ? Math.round(bareme*100)/100 : 0), active:(m.active !== false), evaluee:evaluee, groupe:groupe, bloc:(['Ressources','Intégration'].includes(m.bloc) ? m.bloc : ''), perso:!!m.perso });
+  });
+  /* les matières d'un même domaine restent côte à côte (ordre de première apparition) */
+  const ordre = []; out.forEach(m=>{ if(!ordre.includes(m.groupe)) ordre.push(m.groupe); });
+  const res = []; ordre.forEach(g=>{ out.forEach(m=>{ if(m.groupe === g) res.push(m); }); });
+  return res;
+}
+/* Titre de chaque domaine : pour CE et CM, « Ressources R + Intégration I = total » calculé sur les matières actives. */
+function progEtiquettes(niveau, liste){
+  const et = progEtapeDe(niveau); const rc = !!(et && et.type === 'rc');
+  return liste.map(m=>{
+    const g = liste.filter(x=>x.groupe === m.groupe); let label = m.groupe;
+    if(rc && g.some(x=>x.bloc)){
+      let R = 0, I = 0, A = 0;
+      g.forEach(x=>{ if(!x.active || !x.evaluee) return; if(x.bloc === 'Ressources') R += x.bareme; else if(x.bloc === 'Intégration') I += x.bareme; else A += x.bareme; });
+      label = m.groupe+' : Ressources '+R+' + Intégration '+I+(A ? ' + Autres '+A : '')+' = '+(R+I+A);
+    }
+    return Object.assign({}, m, { groupeLabel:label });
+  });
+}
+/* Liste du niveau (même si le niveau est désactivé) : liste personnalisée si elle existe, sinon programme MEN par défaut. */
+function progListeNiveau(ecole, niveau){
+  const key = ecole+'|'+niveau;
+  const perso = progPersoE360()[key];
+  if(Array.isArray(perso)) return progEtiquettes(niveau, progNettoyerListe(perso));
+  const m = matieresE360(); const stored = (m[key] && Array.isArray(m[key])) ? m[key] : [];
+  return progEtiquettes(niveau, progMatieresNiveau(niveau).map(b=>{
+    const s = stored.find(x=>x && x.id===b.id); const o = Object.assign({}, b); if(!s) return o;
+    if(typeof s.nom === 'string' && s.nom.trim()) o.nom = s.nom;
+    if(typeof s.active === 'boolean') o.active = s.active;
+    if(b.evaluee && Number(s.bareme) > 0) o.bareme = Number(s.bareme);
+    return o;
+  }));
+}
+function progEstPerso(ecole, niveau){ return Array.isArray(progPersoE360()[ecole+'|'+niveau]); }
+function progEcrireListe(ecole, niveau, liste){ const o = progPersoE360(); o[ecole+'|'+niveau] = progNettoyerListe(liste); ecrire(LS.progMatieres, o); }
+function progNotesMatiere(ecole, niveau, id){ return notesE360().filter(n=>n.matiereId === id && n.niveauId === niveau && n.ecoleId === ecole); }
+function progOuvrir(niveau, ouvert){ window.__progOuvert = window.__progOuvert || {}; window.__progOuvert[niveau] = !!ouvert; }
+/* Chaque action revérifie les droits : Super Admin = école choisie, Promoteur/Directeur = leur école. */
+function progMajMatiere(niveau, id, modif){
+  const ecole = progAutorise(); if(!ecole || !NIVEAUX.includes(niveau)) return;
+  const liste = progListeNiveau(ecole, niveau).map(m=>Object.assign({}, m));
+  const m = liste.find(x=>x.id === id); if(!m){ alert('Matière introuvable.'); rendre(); return; }
+  const err = modif(m, liste, ecole);
+  if(err){ alert(err); rendre(); return; }
+  progEcrireListe(ecole, niveau, liste); rendre();
+}
+function progMatNom(niveau, id, v){
+  const nom = String(v || '').trim().slice(0,70);
+  progMajMatiere(niveau, id, (m, liste)=>{
+    if(!nom) return 'Le nom de la matière est obligatoire.';
+    if(liste.some(x=>x.id !== id && x.groupe === m.groupe && x.nom.toLowerCase() === nom.toLowerCase())) return 'Cette matière existe déjà dans ce domaine.';
+    m.nom = nom; return '';
+  });
+}
+function progMatBareme(niveau, id, v){
+  const b = Number(String(v).replace(',','.'));
+  progMajMatiere(niveau, id, (m, liste, ecole)=>{
+    if(!m.evaluee) return 'Une matière non évaluée n\'a pas de barème.';
+    if(!(b > 0 && b <= 1000)) return 'Barème invalide : indiquez un nombre supérieur à 0 (1000 au maximum).';
+    const max = Math.max(0, ...progNotesMatiere(ecole, niveau, id).map(n=>(typeof n.note === 'number' ? n.note : 0)));
+    if(max > b) return 'Impossible : une note déjà saisie atteint '+max+'. Le barème doit être au moins '+max+'.';
+    m.bareme = Math.round(b*100)/100; return '';
+  });
+}
+function progMatActif(niveau, id, actif){ progMajMatiere(niveau, id, m=>{ m.active = !!actif; return ''; }); }
+function progMatSupprimer(niveau, id){
+  const ecole = progAutorise(); if(!ecole || !NIVEAUX.includes(niveau)) return;
+  const liste = progListeNiveau(ecole, niveau); const m = liste.find(x=>x.id === id); if(!m) return;
+  const nb = progNotesMatiere(ecole, niveau, id).length;
+  if(!confirm('Supprimer « '+m.nom+' » du programme '+niveau+' ?'+(nb ? '\n'+nb+' note(s) déjà saisie(s) ne seront plus affichées.' : ''))) return;
+  progEcrireListe(ecole, niveau, liste.filter(x=>x.id !== id)); rendre();
+}
+function progMatAjouter(niveau){
+  const ecole = progAutorise(); if(!ecole || !NIVEAUX.includes(niveau)) return;
+  const val = suffixe => { const el = document.getElementById('prog-add-'+suffixe+'-'+niveau); return el ? el.value : ''; };
+  const nom = String(val('nom') || '').trim().slice(0,70), dom = String(val('dom') || '').trim().slice(0,90), b = Number(String(val('bar')).replace(',','.'));
+  if(!nom){ alert('Indiquez le nom de la matière.'); return; }
+  if(!(b > 0 && b <= 1000)){ alert('Barème invalide : indiquez un nombre supérieur à 0 (1000 au maximum).'); return; }
+  if(!dom){ alert('Indiquez le domaine.'); return; }
+  const liste = progListeNiveau(ecole, niveau).map(m=>Object.assign({}, m));
+  const ex = liste.find(x=>x.groupe.toLowerCase() === dom.toLowerCase()); const groupe = ex ? ex.groupe : dom;
+  if(liste.some(x=>x.groupe === groupe && x.nom.toLowerCase() === nom.toLowerCase())){ alert('Cette matière existe déjà dans ce domaine.'); return; }
+  liste.push({ id:'perso_'+uid(), nom:nom, bareme:Math.round(b*100)/100, active:true, evaluee:true, groupe:groupe, bloc:'', perso:true });
+  progEcrireListe(ecole, niveau, liste); window.__progOuvert = window.__progOuvert || {}; window.__progOuvert[niveau] = true; rendre();
+}
+function progMatReset(niveau){
+  const ecole = progAutorise(); if(!ecole || !NIVEAUX.includes(niveau)) return;
+  if(!confirm('Rétablir le programme MEN par défaut pour '+niveau+' ? Vos modifications et ajouts de matières seront perdus.')) return;
+  const key = ecole+'|'+niveau; const o = progPersoE360(); delete o[key]; ecrire(LS.progMatieres, o);
+  const mm = matieresE360(); if(mm[key]){ delete mm[key]; sauverMatieres(mm); }
+  rendre();
+}
+function progResumeEtape(et){
+  if(et.type === 'simple') return '<div class="prog-tot"><span class="tag b">Programme par défaut : toutes les notes sur /10</span><span class="tag gr">Non évaluées : '+PROG_E1_LIGNES.filter(l=>l[3] === null).map(l=>esc(l[2])).join(', ')+'</span></div>';
+  return '<div class="muted" style="margin-bottom:6px">Programme par défaut</div><div class="prog-tot">'+progTotauxRC().map(t=>'<span class="tag b">'+esc(progLibelleTotal(t))+'</span>').join('')+'</div>';
+}
+function progEditeurNiveau(ecole, niveau, mod){
+  const liste = progListeNiveau(ecole, niveau); const perso = progEstPerso(ecole, niveau);
+  const nbEv = liste.filter(m=>m.evaluee).length, nbNe = liste.length - nbEv;
+  const ouvert = !!(window.__progOuvert && window.__progOuvert[niveau]);
+  let h = '<details class="prog-det" '+(ouvert ? 'open' : '')+' ontoggle="progOuvrir(\''+niveau+'\', this.open)"><summary><b>Matières · '+niveau+'</b> <span class="tag '+(perso ? 'o' : 'g')+'">'+(perso ? 'Personnalisé' : 'Programme MEN')+'</span> <span class="muted">'+nbEv+' notées · '+nbNe+' non évaluées</span></summary>';
+  if(mod) h += '<div class="muted" style="margin:8px 0">Modifiez le nom, le barème ou l\'activation directement dans le tableau. Chaque changement s\'applique aussitôt dans Notes et dans le Bulletin de '+niveau+'.</div>';
+  h += '<div class="prog-wrap"><table><thead><tr><th>Matière</th><th>Barème</th><th>Active</th>'+(mod ? '<th></th>' : '')+'</tr></thead><tbody>';
+  let dernier = null;
+  liste.forEach(m=>{
+    if(m.groupe !== dernier){ h += '<tr><td colspan="'+(mod ? 4 : 3)+'" style="background:var(--gris);font-weight:700">'+esc(m.groupeLabel || m.groupe)+'</td></tr>'; dernier = m.groupe; }
+    h += '<tr><td>';
+    h += mod ? '<input maxlength="70" value="'+esc(m.nom)+'" aria-label="Nom de la matière" onchange="progMatNom(\''+niveau+'\',\''+m.id+'\',this.value)">' : esc(m.nom);
+    h += '</td><td style="width:120px">';
+    if(!m.evaluee) h += '<span class="tag gr">Non évaluée</span>';
+    else if(mod) h += '<input type="number" min="0.5" step="any" aria-label="Barème" value="'+m.bareme+'" onchange="progMatBareme(\''+niveau+'\',\''+m.id+'\',this.value)">';
+    else h += '/'+m.bareme;
+    h += '</td><td style="width:70px;text-align:center">';
+    h += mod ? '<input type="checkbox" style="width:auto" aria-label="Matière active" '+(m.active ? 'checked' : '')+' onchange="progMatActif(\''+niveau+'\',\''+m.id+'\',this.checked)">' : (m.active ? 'Oui' : 'Non');
+    h += '</td>';
+    if(mod) h += '<td style="width:110px"><button type="button" class="btn btn-r btn-sm" onclick="progMatSupprimer(\''+niveau+'\',\''+m.id+'\')">Supprimer</button></td>';
+    h += '</tr>';
+  });
+  if(liste.length === 0) h += '<tr><td colspan="'+(mod ? 4 : 3)+'" class="muted">Aucune matière.</td></tr>';
+  h += '</tbody></table></div>';
+  if(mod){
+    const doms = []; liste.forEach(m=>{ if(!doms.includes(m.groupe)) doms.push(m.groupe); });
+    h += '<div class="prog-add"><input id="prog-add-nom-'+niveau+'" maxlength="70" placeholder="Nouvelle matière : nom" aria-label="Nom de la nouvelle matière">';
+    h += '<input id="prog-add-bar-'+niveau+'" type="number" min="0.5" step="any" placeholder="Barème" aria-label="Barème de la nouvelle matière" style="max-width:110px">';
+    h += '<input id="prog-add-dom-'+niveau+'" list="prog-dom-'+niveau+'" maxlength="90" placeholder="Domaine" aria-label="Domaine de la nouvelle matière"><datalist id="prog-dom-'+niveau+'">'+doms.map(d=>'<option value="'+esc(d)+'">').join('')+'</datalist>';
+    h += '<button type="button" class="btn btn-v btn-sm" onclick="progMatAjouter(\''+niveau+'\')">Ajouter</button>';
+    if(perso) h += '<button type="button" class="btn btn-o btn-sm" onclick="progMatReset(\''+niveau+'\')">Rétablir le programme MEN</button>';
+    h += '</div>';
+  }
+  return h + '</details>';
 }
 function progDraft(ecole){
   const d = window.__progDraft;
@@ -2017,28 +2174,6 @@ function progToutActiver(){
   const cur = {}; NIVEAUX.forEach(n=>{ cur[n] = true; }); p[ecole] = cur;
   sauverProgrammes(p); window.__progDraft = null; rendre();
 }
-function progTableauE1(){
-  let h = '<div class="prog-wrap"><table><thead><tr><th>Domaine</th><th>Sous-domaine</th><th>Activité</th><th>Note max</th></tr></thead><tbody>';
-  let pd = '', ps = '';
-  PROG_E1_LIGNES.forEach(l=>{
-    h += '<tr><td>'+(l[0]!==pd?'<b>'+esc(l[0])+'</b>':'')+'</td><td>'+((l[1] && (l[1]!==ps || l[0]!==pd))?esc(l[1]):'')+'</td><td>'+esc(l[2])+'</td><td>'+(l[3]===null?'<span class="tag gr">Non évaluée</span>':'<b>/'+l[3]+'</b>')+'</td></tr>';
-    pd = l[0]; ps = l[1];
-  });
-  return h + '</tbody></table></div>';
-}
-function progTableauRC(){
-  const tots = {}; progTotauxRC().forEach(t=>{ tots[t.cle] = t; });
-  let h = '<div class="prog-wrap"><table><thead><tr><th>Domaine</th><th>Sous-domaine</th><th>Bloc</th><th>Note</th><th>Note max</th></tr></thead><tbody>';
-  let pd = '', ps = '';
-  PROG_RC_LIGNES.forEach((l,i)=>{
-    h += '<tr><td>'+(l[0]!==pd?'<b>'+esc(l[0])+'</b>':'')+'</td><td>'+((l[1] && (l[1]!==ps || l[0]!==pd))?esc(l[1]):'')+'</td><td>'+(l[4]?'<span class="tag '+(l[4]==='Ressources'?'b':'or')+'">'+esc(l[4])+'</span>':'')+'</td>';
-    h += '<td>'+esc(l[2])+(l[3]?' <span class="muted">('+esc(l[3])+')</span>':'')+'</td><td>'+(l[6]===null?'<span class="tag gr">Non évaluée</span>':'<b>/'+l[6]+'</b>')+'</td></tr>';
-    pd = l[0]; ps = l[1];
-    const suiv = PROG_RC_LIGNES[i+1];
-    if(l[5] && (!suiv || suiv[5] !== l[5])){ h += '<tr><td colspan="5" style="background:var(--gris)"><b>Total · '+esc(progLibelleTotal(tots[l[5]]))+'</b></td></tr>'; }
-  });
-  return h + '</tbody></table></div>';
-}
 function pageProgrammes(){
   const ecole = progEcoleActive();
   let h = '';
@@ -2057,7 +2192,7 @@ function pageProgrammes(){
   h += '</div></div>';
   PROG_ETAPES.forEach(et=>{
     h += '<div class="card"><h3>'+et.titre+' : '+et.niveaux.join(' / ')+'</h3>';
-    h += (et.type === 'simple') ? progTableauE1() : progTableauRC();
+    h += progResumeEtape(et);
     et.niveaux.forEach(n=>{
       const on = saved[n], d = dr[n], diff = (on !== d);
       h += '<div class="prog-niv"><span class="nom">'+n+'</span><span class="tag '+(on?'g':'gr')+'">'+(on?'Activé':'Non activé')+'</span>';
@@ -2069,6 +2204,7 @@ function pageProgrammes(){
         h += '<button type="button" class="btn btn-p btn-sm" '+(diff?'':'disabled')+' onclick="progConfirmer(\''+n+'\')">Confirmer</button>';
       } else { h += '<span class="muted">Lecture seule</span>'; }
       h += '</div>';
+      h += progEditeurNiveau(ecole, n, mod);
     });
     h += '</div>';
   });
