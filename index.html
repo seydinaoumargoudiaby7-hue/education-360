@@ -265,6 +265,19 @@
   .config-tabs button{background:transparent;border:none;padding:10px 14px;font-weight:700;font-size:13px;color:#6b7c8f;border-bottom:3px solid transparent;margin-bottom:-2px;}
   .config-tabs button.on{color:var(--bleu);border-bottom-color:var(--or);}
 
+  /* Programmes MEN */
+  .prog-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  .prog-tot{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;}
+  .prog-wrap{overflow-x:auto;margin-bottom:6px;}
+  .prog-niv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 2px;margin-top:10px;border-top:1px solid var(--gris2);}
+  .prog-niv .nom{font-weight:800;color:var(--bleu);min-width:44px;}
+  .prog-niv .sp{flex:1;}
+  .prog-sw{position:relative;width:46px;height:26px;border-radius:26px;border:none;background:#c5ceda;padding:0;transition:.15s;flex:none;}
+  .prog-sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .prog-sw.on{background:var(--vert);}
+  .prog-sw.on::after{left:23px;}
+  .prog-sw:focus-visible{outline:2px solid var(--or);outline-offset:2px;}
+
   .check-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--gris2);border-radius:8px;margin-bottom:8px;background:#fff;}
   .check-item .lbl{font-weight:600;flex:1;}
   .check-item.ok{border-color:#a8e6a3;background:#f7fdf7;}
@@ -1351,7 +1364,7 @@ function pageEnfant(){
   let html = '<div class="inline" style="margin-bottom:14px"><button class="btn btn-o btn-sm" onclick="retourParent()">← Retour</button></div>';
   html += '<div class="page-title">'+esc(e.prenom+' '+e.nom)+' — '+esc(u.nomAffiche)+'</div><div class="page-sub">Lecture seule</div>';
   html += '<div class="tabs"><button class="'+(onglet==='notes'?'on':'')+'" onclick="changerOngletEnfant(\'notes\')">Notes</button><button class="'+(onglet==='bulletin'?'on':'')+'" onclick="changerOngletEnfant(\'bulletin\')">Bulletin</button><button class="'+(onglet==='presences'?'on':'')+'" onclick="changerOngletEnfant(\'presences\')">Présences</button><button class="'+(onglet==='paiements'?'on':'')+'" onclick="changerOngletEnfant(\'paiements\')">Paiements</button></div>';
-  if(onglet === 'notes'){ const mats = getMatieresNiveau(e.ecole, niveau).filter(m=>m.active); html += '<div class="card"><h3>Notes '+trim+'</h3>'; if(mats.length===0){ html += '<div class="empty">Aucune matière.</div>'; } else { html += '<table><thead><tr><th>Matière</th><th>Note</th><th>Barème</th><th>Moy.</th></tr></thead><tbody>'; const notes = notesE360(); let tot=0, bar=0; mats.forEach(m=>{ const n = notes.find(x=>x.eleveId===e.id && x.niveauId===niveau && x.matiereId===m.id && x.trimestre===trim); const val = n ? n.note : '—'; let moy = null; if(typeof val==='number'){ tot += val; bar += m.bareme; moy = (val/m.bareme*10).toFixed(2); } html += '<tr><td>'+esc(m.nom)+'</td><td><b>'+esc(val)+'</b></td><td>'+m.bareme+'</td><td>'+(moy===null?'—':moy+'/10')+'</td></tr>'; }); html += '<tr><td><b>MOYENNE</b></td><td colspan="2"></td><td><b>'+(bar>0?(tot/bar*10).toFixed(2):'—')+'/10</b></td></tr></tbody></table>'; } html += '</div>'; }
+  if(onglet === 'notes'){ const mats = getMatieresNiveau(e.ecole, niveau).filter(m=>m.active); html += '<div class="card"><h3>Notes '+trim+'</h3>'; if(mats.length===0){ html += '<div class="empty">Aucune matière.</div>'; } else { html += '<table><thead><tr><th>Matière</th><th>Note</th><th>Barème</th><th>Moy.</th></tr></thead><tbody>'; const notes = notesE360(); let tot=0, bar=0; mats.forEach(m=>{ if(m.evaluee===false){ html += '<tr><td>'+esc(m.nom)+'</td><td colspan="3"><i>Non évaluée</i></td></tr>'; return; } const n = notes.find(x=>x.eleveId===e.id && x.niveauId===niveau && x.matiereId===m.id && x.trimestre===trim); const val = n ? n.note : '—'; let moy = null; if(typeof val==='number'){ tot += val; bar += m.bareme; moy = (val/m.bareme*10).toFixed(2); } html += '<tr><td>'+esc(m.nom)+'</td><td><b>'+esc(val)+'</b></td><td>'+m.bareme+'</td><td>'+(moy===null?'—':moy+'/10')+'</td></tr>'; }); html += '<tr><td><b>MOYENNE</b></td><td colspan="2"></td><td><b>'+(bar>0?(tot/bar*10).toFixed(2):'—')+'/10</b></td></tr></tbody></table>'; } html += '</div>'; }
   else if(onglet === 'bulletin'){ html += '<div class="card"><h3>Bulletin '+trim+'</h3><div class="inline" style="margin-bottom:12px"><button class="btn btn-p" onclick="apercevoirBulletinEnfant()">Aperçu</button><button class="btn btn-v" onclick="imprimerBulletinEnfant()">PDF</button></div><div id="zoneBulletinEnfant"></div></div>'; }
   else if(onglet === 'presences'){ const st = statsPresencesEleveTrimestre(e.id, trim); html += '<div class="card"><h3>Présences '+trim+'</h3><div class="grid g2" style="margin-bottom:14px">'+statCard(st.absences+' j','Absences','r')+statCard(st.retards+' j','Retards','o')+'</div>'; const hist = presencesE360().filter(p=>p.eleveId===e.id && (p.statut==='Absent'||p.statut==='Retard')).sort((a,b)=>b.date.localeCompare(a.date)); if(hist.length>0){ html += '<table><thead><tr><th>Date</th><th>Statut</th><th>Motif</th></tr></thead><tbody>'; hist.forEach(p=>{ html += '<tr><td>'+esc(p.date)+'</td><td><span class="tag '+(p.statut==='Absent'?'r':'o')+'">'+esc(p.statut)+'</span></td><td>'+esc(p.motif||'—')+'</td></tr>'; }); html += '</tbody></table>'; } html += '</div>'; }
   else if(onglet === 'paiements'){ const sit = situationEleve(e); html += '<div class="card"><h3>Paiements</h3><div class="grid g3" style="margin-bottom:14px">'+statCard(fmtFCFA(sit.du),'Dû','')+statCard(fmtFCFA(sit.paye),'Payé','g')+statCard(fmtFCFA(sit.reste),'Reste', sit.reste>0?'r':'g')+'</div>'; const pays = paiements().filter(p=>p.eleveId===e.id); if(pays.length>0){ html += '<table style="margin-top:14px"><thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Reçu</th></tr></thead><tbody>'; pays.slice().reverse().forEach(p=>{ html += '<tr><td>'+fmtDate(pDate(p))+'</td><td>'+esc(p.type)+'</td><td>'+fmtFCFA(mPaye(p))+'</td><td><button class="btn btn-o btn-sm" onclick="voirRecu(\''+p.id+'\')">Voir</button></td></tr>'; }); html += '</tbody></table>'; } html += '</div>'; }
@@ -1366,7 +1379,20 @@ function imprimerBulletinEnfant(){ const e = eleves().find(x=>x.id===window.__en
    NOTES
    ========================================================================= */
 function trimestres(){ return ['T1','T2','T3']; }
-function getMatieresNiveau(ecole, niveau){ const m = matieresE360(); const key = ecole+'|'+niveau; if(m[key] && Array.isArray(m[key])) return m[key]; return (NIVEAUX.includes(niveau)) ? [{id:'mat_fr', nom:'Français', bareme:80, active:true},{id:'mat_ma', nom:'Maths', bareme:40, active:true}] : []; }
+function getMatieresNiveau(ecole, niveau){
+  const m = matieresE360(); const key = ecole+'|'+niveau;
+  if(!NIVEAUX.includes(niveau)){ if(m[key] && Array.isArray(m[key])) return m[key]; return []; }
+  /* Niveau désactivé dans Configuration > Programmes : aucune matière. Niveau activé : matières du programme MEN. */
+  if(!progActifs(ecole)[niveau]) return [];
+  const stored = (m[key] && Array.isArray(m[key])) ? m[key] : [];
+  return progMatieresNiveau(niveau).map(b=>{
+    const s = stored.find(x=>x && x.id===b.id); const o = Object.assign({}, b); if(!s) return o;
+    if(typeof s.nom === 'string' && s.nom.trim()) o.nom = s.nom;
+    if(typeof s.active === 'boolean') o.active = s.active;
+    if(b.evaluee && Number(s.bareme) > 0) o.bareme = Number(s.bareme);
+    return o;
+  });
+}
 function getReglages(ecole, niveau){ const r = reglagesBulletin(); const key = ecole+'|'+niveau; return Object.assign({ ville:'', ief:'', ia:'', tel:'', annee:'2026-2027', maitre:'', chef:'', date:'', opts:{ obs:true, cond:true, abs:true, appr:true, mait:true, qr:true, dec:true, ann:true, par:true, rang:true, dbl:true } }, r[key] || {}); }
 function sauverReglagesNiveau(ecole, niveau, obj){ const r = reglagesBulletin(); r[ecole+'|'+niveau] = obj; sauverReglages(r); }
 function isVerrouille(ecole, niveau, trimestre){ const v = verrousE360(); return !!v[ecole+'|'+niveau+'|'+trimestre]; }
@@ -1382,7 +1408,7 @@ function pageNotes(){
   const u = trouverUnite(selEcole, cleSel);
   let niveauxDispo = u ? (u.classe.niveaux || []) : [];
   const selNiveau = window.__selNiveauNotes && niveauxDispo.includes(window.__selNiveauNotes) ? window.__selNiveauNotes : (niveauxDispo[0] || '');
-  const mats = selNiveau ? getMatieresNiveau(selEcole, selNiveau).filter(m=>m.active) : [];
+  const mats = selNiveau ? getMatieresNiveau(selEcole, selNiveau).filter(m=>m.active && m.evaluee!==false) : [];
   const selMat = window.__selMatNotes && mats.find(m=>m.id===window.__selMatNotes) ? window.__selMatNotes : (mats[0] && mats[0].id) || '';
   const selTrim = window.__selTrimNotes || 'T1';
   window.__selEcoleNotes = selEcole; window.__selClasseNotes = cleSel; window.__selNiveauNotes = selNiveau; window.__selMatNotes = selMat; window.__selTrimNotes = selTrim;
@@ -1390,17 +1416,18 @@ function pageNotes(){
   html += '<div class="champ"><label>École</label><select onchange="changerEcoleNotes(this.value)">'+mesEcoles.map(n=>'<option '+(n===selEcole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Classe</label><select onchange="changerClasseNotes(this.value)">'+unitesAuto.map(x=>'<option value="'+x.cle+'" '+(x.cle===cleSel?'selected':'')+'>'+esc(x.nomAffiche)+'</option>').join('')+'</select></div>';
   html += '<div class="champ"><label>Niveau</label><select onchange="changerNiveauNotes(this.value)">'+niveauxDispo.map(n=>'<option '+(n===selNiveau?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>';
-  html += '<div class="champ"><label>Matière</label><select onchange="changerMatNotes(this.value)">'+mats.map(m=>'<option value="'+m.id+'" '+(m.id===selMat?'selected':'')+'>'+esc(m.nom)+'</option>').join('')+'</select></div>';
+  html += '<div class="champ"><label>Matière</label><select onchange="changerMatNotes(this.value)">'+progOptionsMatieres(mats, selMat)+'</select></div>';
   html += '<div class="champ"><label>Trimestre</label><select onchange="changerTrimNotes(this.value)">'+trimestres().map(t=>'<option '+(t===selTrim?'selected':'')+'>'+t+'</option>').join('')+'</select></div></div></div>';
   if(!u) return html + '<div class="empty">Aucune classe.</div>';
+  if(selNiveau && mats.length===0){ html += '<div class="alerte o">'+(progActifs(selEcole)[selNiveau] ? 'Aucune matière évaluée pour ce niveau.' : 'Niveau '+esc(selNiveau)+' non activé : activez-le dans Configuration &gt; Programmes.')+'</div>'; return html; }
   const verrou = isVerrouille(selEcole, selNiveau, selTrim);
   if(verrou){ html += '<div class="alerte o">Trimestre verrouillé.</div>'; }
   const elevesFiltres = elevesDeUnite(selEcole, cleSel).filter(e=>(e.niveau||e.classe)===selNiveau);
   const mat = mats.find(m=>m.id===selMat);
   const notes = notesE360();
-  html += '<div class="card"><h3>'+esc(u.nomAffiche)+' · '+esc(selNiveau)+' · '+esc(mat?mat.nom:'')+'</h3>';
+  html += '<div class="card"><h3>'+esc(u.nomAffiche)+' · '+esc(selNiveau)+' · '+esc(mat?mat.nom:'')+(mat?' · /'+mat.bareme:'')+'</h3>'+progEntete(selNiveau);
   if(elevesFiltres.length===0){ html += '<div class="empty">Aucun élève.</div>'; }
-  else { html += '<table><thead><tr><th>Matricule</th><th>Élève</th><th>Note</th><th>Actions</th></tr></thead><tbody>'; elevesFiltres.forEach(e=>{ const n = notes.find(x=>x.eleveId===e.id && x.niveauId===selNiveau && x.matiereId===selMat && x.trimestre===selTrim); const val = n ? n.note : ''; const valide = n && estValide('note', n.id); let input; if(estSuperAdmin() || S.user.role === 'Directeur' || (!valide && S.user.role === 'Enseignant')) input = '<input style="max-width:110px" '+(verrou?'disabled':'')+' value="'+esc(val==='ABS'?'ABS':val)+'" onchange="saisirNote(\''+e.id+'\',\''+selNiveau+'\',\''+selMat+'\',\''+selTrim+'\',\''+selEcole+'\',this.value)">'; else if(valide) input = '<b>'+esc(val)+'</b> <span class="tag gr">validée</span>'; else input = '<b>'+esc(val)+'</b>'; html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+input+'</td><td>'; if(n){ if(estSuperAdmin()){ html += boutonModifier('note', n.id, true) + ' ' + boutonSupprimer('note', n.id, true); } else if(!valide && S.user.role === 'Directeur'){ html += '<button class="btn btn-v btn-sm" onclick="validerNote(\''+n.id+'\')">Valider</button>'; } else if(valide){ html += '<span class="tag gr">lecture seule</span>'; } } html += '</td></tr>'; }); html += '</tbody></table>'; }
+  else { html += '<table><thead><tr><th>Matricule</th><th>Élève</th><th>Note'+(mat?' (/'+mat.bareme+')':'')+'</th><th>Actions</th></tr></thead><tbody>'; elevesFiltres.forEach(e=>{ const n = notes.find(x=>x.eleveId===e.id && x.niveauId===selNiveau && x.matiereId===selMat && x.trimestre===selTrim); const val = n ? n.note : ''; const valide = n && estValide('note', n.id); let input; if(estSuperAdmin() || S.user.role === 'Directeur' || (!valide && S.user.role === 'Enseignant')) input = '<input style="max-width:110px" '+(verrou?'disabled':'')+' value="'+esc(val==='ABS'?'ABS':val)+'" onchange="saisirNote(\''+e.id+'\',\''+selNiveau+'\',\''+selMat+'\',\''+selTrim+'\',\''+selEcole+'\',this.value)">'; else if(valide) input = '<b>'+esc(val)+'</b> <span class="tag gr">validée</span>'; else input = '<b>'+esc(val)+'</b>'; html += '<tr><td>'+esc(e.matricule)+'</td><td>'+esc(e.nom+' '+e.prenom)+'</td><td>'+input+'</td><td>'; if(n){ if(estSuperAdmin()){ html += boutonModifier('note', n.id, true) + ' ' + boutonSupprimer('note', n.id, true); } else if(!valide && S.user.role === 'Directeur'){ html += '<button class="btn btn-v btn-sm" onclick="validerNote(\''+n.id+'\')">Valider</button>'; } else if(valide){ html += '<span class="tag gr">lecture seule</span>'; } } html += '</td></tr>'; }); html += '</tbody></table>'; }
   html += '</div>';
   return html;
 }
@@ -1414,6 +1441,7 @@ function saisirNote(eleveId, niveauId, matiereId, trimestre, ecoleId, val){
   if(!ROLES_NOTES.includes(S.user.role)){ alert('Accès refusé.'); return; }
   if(isVerrouille(ecoleId, niveauId, trimestre)){ alert('Verrouillé.'); rendre(); return; }
   const mat = getMatieresNiveau(ecoleId, niveauId).find(m=>m.id===matiereId); if(!mat) return;
+  if(mat.evaluee === false){ alert('Matière non évaluée : pas de note.'); rendre(); return; }
   const notes = notesE360();
   const idx = notes.findIndex(x=>x.eleveId===eleveId && x.niveauId===niveauId && x.matiereId===matiereId && x.trimestre===trimestre);
   if(idx>=0 && estValide('note', notes[idx].id) && !estSuperAdmin()){ alert('Élément validé.'); rendre(); return; }
@@ -1462,7 +1490,7 @@ function genererBulletinHTML(e, trimestre){
   const C = TRIM_COL[trimestre] || '#eee';
   const sx = e.sexe==='F' ? 'Fille' : 'Garçon';
   const mat = e.matricule || codeEleveBulletin(e, trimestre, ue.cle, niveau);
-  const rows = mats.map(m=>{ const v = res.detail[m.id]; let valAffiche = ''; if(v==='ABS') valAffiche='ABS'; else if(typeof v==='number') valAffiche=v; return '<tr><td>'+esc(m.nom)+' <small>(/'+m.bareme+')</small></td><td class="c">'+esc(valAffiche)+'</td></tr>'; }).join('');
+  const rows = mats.length===0 ? '<tr><td colspan="2" class="c">'+(progActifs(e.ecole)[niveau] ? 'Aucune matière' : 'Programme non activé pour ce niveau')+'</td></tr>' : mats.map((m,i)=>{ const hd = (m.groupe && (i===0 || mats[i-1].groupe!==m.groupe)) ? '<tr><td colspan="2" style="font-weight:700;text-align:left">'+esc(m.groupeLabel||m.groupe)+'</td></tr>' : ''; if(m.evaluee===false){ return hd+'<tr><td>'+esc(m.nom)+'</td><td class="c"><i>Non évaluée</i></td></tr>'; } const v = res.detail[m.id]; let valAffiche = ''; if(v==='ABS') valAffiche='ABS'; else if(typeof v==='number') valAffiche=v; return hd+'<tr><td>'+esc(m.nom)+' <small>(/'+m.bareme+')</small></td><td class="c">'+esc(valAffiche)+'</td></tr>'; }).join('');
   const obsAuto = O.appr ? apprAuto(res.moy) : '';
   return '<div class="cpb-page"><div class="cpb-hd"><div class="cpb-hl"><b>République du Sénégal</b><br>'+cpbFlag+'<br>Année '+esc(Z.annee)+'<br><b>'+esc(ue.nomAffiche)+'</b></div><div class="cpb-ctr" style="background:'+C+'"><div class="cpb-bt">BULLETIN - '+TRIM_LAB[trimestre]+'</div><div class="cpb-mat">'+esc(mat)+'</div></div><div class="cpb-hr">EE '+esc(ecole.nom)+'</div></div><div class="cpb-el"><div>Matricule : <b>'+esc(mat)+'</b></div><div class="cpb-nm">'+esc(e.prenom)+' '+esc(e.nom)+'</div><div>'+sx+'</div><div>Né(e) '+esc(e.naissance||'..........')+'</div><div>Niveau : '+esc(niveau)+'</div></div><table class="cpb-mt"><tr><th>Matière</th><th>Note</th></tr>'+rows+'</table><div class="cpb-ob"><b>OBSERVATIONS :</b> '+esc(obsAuto)+'</div></div>';
 }
@@ -1636,12 +1664,214 @@ function pageConfiguration(){
 
   if(tab === 'batiments'){ const bats = batimentsE360().filter(b=>b.ecole===ecole); html += '<div class="card"><h3>Bâtiments</h3>'; if(peutModifier){ html += '<div class="grid g3"><div class="champ"><label>Nom</label><input id="btNom"></div><div class="champ"><label>Nb salles</label><input type="number" id="btNb"></div><div class="champ"><label>&nbsp;</label><button class="btn btn-v" onclick="ajouterBatiment()">Ajouter</button></div></div>'; } if(bats.length>0){ html += '<table><thead><tr><th>Nom</th><th>Nb salles</th><th>Actions</th></tr></thead><tbody>'; bats.forEach(b=>{ html += '<tr><td>'+esc(b.nom)+'</td><td>'+b.nbSalles+'</td><td>'; if(peutModifier) html += boutonModifier('batiment', b.id, true); html += '</td></tr>'; }); html += '</tbody></table>'; } html += '</div>'; }
   else if(tab === 'salles'){ const salles = sallesE360().filter(s=>s.ecole===ecole); const bats = batimentsE360().filter(b=>b.ecole===ecole); html += '<div class="card"><h3>Salles</h3>'; if(peutModifier && bats.length > 0){ html += '<div class="grid g4"><div class="champ"><label>Nom</label><input id="slNom"></div><div class="champ"><label>Bâtiment</label><select id="slBat">'+bats.map(b=>'<option>'+esc(b.nom)+'</option>').join('')+'</select></div><div class="champ"><label>Capacité</label><input type="number" id="slCap"></div><div class="champ"><label>Type</label><select id="slType">'+TYPES_SALLE.map(t=>'<option>'+t+'</option>').join('')+'</select></div><div class="champ"><label>&nbsp;</label><button class="btn btn-v" onclick="ajouterSalle()">Ajouter</button></div></div>'; } if(salles.length>0){ html += '<table><thead><tr><th>Nom</th><th>Bâtiment</th><th>Capacité</th><th>Type</th><th>Actions</th></tr></thead><tbody>'; salles.forEach(s=>{ html += '<tr><td>'+esc(s.nom)+'</td><td>'+esc(s.batiment)+'</td><td>'+s.capacite+'</td><td>'+esc(s.type)+'</td><td>'; if(peutModifier) html += boutonModifier('salle', s.id, true); html += '</td></tr>'; }); html += '</tbody></table>'; } html += '</div>'; }
-  else if(tab === 'programmes'){ html += '<div class="card"><h3>Programmes</h3><table><thead><tr><th>Niveau</th><th>Programme</th></tr></thead><tbody>'; NIVEAUX.forEach(n=>{ html += '<tr><td>'+n+'</td><td>Programme national MEN</td></tr>'; }); html += '</tbody></table></div>'; }
+  else if(tab === 'programmes'){ html += pageProgrammes(); }
   else if(tab === 'periodes'){ const periodes = periodesE360().filter(p=>p.ecole===ecole); html += '<div class="card"><h3>Périodes</h3>'; if(peutModifier){ html += '<div class="grid g4"><div class="champ"><label>Année</label><input id="peAnnee"></div><div class="champ"><label>Type</label><select id="peType"><option>Trimestre</option><option>Semestre</option></select></div><div class="champ"><label>Libellé</label><input id="peLib"></div><div class="champ"><label>Début</label><input type="date" id="peDeb"></div><div class="champ"><label>Fin</label><input type="date" id="peFin"></div><div class="champ"><label>&nbsp;</label><button class="btn btn-v" onclick="ajouterPeriode()">Ajouter</button></div></div>'; } if(periodes.length>0){ html += '<table><thead><tr><th>Année</th><th>Libellé</th><th>Début</th><th>Fin</th><th>Active</th></tr></thead><tbody>'; periodes.forEach(p=>{ html += '<tr><td>'+esc(p.annee)+'</td><td>'+esc(p.libelle)+'</td><td>'+fmtDate(p.debut)+'</td><td>'+fmtDate(p.fin)+'</td><td>'; if(peutModifier) html += '<input type="checkbox" '+(p.active?'checked':'')+' onchange="activerPeriode(\''+p.id+'\')">'; else html += p.active?'<span class="tag g">Active</span>':'<span class="tag gr">Inactive</span>'; html += '</td></tr>'; }); html += '</tbody></table>'; } html += '</div>'; }
   else if(tab === 'banque'){ const bq = banqueE360()[ecole] || {}; html += '<div class="card"><h3>Compte bancaire</h3><div class="grid g3"><div class="champ"><label>Banque</label><input id="bqNom" value="'+esc(bq.nom||'')+'" '+(bq.verrouille && !estSuperAdmin()?'disabled':'')+'></div><div class="champ"><label>Numéro</label><input id="bqNum" value="'+esc(bq.num||'')+'" '+(bq.verrouille && !estSuperAdmin()?'disabled':'')+'></div><div class="champ"><label>Titulaire</label><input id="bqTit" value="'+esc(bq.titulaire||'')+'" '+(bq.verrouille && !estSuperAdmin()?'disabled':'')+'></div></div>'; if(bq.verrouille){ html += '<div class="alerte o">🔒 Compte verrouillé.</div>'; } if(peutModifier){ html += '<div class="inline"><button class="btn btn-p" onclick="enregistrerBanque()" '+(bq.verrouille && !estSuperAdmin()?'disabled':'')+'>Enregistrer</button>'; if(!bq.verrouille){ html += '<button class="btn btn-sa" onclick="verrouillerBanque()">🔒 Verrouiller</button>'; } else if(estSuperAdmin()){ html += '<button class="btn btn-or" onclick="deverrouillerBanque()">Déverrouiller</button>'; } html += '</div>'; } html += '</div>'; }
   else if(tab === 'etablissement'){ const info = etablissementE360()[ecole] || {}; html += '<div class="card"><h3>Fiche établissement</h3>'; if(peutModifier){ html += '<div class="grid g2"><div class="champ"><label>Nom</label><input id="etNom" value="'+esc(info.nom||ecole)+'"></div><div class="champ"><label>Directeur</label><input id="etDir" value="'+esc(info.directeur||'')+'"></div><div class="champ"><label>IEF</label><input id="etIef" value="'+esc(info.ief||'')+'"></div><div class="champ"><label>IA</label><input id="etIa" value="'+esc(info.ia||'')+'"></div><div class="champ"><label>Ville</label><input id="etVille" value="'+esc(info.ville||'')+'"></div><div class="champ"><label>Tél</label><input id="etTel" value="'+esc(info.tel||'')+'"></div></div><button class="btn btn-p" onclick="enregistrerEtablissement()">Enregistrer</button>'; } else { html += '<div class="fiche-row"><span>Nom</span><b>'+esc(info.nom||ecole)+'</b></div><div class="fiche-row"><span>Directeur</span><b>'+esc(info.directeur||'—')+'</b></div>'; } html += '</div>'; }
   return html;
 }
+/* =========================================================================
+   PROGRAMMES MEN — activation par niveau (Configuration > Programmes)
+   Stockage : e360_programmes = { "<école>": { CI:true, CP:true, ... } }
+   Par défaut (rien d'enregistré) : les 6 niveaux sont activés.
+   ========================================================================= */
+const PROG_ETAPES = [
+  { id:'e1', titre:'Étape 1', niveaux:['CI','CP'], type:'simple' },
+  { id:'e2', titre:'Étape 2', niveaux:['CE1','CE2'], type:'rc' },
+  { id:'e3', titre:'Étape 3', niveaux:['CM1','CM2'], type:'rc' }
+];
+/* Données issues du fichier « Décompte des bulletins élémentaire » (feuilles Étape 1, Étape 2, Étape 3). */
+/* Étape 1 (CI / CP) : [domaine, sous-domaine, activité, note max]  (null = Non évaluée) */
+const PROG_E1_LIGNES = [
+  ['Langue et Communication','Communication orale','Langage',10],
+  ['Langue et Communication','Communication orale','Récitation',10],
+  ['Langue et Communication','Communication écrite','Lecture-écriture',10],
+  ['Langue et Communication','Communication écrite','Production écrite',10],
+  ['Mathématiques','','Activités géométriques',10],
+  ['Mathématiques','','Activités numériques',10],
+  ['Mathématiques','','Activités de mesure',10],
+  ['Mathématiques','','Activités Résolution de problèmes',10],
+  ['Éducation à la science et à la vie sociale','Découverte du monde','Histoire',10],
+  ['Éducation à la science et à la vie sociale','Découverte du monde','Géographie',10],
+  ['Éducation à la science et à la vie sociale','Découverte du monde','Initiation scientifique et technologique',10],
+  ['Éducation à la science et à la vie sociale','Éducation au développement durable','Vivre dans son milieu',10],
+  ['Éducation à la science et à la vie sociale','Éducation au développement durable','Vivre ensemble',10],
+  ['Éducation physique, sportive et artistique','Éducation physique et sportive','Activités physiques',null],
+  ['Éducation physique, sportive et artistique','Éducation physique et sportive','Activités sportives',null],
+  ['Éducation physique, sportive et artistique','Éducation artistique','Arts plastiques',10],
+  ['Éducation physique, sportive et artistique','Éducation artistique','Éducation musicale',10],
+  ['Éducation physique, sportive et artistique','Éducation artistique','Arts scéniques',null],
+  ['Arabe','','Arabe',10]
+];
+/* Étapes 2 et 3 (CE1, CE2, CM1, CM2) : [domaine, sous-domaine, libellé, activités couvertes, bloc, clé du total, note max] */
+const PROG_RC_LIGNES = (function(){
+  const L = 'Langue et Communication', M = 'Mathématiques', S = 'Éducation à la science et à la vie sociale', P = 'Éducation physique, sportive et artistique';
+  const DM = 'Découverte du monde', EDD = 'Éducation au développement durable', R = 'Ressources', I = 'Intégration';
+  return [
+    [L,'Communication orale','Expression orale','Expression orale, Récitation',R,L,20],
+    [L,'Communication écrite','Lecture','Lecture, Vocabulaire, Grammaire, Conjugaison, Orthographe',R,L,20],
+    [L,'','Intégration','',I,L,60],
+    [M,'','Activités géométriques','',R,M,10],
+    [M,'','Activités numériques','',R,M,10],
+    [M,'','Activités de mesure','',R,M,10],
+    [M,'','Activités Résolution de problèmes','',R,M,10],
+    [M,'','Intégration','',I,M,60],
+    [S,DM,'Histoire','',R,DM,8],
+    [S,DM,'Géographie','',R,DM,8],
+    [S,DM,'Initiation scientifique et technologique','',R,DM,8],
+    [S,DM,'Intégration','',I,DM,16],
+    [S,EDD,'Vivre dans son milieu','',R,EDD,12],
+    [S,EDD,'Vivre ensemble','',R,EDD,12],
+    [S,EDD,'Intégration','',I,EDD,16],
+    [P,'Éducation physique et sportive','Activités physiques','','','',null],
+    [P,'Éducation physique et sportive','Activités sportives','','','',null],
+    [P,'Éducation artistique','Arts plastiques','','','',10],
+    [P,'Éducation artistique','Éducation musicale','','','',10],
+    [P,'Éducation artistique','Arts scéniques','','','',null],
+    ['Arabe','','Arabe','','','',10]
+  ];
+})();
+
+function progEcolesDispo(){ return [...new Set(ecoles().map(e=>e.nom).concat(eleves().map(e=>e.ecole)))].filter(n=>n && n!=='—').sort(); }
+function progEcoleActive(){
+  if(estSuperAdmin()){ const l = progEcolesDispo(); return l.includes(window.__progEcole) ? window.__progEcole : (l[0] || null); }
+  return (S.user.ecole && S.user.ecole!=='—') ? S.user.ecole : null;
+}
+/* Super Admin : toutes les écoles. Directeur (et Promoteur, comme les autres onglets) : SON école uniquement. Autres rôles : lecture seule. */
+function progPeutModifier(ecole){
+  if(!S.user || !ecole) return false;
+  if(estSuperAdmin()) return true;
+  if(['Directeur','Promoteur'].includes(S.user.role)) return ecole === S.user.ecole;
+  return false;
+}
+function progActifs(ecole){
+  const all = programmesE360();
+  const s = (all && !Array.isArray(all) && all[ecole]) ? all[ecole] : {};
+  const o = {}; NIVEAUX.forEach(n=>{ o[n] = (s[n] === false) ? false : true; });
+  return o;
+}
+function progTousActifs(ecole){ const a = progActifs(ecole); return NIVEAUX.every(n=>a[n]); }
+/* Liens Programmes -> Notes / Bulletins : un niveau activé fournit ses matières et ses notes max ; un niveau désactivé n'en fournit aucune. */
+function progEtapeDe(niveau){ return PROG_ETAPES.find(x=>x.niveaux.includes(niveau)) || null; }
+function progTotauxRC(){
+  const t = {}, ordre = [];
+  PROG_RC_LIGNES.forEach(l=>{ if(!l[4] || l[6]===null) return; const k = l[5]; if(!t[k]){ t[k] = { cle:k, R:0, I:0 }; ordre.push(k); } if(l[4]==='Ressources') t[k].R += l[6]; else t[k].I += l[6]; });
+  return ordre.map(k=>t[k]);
+}
+function progLibelleTotal(t){ return t.cle+' : Ressources '+t.R+' + Intégration '+t.I+' = '+(t.R+t.I); }
+function progEntete(niveau){
+  const et = progEtapeDe(niveau); if(!et || et.type !== 'rc') return '';
+  return '<div class="prog-tot">'+progTotauxRC().map(t=>'<span class="tag b">'+esc(progLibelleTotal(t))+'</span>').join('')+'</div>';
+}
+function progMatieresNiveau(niveau){
+  const et = progEtapeDe(niveau); if(!et) return [];
+  const out = [];
+  if(et.type === 'simple'){
+    PROG_E1_LIGNES.forEach((l,i)=>{ const ev = (l[3] !== null); out.push({ id:'men2_'+niveau+'_'+(i+1), nom:l[2], bareme:(ev?l[3]:0), active:true, evaluee:ev, groupe:l[0], groupeLabel:l[0] }); });
+  } else {
+    const tots = {}; progTotauxRC().forEach(t=>{ tots[t.cle] = t; });
+    PROG_RC_LIGNES.forEach((l,i)=>{ const ev = (l[6] !== null); const t = l[5] ? tots[l[5]] : null;
+      out.push({ id:'men2_'+niveau+'_'+(i+1), nom:(l[4]==='Intégration' ? 'Intégration · '+l[5] : l[2]), bareme:(ev?l[6]:0), active:true, evaluee:ev, groupe:(l[5] || l[0]), groupeLabel:(t ? progLibelleTotal(t) : l[0]) }); });
+  }
+  return out;
+}
+/* Liste déroulante des matières (Notes) : groupée par domaine, avec la note max de chaque ligne. */
+function progOptionsMatieres(mats, selMat){
+  let h = '', last = null, ouvert = false;
+  mats.forEach(m=>{
+    if(m.groupe && m.groupe !== last){ if(ouvert) h += '</optgroup>'; h += '<optgroup label="'+esc(m.groupeLabel || m.groupe)+'">'; ouvert = true; last = m.groupe; }
+    h += '<option value="'+m.id+'" '+(m.id===selMat?'selected':'')+'>'+esc(m.nom)+' /'+m.bareme+'</option>';
+  });
+  if(ouvert) h += '</optgroup>';
+  return h;
+}
+function progDraft(ecole){
+  const d = window.__progDraft;
+  if(!d || d.ecole !== ecole || d.uid !== S.user.id){ window.__progDraft = { uid:S.user.id, ecole:ecole, v:Object.assign({}, progActifs(ecole)) }; }
+  return window.__progDraft.v;
+}
+function progAutorise(){
+  const ecole = progEcoleActive();
+  if(!progPeutModifier(ecole)){ alert('Accès refusé.'); return null; }
+  return ecole;
+}
+function progChangerEcole(v){ window.__progEcole = v; window.__progDraft = null; rendre(); }
+function progBasculer(niv){
+  const ecole = progAutorise(); if(!ecole || !NIVEAUX.includes(niv)) return;
+  const d = progDraft(ecole); d[niv] = !d[niv]; rendre();
+}
+function progConfirmer(niv){
+  const ecole = progAutorise(); if(!ecole || !NIVEAUX.includes(niv)) return;
+  const d = progDraft(ecole);
+  const all = programmesE360(); const p = (all && !Array.isArray(all)) ? all : {};
+  const cur = progActifs(ecole); cur[niv] = !!d[niv]; p[ecole] = cur;
+  sauverProgrammes(p); window.__progDraft = null; rendre();
+  alert(niv + ' : ' + (cur[niv] ? 'activé.' : 'non activé.'));
+}
+function progToutActiver(){
+  const ecole = progAutorise(); if(!ecole) return;
+  const all = programmesE360(); const p = (all && !Array.isArray(all)) ? all : {};
+  const cur = {}; NIVEAUX.forEach(n=>{ cur[n] = true; }); p[ecole] = cur;
+  sauverProgrammes(p); window.__progDraft = null; rendre();
+}
+function progTableauE1(){
+  let h = '<div class="prog-wrap"><table><thead><tr><th>Domaine</th><th>Sous-domaine</th><th>Activité</th><th>Note max</th></tr></thead><tbody>';
+  let pd = '', ps = '';
+  PROG_E1_LIGNES.forEach(l=>{
+    h += '<tr><td>'+(l[0]!==pd?'<b>'+esc(l[0])+'</b>':'')+'</td><td>'+((l[1] && (l[1]!==ps || l[0]!==pd))?esc(l[1]):'')+'</td><td>'+esc(l[2])+'</td><td>'+(l[3]===null?'<span class="tag gr">Non évaluée</span>':'<b>/'+l[3]+'</b>')+'</td></tr>';
+    pd = l[0]; ps = l[1];
+  });
+  return h + '</tbody></table></div>';
+}
+function progTableauRC(){
+  const tots = {}; progTotauxRC().forEach(t=>{ tots[t.cle] = t; });
+  let h = '<div class="prog-wrap"><table><thead><tr><th>Domaine</th><th>Sous-domaine</th><th>Bloc</th><th>Note</th><th>Note max</th></tr></thead><tbody>';
+  let pd = '', ps = '';
+  PROG_RC_LIGNES.forEach((l,i)=>{
+    h += '<tr><td>'+(l[0]!==pd?'<b>'+esc(l[0])+'</b>':'')+'</td><td>'+((l[1] && (l[1]!==ps || l[0]!==pd))?esc(l[1]):'')+'</td><td>'+(l[4]?'<span class="tag '+(l[4]==='Ressources'?'b':'or')+'">'+esc(l[4])+'</span>':'')+'</td>';
+    h += '<td>'+esc(l[2])+(l[3]?' <span class="muted">('+esc(l[3])+')</span>':'')+'</td><td>'+(l[6]===null?'<span class="tag gr">Non évaluée</span>':'<b>/'+l[6]+'</b>')+'</td></tr>';
+    pd = l[0]; ps = l[1];
+    const suiv = PROG_RC_LIGNES[i+1];
+    if(l[5] && (!suiv || suiv[5] !== l[5])){ h += '<tr><td colspan="5" style="background:var(--gris)"><b>Total · '+esc(progLibelleTotal(tots[l[5]]))+'</b></td></tr>'; }
+  });
+  return h + '</tbody></table></div>';
+}
+function pageProgrammes(){
+  const ecole = progEcoleActive();
+  let h = '';
+  if(estSuperAdmin()){
+    const l = progEcolesDispo();
+    if(l.length === 0) return '<div class="alerte o">Aucune école disponible.</div>';
+    h += '<div class="card"><div class="champ" style="margin-bottom:0"><label>École</label><select onchange="progChangerEcole(this.value)">'+l.map(n=>'<option '+(n===ecole?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div></div>';
+  }
+  if(!ecole) return h + '<div class="alerte o">Aucune école rattachée à ce compte.</div>';
+  const mod = progPeutModifier(ecole);
+  const saved = progActifs(ecole);
+  const dr = progDraft(ecole);
+  const nbOn = NIVEAUX.filter(n=>saved[n]).length;
+  h += '<div class="card"><div class="prog-head"><div><h3 style="margin-bottom:4px">Programmes MEN · '+esc(ecole)+'</h3><div class="muted">'+nbOn+' / '+NIVEAUX.length+' niveaux activés'+(mod?'':' · Lecture seule')+'</div></div>';
+  if(mod) h += '<button class="btn btn-v" onclick="progToutActiver()">Tout activer</button>';
+  h += '</div></div>';
+  PROG_ETAPES.forEach(et=>{
+    h += '<div class="card"><h3>'+et.titre+' : '+et.niveaux.join(' / ')+'</h3>';
+    h += (et.type === 'simple') ? progTableauE1() : progTableauRC();
+    et.niveaux.forEach(n=>{
+      const on = saved[n], d = dr[n], diff = (on !== d);
+      h += '<div class="prog-niv"><span class="nom">'+n+'</span><span class="tag '+(on?'g':'gr')+'">'+(on?'Activé':'Non activé')+'</span>';
+      if(diff) h += '<span class="tag o">Modification non confirmée</span>';
+      h += '<span class="sp"></span>';
+      if(mod){
+        h += '<span class="muted">'+(d?'Désactiver':'Activer')+'</span>';
+        h += '<button type="button" class="prog-sw '+(d?'on':'')+'" role="switch" aria-checked="'+(d?'true':'false')+'" aria-label="'+(d?'Désactiver':'Activer')+' '+n+'" onclick="progBasculer(\''+n+'\')"></button>';
+        h += '<button type="button" class="btn btn-p btn-sm" '+(diff?'':'disabled')+' onclick="progConfirmer(\''+n+'\')">Confirmer</button>';
+      } else { h += '<span class="muted">Lecture seule</span>'; }
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+
 function changerCfgTab(t){ window.__cfgTab = t; rendre(); }
 function ajouterBatiment(){ if(!ROLES_CONFIG.includes(S.user.role)){ alert('Accès refusé.'); return; } const nom = document.getElementById('btNom').value.trim(); if(!nom) return; const list = batimentsE360(); list.push({ id:uid(), ecole:S.user.ecole, nom, nbSalles:Number(document.getElementById('btNb').value)||0 }); sauverBatiments(list); rendre(); }
 function ajouterSalle(){ if(!ROLES_CONFIG.includes(S.user.role)){ alert('Accès refusé.'); return; } const nom = document.getElementById('slNom').value.trim(); if(!nom) return; const list = sallesE360(); list.push({ id:uid(), ecole:S.user.ecole, nom, batiment:document.getElementById('slBat').value, capacite:Number(document.getElementById('slCap').value)||0, type:document.getElementById('slType').value }); sauverSalles(list); rendre(); }
@@ -1876,7 +2106,7 @@ function verifierConfigComplete(ecole){
   const rapportValide = rapports[ecole] && rapports[ecole].valide;
   checks.push({ id:'rentree', ok: !!rapportValide });
   checks.push({ id:'batSalles', ok: batimentsE360().filter(b=>b.ecole===ecole).length > 0 && sallesE360().filter(s=>s.ecole===ecole).length > 0 });
-  checks.push({ id:'programmes', ok: true });
+  checks.push({ id:'programmes', ok: progTousActifs(ecole) });
   const classes = classesE360().filter(c=>c.ecole===ecole && !c.archive);
   const resp = responsablesE360();
   const classesOk = classes.filter(c=>c.enseignantId && resp[c.id] && resp[c.id].professeurPrincipal).length;
