@@ -1578,17 +1578,81 @@ function bulCtx(e, niveau){
     groupe:elevesDeUnite(e.ecole, ue.cle).filter(x=>(x.niveau||x.classe)===niveau),
     tous:eleves().filter(x=>!x.archive && x.ecole===e.ecole && (x.niveau||x.classe)===niveau && uniteEleve(x).classe.nom===ue.classe.nom) };
   notesE360().forEach(n=>{ if(n.niveauId!==niveau) return; const k = n.eleveId+'|'+n.matiereId+'|'+n.trimestre; if(!ctx.nmap.has(k)) ctx.nmap.set(k, n.note); });
+  ctx.lignes = bulStructure(niveau, ctx.mats);
   window.__bulCache[key] = ctx;
   if(!window.__bulCacheTimer) window.__bulCacheTimer = setTimeout(()=>{ window.__bulCache = {}; window.__bulCacheTimer = null; }, 0);
   return ctx;
 }
-/* Même calcul que eleveMoyenneB : total des notes saisies / barèmes des matières notées, ramené sur 10. */
-function bulCalc(ctx, eid, t){
-  const k = eid+'|'+t; if(ctx.moy[k]) return ctx.moy[k];
-  let tot = 0, bar = 0, n = 0;
-  ctx.mats.forEach(m=>{ const v = ctx.nmap.get(eid+'|'+m.id+'|'+t); if(typeof v==='number'){ tot += v; bar += m.bareme; n++; } });
-  return ctx.moy[k] = { tot:tot, bar:bar, n:n, moy:(bar>0 ? Math.round(tot/bar*1000)/100 : null) };
+/* =========================================================================
+   BULLETIN EN 6 LIGNES (modèle CP B) : Français, Maths, Découverte du Monde, EDD, Arts, Arabe.
+   Les notes détaillées saisies dans Notes (Langage, Récitation, Activités géométriques…) s'additionnent par ligne.
+   CE1 à CM2 : barème de la ligne = somme des barèmes du Programme (donc ceux modifiés dans Configuration).
+   CI et CP : barèmes de l'ancien modèle CP B ; la somme des notes détaillées est ramenée proportionnellement au barème de la ligne.
+   ========================================================================= */
+const BUL_LIGNES = [
+  { cle:'fr', nom:'Français' }, { cle:'ma', nom:'Maths' }, { cle:'dm', nom:'Découverte du Monde' },
+  { cle:'edd', nom:'EDD' }, { cle:'arts', nom:'Arts' }, { cle:'ar', nom:'Arabe' }
+];
+const BUL_BAREMES_E1 = { fr:80, ma:40, dm:30, edd:20, arts:20, ar:20 };   /* total 210 */
+function bulNorm(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function bulCleDomaine(groupe){
+  const g = bulNorm(groupe);
+  if(/\barabe\b/.test(g)) return 'ar';
+  if(/math/.test(g)) return 'ma';
+  if(/developpement durable|\bedd\b/.test(g)) return 'edd';
+  if(/decouverte/.test(g)) return 'dm';
+  if(/langue|francais|communication/.test(g)) return 'fr';
+  if(/\bart|physique|sportive|\beps\b|musi/.test(g)) return 'arts';
+  if(/science|vie sociale/.test(g)) return 'dm';
+  return null;
 }
+/* Ligne du bulletin d'une matière : les matières du programme par défaut gardent leur ligne même renommées ; les matières ajoutées suivent leur domaine. */
+function bulCleMatiere(niveau, m){
+  const mm = /^men2_[A-Za-z0-9]+_(\d+)$/.exec(m.id || '');
+  if(mm){
+    const et = progEtapeDe(niveau); const i = Number(mm[1]) - 1;
+    const l = et ? (et.type === 'simple' ? PROG_E1_LIGNES[i] : PROG_RC_LIGNES[i]) : null;
+    if(l){
+      const sous = bulNorm(l[1]);
+      if(/developpement durable/.test(sous)) return 'edd';
+      if(/decouverte/.test(sous)) return 'dm';
+      const c = bulCleDomaine(l[0]); if(c) return c;
+    }
+  }
+  return bulCleDomaine(m.groupe);
+}
+function bulStructure(niveau, mats){
+  const lignes = BUL_LIGNES.map(l=>({ cle:l.cle, nom:l.nom, mats:[], ne:[], extra:false }));
+  mats.forEach(m=>{
+    const c = bulCleMatiere(niveau, m); let L;
+    if(c) L = lignes.find(x=>x.cle === c);
+    else { const k = 'x:'+m.groupe; L = lignes.find(x=>x.cle === k); if(!L){ L = { cle:k, nom:m.groupe, mats:[], ne:[], extra:true }; lignes.push(L); } }
+    if(m.evaluee === false) L.ne.push(m.nom); else L.mats.push(m);
+  });
+  const et = progEtapeDe(niveau); const e1 = !!(et && et.type === 'simple');
+  lignes.forEach(L=>{
+    L.sum = L.mats.reduce((s,m)=>s+m.bareme, 0);
+    L.echelle = !!(e1 && BUL_BAREMES_E1[L.cle]);
+    L.bareme = L.echelle ? BUL_BAREMES_E1[L.cle] : L.sum;
+  });
+  return lignes;
+}
+/* Notes de l'élève par ligne, puis total, barème et moyenne sur 10 (même calcul que le modèle : total / barème des lignes notées). */
+function bulSynth(ctx, eid, t){
+  const k = eid+'|'+t; if(ctx.moy[k]) return ctx.moy[k];
+  let tot = 0, bar = 0, n = 0; const lig = {};
+  ctx.lignes.forEach(L=>{
+    let s = 0, b = 0, nn = 0, abs = false;
+    L.mats.forEach(m=>{ const v = ctx.nmap.get(eid+'|'+m.id+'|'+t); if(typeof v === 'number'){ s += v; b += m.bareme; nn++; } else if(v === 'ABS') abs = true; });
+    let note = null, ratio = null, contrib = 0;
+    if(nn > 0){ ratio = b > 0 ? s/b : 0; if(L.echelle){ note = Math.round(ratio*L.bareme*100)/100; contrib = L.bareme; } else { note = Math.round(s*100)/100; contrib = b; } }
+    lig[L.cle] = { note:note, ratio:ratio, abs:(nn === 0 && abs) };
+    if(note !== null){ tot += note; bar += contrib; n++; }
+  });
+  tot = Math.round(tot*100)/100; bar = Math.round(bar*100)/100;
+  return ctx.moy[k] = { tot:tot, bar:bar, n:n, moy:(bar > 0 ? Math.round(tot/bar*1000)/100 : null), lig:lig };
+}
+function bulCalc(ctx, eid, t){ return bulSynth(ctx, eid, t); }
 function bulStats(ctx, e, t){
   const g = ctx.groupe.map(x=>bulCalc(ctx, x.id, t).moy).filter(x=>x!==null);
   const a = ctx.tous.map(x=>bulCalc(ctx, x.id, t).moy).filter(x=>x!==null);
@@ -1597,10 +1661,10 @@ function bulStats(ctx, e, t){
     best:(g.length ? Math.max(...g) : null), low:(g.length ? Math.min(...g) : null), avg:(g.length ? g.reduce((s,x)=>s+x,0)/g.length : null),
     ng:ctx.groupe.length, nt:ctx.tous.length };
 }
-function bulRangMatiere(ctx, e, t, m){
-  const v = ctx.nmap.get(e.id+'|'+m.id+'|'+t); if(typeof v!=='number') return '-';
-  const L = ctx.groupe.map(x=>ctx.nmap.get(x.id+'|'+m.id+'|'+t)).filter(x=>typeof x==='number');
-  return cpbRg(1+L.filter(x=>x>v).length);
+function bulRangLigne(ctx, e, t, cle){
+  const me = bulSynth(ctx, e.id, t).lig[cle]; if(!me || me.note === null) return '-';
+  const L = ctx.groupe.map(x=>bulSynth(ctx, x.id, t).lig[cle]).filter(x=>x && x.note !== null).map(x=>x.note);
+  return cpbRg(1+L.filter(x=>x > me.note).length);
 }
 function genererBulletinHTML(e, trimestre){
   const niveau = e.niveau || e.classe;
@@ -1609,7 +1673,7 @@ function genererBulletinHTML(e, trimestre){
   const info = etablissementE360()[e.ecole] || {};
   const per = periodesE360().find(p=>p.ecole===e.ecole && p.active);
   const ens = users().find(u=>u.id===cl.enseignantId);
-  const ec = { nom:(info.nom || e.ecole), ville:(info.ville || Z.ville || ''), ief:(info.ief || Z.ief || ''), ia:(info.ia || Z.ia || ''), tel:(info.tel || Z.tel || ''), annee:((per && per.annee) || Z.annee || '') };
+  const ec = { nom:(info.nom || e.ecole), ville:(info.ville || ''), ief:(info.ief || ''), ia:(info.ia || ''), tel:(info.tel || ''), annee:((per && per.annee) || Z.annee || '') };
   const chef = info.directeur || Z.chef || '';
   const maitre = (ens && ens.nom) || Z.maitre || '';
   const dbl = (cl.type === 'Double Flux');
@@ -1620,16 +1684,19 @@ function genererBulletinHTML(e, trimestre){
   const sx = e.sexe==='F' ? 'Fille' : 'Garçon';
   const code = codeEleveBulletin(e, t, ue.cle, niveau);
   const mat = e.matricule || code;
-  /* ----- Tableau Matières / Note / Rang / Appréciation (matières et barèmes du Programme MEN) ----- */
-  const mats = ctx.mats;
+  /* ----- Tableau en 6 lignes : Note / Rang / Appréciation (notes détaillées additionnées par ligne) ----- */
+  const fmtN = x => String(Math.round(x*100)/100).replace('.', ',');
+  const mats = ctx.mats; const syn = bulSynth(ctx, e.id, t);
   const rows = mats.length===0
     ? '<tr><td colspan="4" class="c">'+(progActifs(e.ecole)[niveau] ? 'Aucune matière' : 'Programme non activé pour ce niveau')+'</td></tr>'
-    : mats.map((m,i)=>{
-        const hd = (m.groupe && (i===0 || mats[i-1].groupe!==m.groupe)) ? '<tr><td colspan="4" style="font-weight:700;text-align:left">'+esc(m.groupeLabel||m.groupe)+'</td></tr>' : '';
-        if(m.evaluee===false){ return hd+'<tr><td>'+esc(m.nom)+' <small><i>(Non évaluée)</i></small></td><td class="c" style="background:#eee"></td><td class="c"></td><td></td></tr>'; }
-        const v = ctx.nmap.get(e.id+'|'+m.id+'|'+t);
-        return hd+'<tr><td>'+esc(m.nom)+' <small>(/'+m.bareme+')</small></td><td class="c" style="background:'+C+';font-weight:700">'+(v===undefined ? '' : esc(v))+'</td><td class="c">'+bulRangMatiere(ctx, e, t, m)+'</td><td>'+(O.obs ? esc(cpbObs(v, m.bareme)) : '')+'</td></tr>';
+    : ctx.lignes.map(L=>{
+        const r = syn.lig[L.cle];
+        const noteTxt = r.note !== null ? fmtN(r.note) : (r.abs ? 'ABS' : '');
+        const appr = O.obs ? (r.note !== null ? cpbObs(r.ratio, 1) : (r.abs ? "Absent à l'évaluation" : '')) : '';
+        const ne = L.ne.length ? ' <small><i>(non évaluées : '+esc(L.ne.join(', '))+')</i></small>' : '';
+        return '<tr><td>'+esc(L.nom)+(L.bareme > 0 ? ' <small>(/'+fmtN(L.bareme)+')</small>' : '')+ne+'</td><td class="c" style="background:'+C+';font-weight:700">'+noteTxt+'</td><td class="c">'+bulRangLigne(ctx, e, t, L.cle)+'</td><td>'+esc(appr)+'</td></tr>';
       }).join('');
+  const barTot = res.n ? res.bar : ctx.lignes.reduce((s,L)=>s+L.bareme, 0);
   /* ----- Récap par trimestre ----- */
   const moyAn = trs.map(x=>bulCalc(ctx, e.id, x).moy);
   const an = moyAn.every(x=>x!==null) ? Math.round(moyAn.reduce((s,x)=>s+x,0)/trs.length*100)/100 : null;
@@ -1640,8 +1707,8 @@ function genererBulletinHTML(e, trimestre){
   const rec = (lab, fn, a2, sty)=>'<tr><td style="background:#d9d9d9;'+(sty||'')+'">'+lab+'</td>'+trsAff.map(x=>'<td class="c" style="background:'+(sty ? (TRIM_COL[x]||'#eee') : '#fff')+';'+(sty||'')+'">'+fn(x)+'</td>').join('')+(ann ? '<td class="c" style="background:'+(sty ? C : '#fff')+';'+(sty||'')+'">'+(a2===undefined ? '' : a2)+'</td>' : '')+'</tr>';
   let R = '<tr><th style="background:#d9d9d9">RÉCAP</th>'+trsAff.map(th).join('')+(ann ? '<th style="background:'+C+'">ANN.</th>' : '')+'</tr>';
   if(O.abs) R += rec('Retards', x=>statsPresencesEleveTrimestre(e.id, x).retards) + rec('Absences', x=>statsPresencesEleveTrimestre(e.id, x).absences);
-  R += rec('Total des points', x=>{ const c = bulCalc(ctx, e.id, x); return c.n ? c.tot : '-'; })
-     + rec('Total Barème', x=>bulCalc(ctx, e.id, x).bar || '-')
+  R += rec('Total des points', x=>{ const c = bulCalc(ctx, e.id, x); return c.n ? fmtN(c.tot) : '-'; })
+     + rec('Total Barème', x=>{ const c = bulCalc(ctx, e.id, x); return c.n ? fmtN(c.bar) : '-'; })
      + rec("Moyenne de l'élève", x=>cpbF(bulCalc(ctx, e.id, x).moy), cpbF(an), 'font-weight:800;');
   if(dbl){
     R += rec('Rang Groupe '+ue.groupe, x=>{ const s2 = bulStats(ctx, e, x); return s2.rg+'/'+s2.ng; });
@@ -1655,14 +1722,14 @@ function genererBulletinHTML(e, trimestre){
   const maitreAppr = (e.appr && e.appr[t]) || '';
   const naiss = e.naissance ? fmtDate(e.naissance) : '..........';
   const qr = O.qr ? '<div class="cpb-qrw"><span>'+esc(code)+'</span>'+cpbQRsvg(ec.nom+'\n'+e.prenom+' '+e.nom+'\n'+libClasse+'\n'+ec.annee+' - '+TRIM_SHORT[t]+'\nMoy '+cpbF(res.moy)+' - Rang '+st.rg+'\n'+code)+'</div>' : '';
-  const nbLignes = mats.length + new Set(mats.map(m=>m.groupe)).size;
+  const nbLignes = ctx.lignes.length;
   return '<div class="cpb-page'+(nbLignes > 34 ? ' cpb-dense cpb-dense2' : (nbLignes > 12 ? ' cpb-dense' : ''))+'">'
    + '<div class="cpb-hd"><div class="cpb-hl"><b>République du Sénégal</b><br>Un Peuple - Un But - Une Foi<br>'+cpbFlag+'<br>Année scolaire '+esc(ec.annee)+'<br><b>'+esc(libClasse)+'</b><br>Effectif : '+st.ng+(dbl ? ' / Total '+esc(cl.nom)+' : '+st.nt : '')+'</div>'
    + '<div class="cpb-ctr" style="background:'+C+'"><div class="cpb-bt">BULLETIN DE NOTES - '+tl.toUpperCase()+' TRIMESTRE</div><div class="cpb-mat" style="font-size:'+(String(mat).length>11 ? 15 : 26)+'px">'+esc(mat)+'</div></div>'
    + '<div class="cpb-hr"><b>Éducation Nationale</b><br>EE '+esc(ec.nom)+'<br>'+esc(ec.ville)+'<br>'+esc(ec.ief)+'<br>'+esc(ec.ia)+'<br>'+(ec.tel ? 'Tél : '+esc(ec.tel) : '')+'</div></div>'
    + '<div class="cpb-el"><div>N° Matricule : <b>'+esc(mat)+'</b></div><div class="cpb-nm">'+esc(e.prenom)+' '+esc(e.nom)+'</div><div>'+sx+'</div><div>Né(e) le '+esc(naiss)+' à '+esc(e.lieu || '..........')+'</div><div>'+(O.dbl ? 'Classe doublée : '+(e.dbl ? 'OUI' : 'NEANT') : '')+(O.cond ? ' · Conduite : '+esc(cond) : '')+'</div></div>'
    + '<table class="cpb-mt"><tr><th style="width:38%">Matières</th><th style="width:14%;background:'+C+'">'+tl+' Compo</th><th style="width:10%">Rang</th><th>Appréciation</th></tr>'+rows
-   + '<tr><td><b>TOTAL</b> <small>(/'+res.bar+')</small></td><td class="c" style="background:'+C+';font-weight:800">'+(res.n ? res.tot : '')+'</td><td></td><td></td></tr></table>'
+   + '<tr><td><b>TOTAL</b> <small>(/'+fmtN(barTot)+')</small></td><td class="c" style="background:'+C+';font-weight:800">'+(res.n ? fmtN(res.tot) : '')+'</td><td></td><td></td></tr></table>'
    + '<div class="cpb-bot"><table class="cpb-rc">'+R+'</table>'
    + '<div><div class="cpb-sg"><div><b>L\'INSTITUTEUR</b><br><br><br><br>Signature</div>'+(O.par ? '<div><b>LE PARENT</b><br><br><br><br>Signature<br><small>Vu et pris connaissance</small></div>' : '<div></div>')+'<div><b>LE CHEF D\'ÉTABLISSEMENT</b><br>'+esc(chef)+'<div class="cpb-cach"></div>Signature + Cachet</div></div>'
    + '<div class="cpb-fait">Fait à '+esc(ec.ville)+', le '+esc(dtb ? fmtDate(dtb) : '....../....../........')+'</div>'+qr+'</div></div>'
