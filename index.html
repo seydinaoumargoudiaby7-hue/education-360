@@ -2,7 +2,6 @@
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bulletins CP B - ECOLE SAG NUM</title>
 <style>
-/* ===== Bulletins CP B : fichier autonome. Tout est préfixé cpb- (aucun conflit avec le site) ===== */
 .cpb-w{--cpb-n:#0B1E36;--cpb-o:#D4AF37;font-family:Inter,system-ui,Arial,sans-serif;color:#222}
 body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 #cpb-ui{max-width:900px;margin:0 auto;padding:10px}
@@ -16,8 +15,8 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 .cpb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cpb-row>*{flex:1 1 140px}
 .cpb-t{width:100%;border-collapse:collapse;font-size:14px}.cpb-t th,.cpb-t td{border:1px solid #888;padding:5px;text-align:left}.cpb-t th{background:#d9d9d9}
 .cpb-ok{color:#167D76;font-weight:700}.cpb-ko{color:#D32F2F;font-weight:700}
-/* ----- Bulletin style SamaCLASSE (écran + impression) : A4, compact, 1 page par élève ----- */
 #cpb-print .cpb-page{background:#fff;color:#000;font:10.5px/1.25 Arial,Helvetica,sans-serif;width:100%;max-width:794px;margin:10px auto;padding:7mm;border:1px solid #000;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
+#cpb-print .cpb-page:last-child{page-break-after:auto;break-after:auto}
 .cpb-hd{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;align-items:stretch}
 .cpb-hl,.cpb-hr{font-size:9px;line-height:1.35;text-transform:uppercase}.cpb-hr{text-align:right}.cpb-hl b,.cpb-hr b{font-size:10px}
 .cpb-ctr{border:1.5px solid #000;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:4px}
@@ -33,7 +32,7 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 .cpb-ob{border:.6px solid #444;margin-top:5px;padding:3px 6px;font-size:10px}
 .cpb-bar2{margin-top:5px;padding:4px;text-align:center;font:700 9.5px Arial;letter-spacing:.4px;border:1px solid #000}
 .cpb-fait{margin-top:7px;font-size:9.5px;text-align:right}.cpb-qrw{margin-top:5px;display:flex;align-items:center;justify-content:flex-end;gap:6px;font:8px monospace}.cpb-qrw svg{width:82px;height:82px;border:.5px solid #888}
-@media print{#cpb-ui{display:none!important}html,body{background:#fff!important;margin:0}#cpb-print .cpb-page{margin:0;max-width:none;width:194mm;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:8mm}}
+@media print{#cpb-ui{display:none!important}html,body{background:#fff!important;margin:0}#cpb-print .cpb-page{margin:0;max-width:none;width:190mm;padding:5mm;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:8mm}}
 </style></head><body class="cpb-w">
 <div id="cpb-ui">
  <div class="cpb-bar"><a class="cpb-btn cpb-btn2" href="/index.html" id="cpb-retour">← Retour à l'Espace Enseignant</a><h1>Bulletins CP B</h1></div>
@@ -43,7 +42,6 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 <script>
 (function(){
 'use strict';
-/* ========= DONNÉES : uniquement la clé localStorage "cpb_data" ========= */
 const cpbK='cpb_data',cpbG='#d9d9d9';
 const cpbTR={T1:{l:'1ER TRIMESTRE',c:'#a8e6a3',s:'1ER'},T2:{l:'2E TRIMESTRE',c:'#a8d0f0',s:'2E'},T3:{l:'3E TRIMESTRE',c:'#ffd200',s:'3E'}};
 const cpbOPT=[['obs','Observations auto'],['cond','Conduite'],['abs','Absences + Retards'],['appr','Appréciation auto'],['mait','Appréciation Maître'],['qr','QR Code'],['dec','Décision'],['ann','Moyenne Annuelle'],['par','Signature Parents'],['rang','Rang CP B'],['dbl','Classe doublée']];
@@ -57,29 +55,21 @@ function cpbSave(){try{localStorage.setItem(cpbK,JSON.stringify(cpbD))}catch(e){
 const cpbE=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cpbUid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const cpb$=id=>document.getElementById(id);
-/* ========= CALCULS ========= */
+const dVal=v=>{if(!v)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;let p=v.split('/');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:v};
 const cpbMatsOn=()=>cpbD.mats.filter(m=>m.on);
-function cpbCalc(e,t){let tot=0,bar=0,n=0;cpbMatsOn().forEach(m=>{let v=(e.notes&&e.notes[t]||{})[m.id];if(typeof v==='number'){tot+=v;bar+=m.b;n++}});
- return{tot,bar,n,moy:bar?Math.round(tot/bar*1000)/100:null}}
+function cpbCalc(e,t){let tot=0,bar=0,n=0,abs=0,miss=0;cpbMatsOn().forEach(m=>{bar+=m.b;let v=(e.notes&&e.notes[t]||{})[m.id];if(typeof v==='number'){tot+=v;n++}else if(v==='ABS'){abs++}else miss++});return{tot,bar,n,abs,miss,moy:(n||abs)?Math.round(tot/bar*1000)/100:null}}
 const cpbMoy=(e,t)=>cpbCalc(e,t).moy;
-function cpbAnn(e){let a=['T1','T2','T3'].map(t=>cpbMoy(e,t));return a.every(x=>x!==null)?Math.round((a[0]+a[1]+a[2])/3*100)/100:null}
-function cpbStats(e,t){let g=cpbD.eleves.filter(x=>x.groupe===e.groupe),all=cpbD.eleves;
- const f=l=>l.map(x=>cpbMoy(x,t)).filter(x=>x!==null),mg=f(g),ma=f(all),me=cpbMoy(e,t);
- return{rg:me===null?'-':1+mg.filter(x=>x>me).length,rc:me===null?'-':1+ma.filter(x=>x>me).length,
-  best:mg.length?Math.max(...mg):null,low:mg.length?Math.min(...mg):null,avg:mg.length?mg.reduce((a,b)=>a+b,0)/mg.length:null,ng:g.length,nt:all.length}}
+function cpbAnn(e){let a=['T1','T2','T3'].map(t=>cpbMoy(e,t)).filter(x=>x!==null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length*100)/100:null}
+function cpbStats(e,t){let g=cpbD.eleves.filter(x=>x.groupe===e.groupe),all=cpbD.eleves;const f=l=>l.map(x=>cpbMoy(x,t)).filter(x=>x!==null),mg=f(g),ma=f(all),me=cpbMoy(e,t);return{rg:me===null?'-':1+mg.filter(x=>x>me).length,rc:me===null?'-':1+ma.filter(x=>x>me).length,best:mg.length?Math.max(...mg):null,low:mg.length?Math.min(...mg):null,avg:mg.length?mg.reduce((a,b)=>a+b,0)/mg.length:null,ng:mg.length,nt:ma.length,ngTot:g.length,ntTot:all.length}}
 const cpbF=x=>x===null||x===undefined?'-':(Math.round(x*100)/100).toFixed(2).replace('.',',');
 function cpbApprAuto(m){if(m===null)return'-';return m>=8?'Félicitations':m>=7?"Tableau d'honneur":m>=6?'Encouragement':m>=5?'Passable':m>=3.5?'Avertissement':'Blâme'}
-function cpbObs(v,b){if(v==='ABS')return'Absent à l\'évaluation';if(typeof v!=='number')return'';let p=v/b*100;
- return p>=80?'Très bien continue':p>=65?'Bien peut encore progresser':p>=50?'Passable peut mieux faire':p>=35?'Doit faire plus d\'efforts':'Efforts insuffisants'}
+function cpbObs(v,b){if(v==='ABS')return'Absent à l\'évaluation';if(typeof v!=='number')return'';let p=v/b*100;return p>=80?'Très bien continue':p>=65?'Bien peut encore progresser':p>=50?'Passable peut mieux faire':p>=35?'Doit faire plus d\'efforts':'Efforts insuffisants'}
 function cpbCode(e,t){let i=cpbD.eleves.filter(x=>x.groupe===e.groupe).indexOf(e)+1;return'CPB-G'+e.groupe+'-'+cpbD.ecole.annee.slice(0,4)+'-'+String(i).padStart(4,'0')+'-'+cpbTR[t].s}
-/* ========= BULLETIN (HTML) ========= */
-/* ===== Générateur de QR Code (hors-ligne) : mode octets, correction L, versions 1 à 10 ===== */
 const cpbQT={1:[7,[[1,19]]],2:[10,[[1,34]]],3:[15,[[1,55]]],4:[20,[[1,80]]],5:[26,[[1,108]]],6:[18,[[2,68]]],7:[20,[[2,78]]],8:[24,[[2,97]]],9:[30,[[2,116]]],10:[18,[[2,68],[2,69]]]};
 const cpbQA={2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
 const cpbEXP=[],cpbLOG=[];(function(){let x=1;for(let i=0;i<255;i++){cpbEXP[i]=x;cpbLOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)cpbEXP[i]=cpbEXP[i-255]})();
 const cpbGM=(a,b)=>a&&b?cpbEXP[cpbLOG[a]+cpbLOG[b]]:0;
-function cpbRS(data,n){let g=[1];for(let i=0;i<n;i++){let h=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){h[j]^=g[j];h[j+1]^=cpbGM(g[j],cpbEXP[i])}g=h}
- let r=new Array(n).fill(0);for(const b of data){let f=b^r[0];r.shift();r.push(0);for(let j=0;j<n;j++)r[j]^=cpbGM(g[j+1],f)}return r}
+function cpbRS(data,n){let g=[1];for(let i=0;i<n;i++){let h=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){h[j]^=g[j];h[j+1]^=cpbGM(g[j],cpbEXP[i])}g=h}let r=new Array(n).fill(0);for(const b of data){let f=b^r[0];r.shift();r.push(0);for(let j=0;j<n;j++)r[j]^=cpbGM(g[j+1],f)}return r}
 function cpbQRmat(text){
  const by=Array.from(new TextEncoder().encode(text));let v=1;
  for(;v<=10;v++){let cap=cpbQT[v][1].reduce((a,b)=>a+b[0]*b[1],0);if(Math.ceil((12+(v<10?0:8)+by.length*8)/8)<=cap)break}
@@ -116,7 +106,7 @@ function cpbQRmat(text){
   for(let r=0;r<N-1;r++)for(let c=0;c<N-1;c++){let x=Q[r][c];if(x==Q[r][c+1]&&x==Q[r+1][c]&&x==Q[r+1][c+1])p+=3}
   Q.forEach(r=>r.forEach(x=>dark+=x));p+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;return p}
  let best=null,bp=1e9;for(let m=0;m<8;m++){let Q=mat(m),p=pen(Q);if(p<bp){bp=p;best=Q}}return best}
-function cpbQRsvg(text){const Q=cpbQRmat(text);if(!Q)return'';const n=Q.length+8;let d='';Q.forEach((r,i)=>r.forEach((x,j)=>{if(x)d+='M'+(j+4)+' '+(i+4)+'h1v1h-1z'}));
+function cpbQRsvg(text){const Q=cpbQRmat(text);if(!Q)return'<span>QR trop long</span>';const n=Q.length+8;let d='';Q.forEach((r,i)=>r.forEach((x,j)=>{if(x)d+='M'+(j+4)+' '+(i+4)+'h1v1h-1z'}));
  return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
 const cpbRg=r=>r===1?'1er':r+'e';
 function cpbRM(e,t,m){let v=((e.notes||{})[t]||{})[m.id];if(typeof v!=='number')return'-';let L=cpbD.eleves.filter(x=>x.groupe===e.groupe).map(x=>((x.notes||{})[t]||{})[m.id]).filter(x=>typeof x==='number');return cpbRg(1+L.filter(x=>x>v).length)}
@@ -127,26 +117,25 @@ function cpbBul(e,t){const Z=cpbD.ecole,O=cpbD.opts,C=cpbTR[t].c,idx=['T1','T2',
  const rec=(lab,fn,a2,sty)=>`<tr><td style="background:#d9d9d9;${sty||''}">${lab}</td>${trs.map(x=>`<td class="c" style="background:${sty?cpbTR[x].c:'#fff'};${sty||''}">${fn(x)}</td>`).join('')}${ann?`<td class="c" style="background:${sty?C:'#fff'};${sty||''}">${a2===undefined?'':a2}</td>`:''}</tr>`;
  let R=`<tr><th style="background:#d9d9d9">RÉCAP</th>${trs.map(th).join('')}${ann?`<th style="background:${C}">ANN.</th>`:''}</tr>`;
  if(O.abs)R+=rec('Retards',x=>(e.ret||{})[x]||0)+rec('Absences',x=>(e.abs||{})[x]||0);
- R+=rec('Total des points',x=>{let c=cpbCalc(e,x);return c.n?c.tot:'-'})+rec('Total Barème',x=>cpbCalc(e,x).bar||'-')
+ R+=rec('Total des points',x=>{let c=cpbCalc(e,x);return c.n||c.abs?c.tot:'-'})+rec('Total Barème',x=>cpbCalc(e,x).bar||'-')
   +rec("Moyenne de l'élève",x=>cpbF(cpbMoy(e,x)),cpbF(an),'font-weight:800;')
-  +rec('Rang Groupe '+e.groupe,x=>{let s2=cpbStats(e,x);return s2.rg+'/'+s2.ng});
- if(O.rang)R+=rec('Rang CP B',x=>{let s2=cpbStats(e,x);return s2.rc+'/'+s2.nt});
- R+=rec('Meilleure Moyenne',x=>cpbF(cpbStats(e,x).best))+rec('Moyenne classe',x=>cpbF(cpbStats(e,x).avg))+rec('Plus faible Moyenne',x=>cpbF(cpbStats(e,x).low));
- const cond=(e.cond&&e.cond[t])||'Bonne',mait=(e.appr&&e.appr[t])||'',mat=e.mat||cpbCode(e,t);
+  +rec('Rang du groupe '+e.groupe,x=>{let s2=cpbStats(e,x);return s2.rg+'/'+s2.ng})
+  +rec('Rang de classe (CP B)',x=>{let s2=cpbStats(e,x);return s2.rc+'/'+s2.nt});
+ R+=rec('Meilleure Moyenne',x=>cpbF(cpbStats(e,x).best))+rec('Moyenne du groupe',x=>cpbF(cpbStats(e,x).avg))+rec('Plus faible Moyenne',x=>cpbF(cpbStats(e,x).low));
+ const cond=(e.cond&&e.cond[t])||'-',mait=(e.appr&&e.appr[t])||'',mat=e.mat||cpbCode(e,t);
  return`<div class="cpb-page">
- <div class="cpb-hd"><div class="cpb-hl"><b>République du Sénégal</b><br>Un Peuple - Un But - Une Foi<br>${cpbFlag}<br>Année scolaire ${cpbE(Z.annee)}<br><b>CP B - Groupe ${e.groupe}</b> (Double Flux)<br>Effectif : ${st.ng} / Total CP B : ${st.nt}</div>
+ <div class="cpb-hd"><div class="cpb-hl"><b>République du Sénégal</b><br>Un Peuple - Un But - Une Foi<br>${cpbFlag}<br>Année scolaire ${cpbE(Z.annee)}<br><b>CP B - Groupe ${e.groupe}</b> (Double Flux)<br>Effectif groupe : ${st.ngTot} / Total CP B : ${st.ntTot}</div>
  <div class="cpb-ctr" style="background:${C}"><div class="cpb-bt">BULLETIN DE NOTES - ${tl} TRIMESTRE</div><div class="cpb-mat" style="font-size:${mat.length>11?15:26}px">${cpbE(mat)}</div></div>
  <div class="cpb-hr"><b>Éducation Nationale</b><br>EE ${cpbE(Z.nom)}<br>${cpbE(Z.ville)}<br>${cpbE(Z.ief)}<br>${cpbE(Z.ia)}<br>${Z.tel?'Tél : '+cpbE(Z.tel):''}</div></div>
  <div class="cpb-el"><div>N° Matricule : <b>${cpbE(mat)}</b></div><div class="cpb-nm">${cpbE(e.prenom)} ${cpbE(e.nom)}</div><div>${sx}</div><div>Né(e) le ${cpbE(e.naiss||'..........')} à ${cpbE(e.lieu||'..........')}</div><div>${O.dbl?'Classe doublée : '+(e.dbl?'OUI':'NEANT'):''}${O.cond?' · Conduite : '+cond:''}</div></div>
  <table class="cpb-mt"><tr><th style="width:38%">Matières</th><th style="width:14%;background:${C}">${tl} Compo</th><th style="width:10%">Rang</th><th>Appréciation</th></tr>${rows}
- <tr><td><b>TOTAL</b> <small>(/${cl.bar})</small></td><td class="c" style="background:${C};font-weight:800">${cl.n?cl.tot:''}</td><td></td><td></td></tr></table>
+ <tr><td><b>TOTAL</b> <small>(/${cl.bar})</small></td><td class="c" style="background:${C};font-weight:800">${cl.n||cl.abs?cl.tot:''}</td><td></td><td></td></tr></table>
  <div class="cpb-bot"><table class="cpb-rc">${R}</table>
- <div><div class="cpb-sg"><div><b>L'INSTITUTEUR</b><br><br><br><br>Signature</div>${O.par?'<div><b>LE PARENT</b><br><br><br><br>Signature<br><small>Vu et pris connaissance</small></div>':'<div></div>'}<div><b>LE CHEF D'ÉTABLISSEMENT</b><br>${cpbE(cpbD.chef)}<div class="cpb-cach"></div>Signature + Cachet</div></div>
+ <div><div class="cpb-sg"><div><b>L'INSTITUTEUR</b><br><br><br><br>Signature</div>${O.par?'<div><b>LE PARENT</b><br><br><br><br>Signature<br><small>Vu et pris connaissance</small></div>':'<div></div>'}<div><b>LE CHEF D\'ÉTABLISSEMENT</b><br>${cpbE(cpbD.chef)}<div class="cpb-cach"></div>Signature + Cachet</div></div>
  <div class="cpb-fait">Fait à ${cpbE(Z.ville)}, le ${cpbE(cpbD.date||'....../....../........')}</div>
  ${O.qr?`<div class="cpb-qrw"><span>${cpbE(cpbCode(e,t))}</span>${cpbQRsvg(Z.nom+'\n'+e.prenom+' '+e.nom+'\nCP B Groupe '+e.groupe+' Double Flux\n'+Z.annee+' - '+cpbTR[t].s+'\nMoy '+cpbF(cl.moy)+' - Rang '+st.rg+'\n'+cpbCode(e,t))}</div>`:''}</div></div>
- <div class="cpb-ob"><b>OBSERVATIONS GÉNÉRALES :</b> ${cpbE(cl.moy===null?'':(O.appr?cpbApprAuto(cl.moy):''))}${O.mait&&mait?' — <b>Maître :</b> '+cpbE(mait):''}${t==='T3'&&O.dec?` &nbsp;|&nbsp; <b>Proposition fin d'année : ${dec}</b>`:''}</div>
+ <div class="cpb-ob"><b>OBSERVATIONS GÉNÉRALES :</b> ${cpbE(cl.moy===null?'':(O.appr?cpbApprAuto(cl.moy):''))}${O.mait&&mait?' — <b>Maître :</b> '+cpbE(mait):''}${t==='T3'&&O.dec?` &nbsp;|&nbsp; <b>Proposition fin d\'année : ${dec}</b>`:''}</div>
  <div class="cpb-bar2" style="background:${C}">${cpbE(Z.nom)} - CP B - ${cpbE(cpbD.maitre)}</div></div>`}
-/* ========= INTERFACE ========= */
 const cpbTabs=[['eleves','Élèves'],['saisie','Saisie'],['bul','Bulletins'],['reg','Réglages']];
 function cpbRender(){cpb$('cpb-tabs').innerHTML=cpbTabs.map(x=>`<button class="cpb-btn ${cpbU.tab===x[0]?'cpb-on':''}" data-cpb="tab" data-v="${x[0]}">${x[1]}</button>`).join('');
  cpb$('cpb-main').innerHTML=({eleves:cpbVEleves,saisie:cpbVSaisie,bul:cpbVBul,reg:cpbVReg})[cpbU.tab]()}
@@ -156,7 +145,7 @@ function cpbVEleves(){let ed=cpbD.eleves.find(x=>x.id===cpbU.edit)||{},A=cpbD.el
  return`<div class="cpb-card"><b>Effectif :</b> Groupe A = ${A} · Groupe B = ${B} · <b>Total CP B = ${A+B}</b></div>
  <div class="cpb-card"><b>${ed.id?'Modifier':'Ajouter'} un élève</b><div class="cpb-row"><input id="cpb-pre" placeholder="Prénom" value="${cpbE(ed.prenom)}"><input id="cpb-nom" placeholder="Nom" value="${cpbE(ed.nom)}"></div>
  <div class="cpb-row">${cpbSel('cpb-sx',[['F','Fille'],['G','Garçon']],ed.sexe||'F')}${cpbSel('cpb-gr',[['A','CP B Groupe A'],['B','CP B Groupe B']],ed.groupe||cpbU.g)}${cpbSel('cpb-db',[['0','Classe doublée : NEANT'],['1','Classe doublée : OUI']],ed.dbl?'1':'0')}</div>
- <div class="cpb-row"><input id="cpb-mat" placeholder="N° Matricule (ex: AA1004176)" value="${cpbE(ed.mat)}"><input id="cpb-na" type="date" value="${cpbE(ed.naiss)}"><input id="cpb-lieu" placeholder="Lieu de naissance" value="${cpbE(ed.lieu)}"></div>
+ <div class="cpb-row"><input id="cpb-mat" placeholder="N° Matricule (ex: AA1004176)" value="${cpbE(ed.mat)}"><input id="cpb-na" type="date" value="${cpbE(dVal(ed.naiss))}"><input id="cpb-lieu" placeholder="Lieu de naissance" value="${cpbE(ed.lieu)}"></div>
  <button class="cpb-btn" data-cpb="saveEleve">Enregistrer</button>${ed.id?'<button class="cpb-btn cpb-btn2" data-cpb="annul">Annuler</button>':''}</div>
  <div class="cpb-card"><b>Importer une liste CSV</b> (colonnes : nom;prenom;sexe;groupe;naissance;lieu) <input type="file" id="cpb-csv" accept=".csv,.txt"> <button class="cpb-btn" data-cpb="csv">Importer</button><div id="cpb-rcsv"></div></div>
  <div class="cpb-card"><table class="cpb-t"><tr><th>Élève</th><th>Gr.</th><th></th></tr>${cpbD.eleves.map(e=>`<tr><td>${cpbE(e.prenom+' '+e.nom)}</td><td>${e.groupe}</td><td><button class="cpb-btn cpb-btn2" data-cpb="edit" data-v="${e.id}">Modifier</button> <button class="cpb-btn cpb-del" data-cpb="del" data-v="${e.id}">Supprimer</button></td></tr>`).join('')||'<tr><td colspan="3">Aucun élève. Ajoutez-en ou importez un CSV.</td></tr>'}</table></div>`}
@@ -166,7 +155,7 @@ function cpbVSaisie(){let G=cpbD.eleves.filter(x=>x.groupe===cpbU.g),mats=cpbD.m
  else{if(!G.find(x=>x.id===cpbU.eid))cpbU.eid=G[0]&&G[0].id;let e=G.find(x=>x.id===cpbU.eid);h+=cpbSel('cpb-eid',G.map(x=>[x.id,x.prenom+' '+x.nom]),cpbU.eid);
   if(e){const N=(e.notes||{})[cpbU.t]||{};h+=`<table class="cpb-t">${mats.map(m=>`<tr><td>${cpbE(m.nom)} /${m.b}</td><td><input data-cpb-note="${e.id}|${m.id}" value="${cpbE(N[m.id])}" style="width:90px"></td></tr>`).join('')}</table>
   <div class="cpb-row"><input data-cpb-f="abs" data-e="${e.id}" placeholder="Absences" type="number" min="0" value="${(e.abs||{})[cpbU.t]||''}"><input data-cpb-f="ret" data-e="${e.id}" placeholder="Retards" type="number" min="0" value="${(e.ret||{})[cpbU.t]||''}">
-  <select data-cpb-f="cond" data-e="${e.id}">${cpbCOND.map(c=>`<option ${((e.cond||{})[cpbU.t]||'Bonne')===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <select data-cpb-f="cond" data-e="${e.id}">${cpbCOND.map(c=>`<option ${((e.cond||{})[cpbU.t]||'')===c?'selected':''}>${c}</option>`).join('')}</select></div>
   <input data-cpb-f="appr" data-e="${e.id}" placeholder="Appréciation du Maître (manuelle)" style="width:100%" value="${cpbE((e.appr||{})[cpbU.t])}">`}}
  return h+'</div>'}
 function cpbVBul(){let G=cpbD.eleves.filter(x=>x.groupe===cpbU.g),
@@ -181,20 +170,24 @@ function cpbVReg(){const Z=cpbD.ecole;
  <div class="cpb-card"><b>Options ON/OFF</b>${cpbOPT.map(o=>`<label style="display:block;min-height:40px"><input type="checkbox" data-cpb-o="${o[0]}" ${cpbD.opts[o[0]]?'checked':''}> ${o[1]}</label>`).join('')}</div>
  <div class="cpb-card"><b>Matières</b> — TOTAL /${cpbMatsOn().reduce((a,m)=>a+m.b,0)}<table class="cpb-t">${cpbD.mats.map(m=>`<tr><td><input type="checkbox" data-cpb-m="${m.id}|on" ${m.on?'checked':''}></td><td><input data-cpb-m="${m.id}|nom" value="${cpbE(m.nom)}"></td><td><input type="number" min="1" style="width:80px" data-cpb-m="${m.id}|b" value="${m.b}"></td><td><button class="cpb-btn cpb-del" data-cpb="delm" data-v="${m.id}">✕</button></td></tr>`).join('')}</table><button class="cpb-btn" data-cpb="addm">+ Ajouter une matière</button></div>
  <div class="cpb-card"><b>Sauvegarde</b> (enregistrée automatiquement sur cet appareil)<div class="cpb-row"><button class="cpb-btn" data-cpb="exp">Exporter JSON</button><label class="cpb-btn cpb-btn2">Importer JSON<input type="file" id="cpb-imp" accept=".json" hidden></label></div></div>`}
-/* ========= ACTIONS ========= */
 function cpbPrint(list,t){cpb$('cpb-print').innerHTML=list.map(e=>cpbBul(e,t)).join('');if(!list.length)return alert('Aucun élève à imprimer.');window.print()}
 document.addEventListener('click',ev=>{let b=ev.target.closest('[data-cpb]');if(!b)return;let a=b.dataset.cpb,v=b.dataset.v,E=cpbD.eleves,t=cpbU.t;
  if(a==='tab'){cpbU.tab=v;cpb$('cpb-print').innerHTML=''}
  else if(a==='saveEleve'){let p=cpb$('cpb-pre').value.trim(),n=cpb$('cpb-nom').value.trim();if(!p||!n)return alert('Prénom et Nom obligatoires');
   let o={prenom:p,nom:n,sexe:cpb$('cpb-sx').value,groupe:cpb$('cpb-gr').value,dbl:cpb$('cpb-db').value==='1',mat:cpb$('cpb-mat').value.trim(),naiss:cpb$('cpb-na').value,lieu:cpb$('cpb-lieu').value.trim()},ed=E.find(x=>x.id===cpbU.edit);
+  let dbl=E.some(x=>x.id!==cpbU.edit&&x.nom.toLowerCase()===n.toLowerCase()&&x.prenom.toLowerCase()===p.toLowerCase()&&x.groupe===o.groupe);
+  if(dbl)return alert('Cet élève existe déjà dans ce groupe');
   if(ed)Object.assign(ed,o);else E.push(Object.assign({id:cpbUid(),notes:{},abs:{},ret:{},cond:{},appr:{}},o));cpbU.edit=null;cpbSave()}
  else if(a==='edit'){cpbU.edit=v}else if(a==='annul'){cpbU.edit=null}
  else if(a==='del'){if(!confirm('Supprimer cet élève ?'))return;cpbD.eleves=E.filter(x=>x.id!==v);cpbSave()}
  else if(a==='csv'){let f=cpb$('cpb-csv').files[0];if(!f)return alert('Choisissez un fichier CSV');let r=new FileReader();r.onload=x=>{
-   let L=String(x.target.result).replace(/^\uFEFF/,'').split(/\r?\n/).filter(z=>z.trim()),sep=(L[0]||'').split(';').length>=(L[0]||'').split(',').length?';':',',ok=0,er=[];
-   L.slice(1).forEach((l,i)=>{let c=l.split(sep).map(z=>z.trim()),sx=/^f/i.test(c[2]||'')?'F':/^[gm]/i.test(c[2]||'')?'G':'';if(!c[0]||!sx){er.push('Ligne '+(i+2));return}
-    cpbD.eleves.push({id:cpbUid(),nom:c[0],prenom:c[1]||'',sexe:sx,groupe:/b|2/i.test(c[3]||'')?'B':'A',naiss:c[4]||'',lieu:c[5]||'',dbl:false,notes:{},abs:{},ret:{},cond:{},appr:{}});ok++});
-   cpbSave();cpbRender();cpb$('cpb-rcsv').textContent=ok+' élèves ajoutés, '+er.length+' erreurs'+(er.length?' ('+er.join(', ')+')':'')};r.readAsText(f);return}
+   let L=String(x.target.result).replace(/^\uFEFF/,'').split(/\r?\n/).filter(z=>z.trim()),sep=(L[0]||'').split(';').length>=(L[0]||'').split(',').length?';':',',ok=0,er=[],warn=[];
+   let start=/nom|prenom/i.test(L[0]||'')?1:0;
+   L.slice(start).forEach((l,i)=>{let c=l.split(sep).map(z=>z.trim()),sx=/^f/i.test(c[2]||'')?'F':/^[gm]/i.test(c[2]||'')?'G':'F';if(!c[0]){er.push('Ligne '+(i+start+1));return}if(!(c[2]||''))warn.push('Ligne '+(i+start+1)+' sexe par défaut F');
+    let grp=/b|2/i.test(c[3]||'')?'B':'A';
+    if(cpbD.eleves.some(e=>e.nom.toLowerCase()===(c[0]||'').toLowerCase()&&e.prenom.toLowerCase()===(c[1]||'').toLowerCase()&&e.groupe===grp)){warn.push('Doublon ignoré ligne '+(i+start+1));return}
+    cpbD.eleves.push({id:cpbUid(),nom:c[0],prenom:c[1]||'',sexe:sx,groupe:grp,naiss:c[4]||'',lieu:c[5]||'',dbl:false,notes:{},abs:{},ret:{},cond:{},appr:{}});ok++});
+   cpbSave();cpbRender();cpb$('cpb-rcsv').textContent=ok+' élèves ajoutés, '+er.length+' erreurs'+(er.length?' ('+er.join(', ')+')':'')+(warn.length?' | '+warn.join(', '):'')};r.readAsText(f);return}
  else if(a==='p1'){let e=E.find(x=>x.id===cpbU.sel);return e?cpbPrint([e],t):alert('Choisissez un élève')}
  else if(a==='pg')return cpbPrint(E.filter(x=>x.groupe===cpbU.g),t);else if(a==='pall')return cpbPrint(E,t);
  else if(a==='view'){let e=E.find(x=>x.id===cpbU.sel);cpb$('cpb-print').innerHTML=e?cpbBul(e,t):'';return}
@@ -204,7 +197,7 @@ document.addEventListener('click',ev=>{let b=ev.target.closest('[data-cpb]');if(
  cpbRender()});
 document.addEventListener('change',ev=>{let x=ev.target,id=x.id;
  if(id==='cpb-t'){cpbU.t=x.value}else if(id==='cpb-g'){cpbU.g=x.value}else if(id==='cpb-mode'){cpbU.mode=x.value}else if(id==='cpb-mid'){cpbU.mid=x.value}else if(id==='cpb-eid'){cpbU.eid=x.value}else if(id==='cpb-sel'){cpbU.sel=x.value}
- else if(id==='cpb-imp'){let f=x.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{let d=JSON.parse(e.target.result);if(!d.eleves||!d.mats)throw 0;if(!confirm('Remplacer les données actuelles par cette sauvegarde ?'))return;cpbD=Object.assign(cpbDef(),d);cpbSave();cpbRender()}catch(_){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f);return}
+ else if(id==='cpb-imp'){let f=x.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{let d=JSON.parse(e.target.result);if(!d.eleves||!d.mats)throw 0;if(!confirm('Remplacer les données actuelles par cette sauvegarde ?'))return;try{localStorage.setItem('cpb_data_backup',localStorage.getItem(cpbK)||'')}catch(_){}cpbD=Object.assign(cpbDef(),d);cpbSave();cpbRender()}catch(_){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f);return}
  else if(x.dataset.cpbNote){let[eid,mid]=x.dataset.cpbNote.split('|'),e=cpbD.eleves.find(z=>z.id===eid),m=cpbD.mats.find(z=>z.id===mid);if(!e||!m)return;e.notes=e.notes||{};let N=e.notes[cpbU.t]=e.notes[cpbU.t]||{},s=x.value.trim().replace(',','.');
   if(s==='')delete N[mid];else if(/^abs$/i.test(s))N[mid]='ABS';else{let n=parseFloat(s);if(isNaN(n)||n<0||n>m.b){alert('Note invalide : entre 0 et '+m.b+' ou ABS');x.value=N[mid]===undefined?'':N[mid];return}N[mid]=n}cpbSave();return}
  else if(x.dataset.cpbF){let e=cpbD.eleves.find(z=>z.id===x.dataset.e),k=x.dataset.cpbF;e[k]=e[k]||{};e[k][cpbU.t]=k==='abs'||k==='ret'?(+x.value||0):x.value;cpbSave();return}
