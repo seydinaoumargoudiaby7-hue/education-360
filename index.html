@@ -53,7 +53,7 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 .cpb-rel .stats b{display:block;font-size:11px;margin-top:2px}
 .cpb-rel .sign2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:9px}
 .cpb-rel .sign2 div{border:.7px solid #444;min-height:60px;padding:5px;text-align:center}
-@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:285mm;padding:4mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cpb-rel table{min-width:0;width:100%}}
+@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:285mm;padding:3mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cpb-rel table{min-width:0;width:100%}.cpb-rel th,.cpb-rel td{padding:1px 2px;font-size:8px;line-height:1.1}.cpb-rel td.vide{height:12px}.cpb-rel .cpb-hd{margin-bottom:2px}.cpb-rel .stats div{padding:2px;font-size:8px}.cpb-rel .stats b{font-size:10px}.cpb-rel .sign2 div{min-height:45px}.cpb-rel .cpb-bar2{padding:2px;font-size:9px}}
 </style></head><body class="cpb-w">
 <div id="cpb-ui">
  <div class="cpb-bar"><a class="cpb-btn cpb-btn2" href="/index.html" id="cpb-retour">← Retour à l'Espace Enseignant</a><h1>Bulletins CP B</h1></div>
@@ -163,7 +163,7 @@ function cpbVReleve(){
  return `<div class="cpb-card"><b>Relevé Trimestriel CP B - Groupe ${cpbU.g}</b> : ${G.length} élèves.
  <div class="cpb-row">${cpbSel('cpb-g',[['A','Groupe A'],['B','Groupe B']],cpbU.g)}
  <button class="cpb-btn" data-cpb="prel">🖨️ Imprimer T1 + T2 + T1+T2+T3 - A4 Paysage</button></div>
- <p>Tu auras 3 pages : 1er Trimestre, 2e Trimestre, et la dernière page T1+T2+T3 qui résume les 3 trimestres avec la Moyenne Générale Annuelle et la décision Passe ou Redouble selon la progression. 4 lignes vides sur chaque page pour un nouvel élève. Sur téléphone, tourne l'écran en paysage pour voir le tableau complet.</p></div>`
+ <p>Tu auras 3 pages : 1er Trimestre, 2e Trimestre, et la dernière page T1+T2+T3 qui résume les 3 trimestres avec la Moyenne Générale Annuelle et la décision Passe ou Redouble selon la progression. 4 lignes vides sur chaque page pour un nouvel élève. Sur téléphone, tourne l'écran en paysage pour voir le tableau complet. Pour imprimer, mets Chrome en Paysage, Marges Minimum, Échelle Ajuster à la page.</p></div>`
 }
 function cpbObsTrim(e,t){
  let m=cpbMoy(e,t);
