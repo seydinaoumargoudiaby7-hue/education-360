@@ -53,7 +53,8 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 .cpb-rel .stats b{display:block;font-size:11px;margin-top:2px}
 .cpb-rel .sign2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:9px}
 .cpb-rel .sign2 div{border:.7px solid #444;min-height:60px;padding:5px;text-align:center}
-@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:190mm;height:277mm;padding:4mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;flex-direction:column}.cpb-rel table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse}.cpb-rel th{padding:2px 2px;font-size:8.5px;line-height:1.2;height:9mm;vertical-align:middle}.cpb-rel td{padding:1px 2px;font-size:9px;line-height:1.2;height:6.2mm;vertical-align:middle}.cpb-rel td.vide{height:6.2mm}.cpb-rel .cpb-hd{margin-bottom:3px}.cpb-rel .stats div{padding:3px;font-size:8.5px}.cpb-rel .stats b{font-size:11px}.cpb-rel .sign2{page-break-inside:avoid;break-inside:avoid;margin-top:6px}.cpb-rel .sign2 div{min-height:50px}.cpb-rel .cpb-bar2{padding:3px;font-size:9px}}
+.cpb-rel .signV{margin-top:6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:190mm;height:auto;padding:3mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-after:always;break-after:page}.cpb-rel table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse}.cpb-rel th{padding:1px 2px;font-size:8px;line-height:1.15;height:7mm;vertical-align:middle}.cpb-rel td{padding:0 2px;font-size:8.5px;line-height:1.15;height:4.4mm;vertical-align:middle}.cpb-rel td.vide{height:4.4mm}.cpb-rel .cpb-hd{margin-bottom:2px}.cpb-rel .stats{margin:3px 0}.cpb-rel .stats div{padding:2px;font-size:8px}.cpb-rel .stats b{font-size:10px}.cpb-rel .sign2{page-break-inside:avoid;break-inside:avoid;margin-top:4px}.cpb-rel .sign2 div{min-height:38px;padding:3px}.cpb-rel .signV{margin-top:5px;font-size:8.5px}.cpb-rel .cpb-bar2{padding:2px;font-size:8.5px;margin-top:2px}}
 </style></head><body class="cpb-w">
 <div id="cpb-ui">
  <div class="cpb-bar"><a class="cpb-btn cpb-btn2" href="/index.html" id="cpb-retour">← Retour à l'Espace Enseignant</a><h1>Bulletins CP B</h1></div>
@@ -163,8 +164,8 @@ function cpbVReleve(){
  return `<div class="cpb-card"><b>Relevé Trimestriel CP B - Groupe ${cpbU.g}</b> : ${G.length} élèves.
  <div class="cpb-row">${cpbSel('cpb-g',[['A','Groupe A'],['B','Groupe B']],cpbU.g)}
  <button class="cpb-btn" data-cpb="prel">🖨️ Imprimer avec notes - A4 Portrait</button>
- <button class="cpb-btn cpb-btn2" data-cpb="prelv">🖨️ Imprimer VIERGE à main - carreaux harmonisés, sans tirets</button></div>
- <p><b>Imprimer avec notes</b> : 3 pages T1 + T2 + T1+T2+T3 avec moyennes, rangs, observations automatiques et décision. <b>Imprimer vierge à main</b> : mêmes 3 pages, noms et matricules déjà écrits, mais notes, moyennes, rangs, observations et stats <b>complètement vides</b>, aucun tiret, grille harmonisée pour écrire au stylo : toutes les cases de notes ont la même largeur, toutes les lignes la même hauteur de 6,2 mm, colonnes fixes. 4 lignes vides sur chaque page pour un nouvel élève. Impression ISO A4 Portrait, sans changer le réglage.</p></div>`
+ <button class="cpb-btn cpb-btn2" data-cpb="prelv">🖨️ Imprimer VIERGE à main - sans cadres signatures, sans tirets</button></div>
+ <p><b>Imprimer avec notes</b> : 3 pages T1 + T2 + T1+T2+T3 avec moyennes, rangs, observations automatiques, décision, et signatures encadrées Instituteur + Chef. <b>Imprimer vierge à main</b> : mêmes 3 pages, noms déjà écrits, notes, moyennes, rangs, observations et stats <b>complètement vides</b>, aucun tiret, <b>aucun cadre Chef ni Instituteur</b>, juste en bas sans cadre : L'INSTITUTEUR ______ Signature, pour gagner de la place et éviter le chevauchement. Grille harmonisée : toutes les cases de notes même largeur, toutes les lignes même hauteur de 4,4 mm, colonnes fixes. 4 lignes vides par page. Impression ISO A4 Portrait, sans changer le réglage.</p></div>`
 }
 function cpbObsTrim(e,t){
  let m=cpbMoy(e,t);
@@ -215,6 +216,10 @@ function cpbRelStats(g,t,vierge){
  let best=vals.length?Math.max(...vals):null,avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,ok=vals.filter(x=>x>=5).length;
  return `<div class="stats"><div>Effectif<b>${G.length}</b></div><div>Garçons<b>${m}</b></div><div>Filles<b>${f}</b></div><div>Meilleure Moyenne<b>${cpbF(best)}</b></div><div>Moyenne du Groupe<b>${cpbF(avg)}</b></div><div>Taux Réussite<b>${vals.length?Math.round(ok/vals.length*100)+'%':''}</b></div></div>`;
 }
+function cpbSignBas(vierge){
+ if(vierge)return `<div class="signV"><span><b>L'INSTITUTEUR :</b> ${cpbE(cpbD.maitre)}</span><span>Signature : ______________________</span></div>`;
+ return `<div class="sign2"><div><b>L'INSTITUTEUR</b><br><br>Signature</div><div><b>LE CHEF D'ÉTABLISSEMENT</b><br>${cpbE(cpbD.chef)}<div class="cpb-cach" style="width:42px;height:42px;border:1.5px solid #000;margin:6px auto 4px"></div>Signature + Cachet</div></div>`;
+}
 function cpbRelTrim(g,t,vierge){
  const mats=cpbMatsOn(),G=cpbD.eleves.filter(x=>x.groupe===g),Z=cpbD.ecole;
  const titre=t==='T1'?'RELEVÉ - 1ER TRIMESTRE':t==='T2'?'RELEVÉ - 2E TRIMESTRE':'RELEVÉ - 3E TRIMESTRE';
@@ -234,7 +239,7 @@ function cpbRelTrim(g,t,vierge){
  <div class="cpb-bar2" style="background:#d9d9d9">EE ${cpbE(Z.nom)} - CP B GROUPE ${g} - ${titre} ${cpbE(Z.annee)}${vierge?' - VIERGE À REMPLIR À LA MAIN':''}</div>
  ${cpbRelStats(g,t,vierge)}
  <table>${cols}<tr><th>N°</th><th>Matricule</th><th>Nom et Prénom</th><th>Sexe</th>${head}<th>Rang</th><th>Observation</th></tr>${rows}${blank}</table>
- <div class="sign2"><div><b>L'INSTITUTEUR</b><br><br>Signature</div><div><b>LE CHEF D'ÉTABLISSEMENT</b><br>${cpbE(cpbD.chef)}<div class="cpb-cach" style="width:42px;height:42px;border:1.5px solid #000;margin:6px auto 4px"></div>Signature + Cachet</div></div></div>`;
+ ${cpbSignBas(vierge)}</div>`;
 }
 function cpbRelAnn(g,vierge){
  const mats=cpbMatsOn(),G=cpbD.eleves.filter(x=>x.groupe===g),Z=cpbD.ecole;
@@ -258,7 +263,7 @@ function cpbRelAnn(g,vierge){
  <div class="cpb-bar2" style="background:#d9d9d9">EE ${cpbE(Z.nom)} - CP B GROUPE ${g} - RELEVÉ ANNUEL ${cpbE(Z.annee)}${vierge?' - VIERGE À REMPLIR À LA MAIN':''}</div>
  ${cpbRelStats(g,'ANN',vierge)}
  <table>${cols}<tr><th>N°</th><th>Matricule</th><th>Nom et Prénom</th><th>Sexe</th>${head}<th>Rang<br>Annuel</th><th>Observation / Décision</th></tr>${rows}${blank}</table>
- <div class="sign2"><div><b>L'INSTITUTEUR</b><br><br>Signature</div><div><b>LE CHEF D'ÉTABLISSEMENT</b><br>${cpbE(cpbD.chef)}<div class="cpb-cach" style="width:42px;height:42px;border:1.5px solid #000;margin:6px auto 4px"></div>Signature + Cachet</div></div></div>`;
+ ${cpbSignBas(vierge)}</div>`;
 }
 function cpbPrintReleve(){
  let st=document.getElementById('cpb-relcss');
