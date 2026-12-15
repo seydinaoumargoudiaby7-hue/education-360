@@ -53,7 +53,7 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 .cpb-rel .stats b{display:block;font-size:11px;margin-top:2px}
 .cpb-rel .sign2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:9px}
 .cpb-rel .sign2 div{border:.7px solid #444;min-height:60px;padding:5px;text-align:center}
-@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:190mm;padding:3mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cpb-rel table{min-width:0;width:100%}.cpb-rel th,.cpb-rel td{padding:1px 2px;font-size:7.5px;line-height:1.1}.cpb-rel td.vide{height:11px}.cpb-rel .cpb-hd{margin-bottom:2px}.cpb-rel .stats div{padding:2px;font-size:8px}.cpb-rel .stats b{font-size:10px}.cpb-rel .sign2{page-break-inside:avoid;break-inside:avoid}.cpb-rel .sign2 div{min-height:42px}.cpb-rel .cpb-bar2{padding:2px;font-size:9px}}
+@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:190mm;height:277mm;padding:4mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;flex-direction:column}.cpb-rel table{min-width:0;width:100%;flex:1}.cpb-rel th,.cpb-rel td{padding:2px 3px;font-size:9px;line-height:1.3}.cpb-rel td.vide{height:18px}.cpb-rel .cpb-hd{margin-bottom:3px}.cpb-rel .stats div{padding:4px;font-size:9px}.cpb-rel .stats b{font-size:11px}.cpb-rel .sign2{page-break-inside:avoid;break-inside:avoid;margin-top:8px}.cpb-rel .sign2 div{min-height:55px}.cpb-rel .cpb-bar2{padding:3px;font-size:9px}}
 </style></head><body class="cpb-w">
 <div id="cpb-ui">
  <div class="cpb-bar"><a class="cpb-btn cpb-btn2" href="/index.html" id="cpb-retour">← Retour à l'Espace Enseignant</a><h1>Bulletins CP B</h1></div>
@@ -163,7 +163,7 @@ function cpbVReleve(){
  return `<div class="cpb-card"><b>Relevé Trimestriel CP B - Groupe ${cpbU.g}</b> : ${G.length} élèves.
  <div class="cpb-row">${cpbSel('cpb-g',[['A','Groupe A'],['B','Groupe B']],cpbU.g)}
  <button class="cpb-btn" data-cpb="prel">🖨️ Imprimer T1 + T2 + T1+T2+T3 - A4 Portrait</button></div>
- <p>Tu auras 3 pages : 1er Trimestre, 2e Trimestre, et la dernière page T1+T2+T3 qui résume les 3 trimestres avec la Moyenne Générale Annuelle et la décision Passe ou Redouble selon la progression. 4 lignes vides sur chaque page pour un nouvel élève. Impression en ISO A4 Portrait, sans changer le réglage.</p></div>`
+ <p>Tu auras 3 pages : 1er Trimestre, 2e Trimestre, et la dernière page T1+T2+T3 qui résume les 3 trimestres avec la Moyenne Générale Annuelle et la décision Passe ou Redouble selon la progression. 4 lignes vides sur chaque page pour un nouvel élève. Impression en ISO A4 Portrait, sans changer le réglage. Le tableau remplit toute la hauteur de la page.</p></div>`
 }
 function cpbObsTrim(e,t){
  let m=cpbMoy(e,t);
@@ -308,7 +308,7 @@ document.addEventListener('click',ev=>{let b=ev.target.closest('[data-cpb]');if(
     if(cpbD.eleves.some(e=>e.nom.toLowerCase()===(c[0]||'').toLowerCase()&&e.prenom.toLowerCase()===(c[1]||'').toLowerCase()&&e.groupe===grp)){warn.push('Doublon ignoré ligne '+(i+start+1));return}
     cpbD.eleves.push({id:cpbUid(),nom:c[0],prenom:c[1]||'',sexe:sx,groupe:grp,naiss:c[4]||'',lieu:c[5]||'',dbl:false,notes:{},abs:{},ret:{},cond:{},appr:{}});ok++});
    cpbSave();cpbRender();cpb$('cpb-rcsv').textContent=ok+' élèves ajoutés, '+er.length+' erreurs'+(er.length?' ('+er.join(', ')+')':'')+(warn.length?' | '+warn.join(', '):'')};r.readAsText(f);return}
- else if(a==='p1'){let e=E.find(x=>x.id===cpbU.sel);return e?cpbPrint([e],t):alert('Choisissez un élève')}
+ else if(a==='p1'){let e=E.find(x=>x.id===cpbU.sel);return e?cpbPrint([e],t):alert('Choisis un élève')}
  else if(a==='pg')return cpbPrint(E.filter(x=>x.groupe===cpbU.g),t);else if(a==='pall')return cpbPrint(E,t);
  else if(a==='view'){let e=E.find(x=>x.id===cpbU.sel);cpb$('cpb-print').innerHTML=e?cpbBul(e,t):'';return}
  else if(a==='prel')return cpbPrintReleve();
