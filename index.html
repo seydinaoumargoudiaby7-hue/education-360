@@ -54,7 +54,25 @@ body{margin:0;background:#E9ECF1}*{box-sizing:border-box}
 .cpb-rel .sign2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:9px}
 .cpb-rel .sign2 div{border:.7px solid #444;min-height:60px;padding:5px;text-align:center}
 .cpb-rel .signV{margin-top:6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
-@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:190mm;height:auto;padding:3mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-after:always;break-after:page}.cpb-rel table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse}.cpb-rel th{padding:1px 2px;font-size:8px;line-height:1.15;height:7mm;vertical-align:middle}.cpb-rel td{padding:0 2px;font-size:8.5px;line-height:1.15;height:4.4mm;vertical-align:middle}.cpb-rel td.vide{height:4.4mm}.cpb-rel .cpb-hd{margin-bottom:2px}.cpb-rel .stats{margin:3px 0}.cpb-rel .stats div{padding:2px;font-size:8px}.cpb-rel .stats b{font-size:10px}.cpb-rel .sign2{page-break-inside:avoid;break-inside:avoid;margin-top:4px}.cpb-rel .sign2 div{min-height:38px;padding:3px}.cpb-rel .signV{margin-top:5px;font-size:8.5px}.cpb-rel .cpb-bar2{padding:2px;font-size:8.5px;margin-top:2px}}
+#cpb-print .cpb-fiche{width:100%;max-width:794px;margin:10px auto;padding:6mm;border:1px solid #000;background:#fff;color:#000;page-break-after:always;break-after:page}
+#cpb-print .cpb-fiche:last-child{page-break-after:auto;break-after:auto}
+.cpb-fiche .f-hd{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;align-items:stretch;margin-bottom:6px}
+.cpb-fiche .f-hl,.cpb-fiche .f-hr{font-size:9px;line-height:1.35;text-transform:uppercase}
+.cpb-fiche .f-hr{text-align:right}
+.cpb-fiche .f-ctr{border:1.5px solid #000;text-align:center;padding:5px}
+.cpb-fiche .f-ctr .f-t{font:800 13px Arial}
+.cpb-fiche .f-id{border:.7px solid #444;padding:5px;font-size:10px;margin:5px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.cpb-fiche .f-box{border:.7px solid #444;padding:6px;margin:6px 0;font-size:10px}
+.cpb-fiche .f-box b.tit{display:block;background:#d9d9d9;padding:3px;margin:-6px -6px 6px;border-bottom:.7px solid #444}
+.cpb-fiche .ln{height:7mm;border-bottom:.6px solid #999}
+.cpb-fiche .ln2{height:7mm;border-bottom:.6px solid #999;width:48%;display:inline-block}
+.cpb-fiche table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cpb-fiche th,.cpb-fiche td{border:.6px solid #444;padding:3px 5px;font-size:10px;height:8mm;vertical-align:middle}
+.cpb-fiche th{background:#d9d9d9;text-align:center}
+.cpb-fiche .chk{width:6mm;height:6mm;border:1px solid #000;display:inline-block;vertical-align:middle}
+.cpb-fiche .ex{border:.7px solid #444;padding:5px;margin:5px 0;font-size:10px}
+.cpb-fiche .ex b.n{background:#555;color:#fff;padding:1px 6px;margin-right:5px}
+@media print{#cpb-print .cpb-rel{margin:0;max-width:none;width:190mm;height:auto;padding:3mm;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-after:always;break-after:page}.cpb-rel table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse}.cpb-rel th{padding:1px 2px;font-size:8px;line-height:1.15;height:7mm;vertical-align:middle}.cpb-rel td{padding:0 2px;font-size:8.5px;line-height:1.15;height:4.4mm;vertical-align:middle}.cpb-rel td.vide{height:4.4mm}.cpb-rel .cpb-hd{margin-bottom:2px}.cpb-rel .stats{margin:3px 0}.cpb-rel .stats div{padding:2px;font-size:8px}.cpb-rel .stats b{font-size:10px}.cpb-rel .sign2{page-break-inside:avoid;break-inside:avoid;margin-top:4px}.cpb-rel .sign2 div{min-height:38px;padding:3px}.cpb-rel .signV{margin-top:5px;font-size:8.5px}.cpb-rel .cpb-bar2{padding:2px;font-size:8.5px;margin-top:2px}#cpb-print .cpb-fiche{margin:0;max-width:none;width:190mm;padding:4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body class="cpb-w">
 <div id="cpb-ui">
  <div class="cpb-bar"><a class="cpb-btn cpb-btn2" href="/index.html" id="cpb-retour">← Retour à l'Espace Enseignant</a><h1>Bulletins CP B</h1></div>
@@ -70,9 +88,9 @@ const cpbOPT=[['obs','Observations auto'],['cond','Conduite'],['abs','Absences +
 const cpbCOND=['Très Bonne','Bonne','Passable','Mauvaise'];
 function cpbDef(){return{ecole:{nom:'SEYDI ANTA GADIAGA',ville:'Keur Massar',ief:'IEF Yeumbeul',ia:'IA Pikine-Guédiawaye',tel:'',email:'',annee:'2026-2027'},chef:'M. Fall',maitre:'M. Goudiaby',date:'',
  opts:Object.fromEntries(cpbOPT.map(o=>[o[0],true])),
- mats:[['Français',80],['Maths',40],['Découverte du Monde',30],['EDD',20],['Arts',20],['Arabe',20]].map((m,i)=>({id:'m'+i,nom:m[0],b:m[1],on:true})),eleves:[]}}
-let cpbD=cpbLoad(),cpbU={tab:'eleves',t:'T1',g:'A',mode:'mat',mid:null,eid:null,edit:null,sel:null};
-function cpbLoad(){try{let d=JSON.parse(localStorage.getItem(cpbK));if(d&&d.eleves)return Object.assign(cpbDef(),d,{opts:Object.assign(cpbDef().opts,d.opts)})}catch(e){}return cpbDef()}
+ mats:[['Français',80],['Maths',40],['Découverte du Monde',30],['EDD',20],['Arts',20],['Arabe',20]].map((m,i)=>({id:'m'+i,nom:m[0],b:m[1],on:true})),eleves:[],remed:{},comm:[]}}
+let cpbD=cpbLoad(),cpbU={tab:'eleves',t:'T1',g:'A',mode:'mat',mid:null,eid:null,edit:null,sel:null,fid:null,ftype:'ind',fmat:null};
+function cpbLoad(){try{let d=JSON.parse(localStorage.getItem(cpbK));if(d&&d.eleves)return Object.assign(cpbDef(),d,{opts:Object.assign(cpbDef().opts,d.opts),remed:d.remed||{},comm:d.comm||[]})}catch(e){}return cpbDef()}
 function cpbSave(){try{localStorage.setItem(cpbK,JSON.stringify(cpbD))}catch(e){alert('Sauvegarde impossible : espace plein.')}}
 const cpbE=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cpbUid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -158,7 +176,64 @@ function cpbBul(e,t){const Z=cpbD.ecole,O=cpbD.opts,C=cpbTR[t].c,idx=['T1','T2',
  ${O.qr?`<div class="cpb-qrw"><span>${cpbE(cpbCode(e,t))}</span>${cpbQRsvg(Z.nom+'\n'+e.prenom+' '+e.nom+'\nCP B Groupe '+e.groupe+' Double Flux\n'+Z.annee+' - '+cpbTR[t].s+'\nMoy '+cpbF(cl.moy)+' - Rang '+st.rg+'\n'+cpbCode(e,t))}</div>`:''}</div></div>
  <div class="cpb-ob"><b>OBSERVATIONS GÉNÉRALES :</b> ${cpbE(cl.moy===null?'':(O.appr?cpbApprAuto(cl.moy):''))}${O.mait&&mait?' — <b>Maître :</b> '+cpbE(mait):''}${t==='T3'&&O.dec?` &nbsp;|&nbsp; <b>Proposition fin d\'année : ${dec}</b>`:''}</div>
  <div class="cpb-bar2" style="background:${C}">${cpbE(Z.nom)} - CP B - ${cpbE(cpbD.maitre)}</div></div>`}
-const cpbTabs=[['eleves','Élèves'],['saisie','Saisie'],['bul','Bulletins'],['reg','Réglages'],['releve','Relevé Trimestriel']];
+const cpbTabs=[['eleves','Élèves'],['saisie','Saisie'],['bul','Bulletins'],['reg','Réglages'],['releve','Relevé Trimestriel'],['remed','Remédiation'],['suivi','Suivi'],['comm','Communication']];
+function cpbFicheHead(e,titre,mat){
+ const Z=cpbD.ecole;
+ return `<div class="f-hd"><div class="f-hl"><b>République du Sénégal</b><br>Un Peuple - Un But - Une Foi<br>${cpbFlag}<br>Année ${cpbE(Z.annee)}</div>
+ <div class="f-ctr"><div class="f-t">${titre}</div><div style="font-size:9px">${cpbE(mat||'')}</div></div>
+ <div class="f-hr"><b>Éducation Nationale</b><br>EE ${cpbE(Z.nom)}<br>${cpbE(Z.ville)}<br>${cpbE(Z.ief)}</div></div>
+ <div class="f-id"><div><b>Élève :</b> ${cpbE(e.prenom+' '+e.nom)}</div><div><b>Classe :</b> CP B Groupe ${e.groupe} - ${e.sexe==='F'?'Fille':'Garçon'}</div><div><b>Date :</b> ____/____/________ &nbsp; <b>Matricule :</b> ${cpbE(e.mat||'')}</div></div>`;
+}
+function cpbFiche(type,e,matNom){
+ const Z=cpbD.ecole,t=cpbU.t,mat=matNom||'Matière à préciser';
+ let corps='';
+ if(type==='ind'){
+  corps=`<div class="f-box"><b class="tit">1. OBJECTIF DE LA REMÉDIATION</b>
+  Difficulté repérée : ___________________________________________________________<br>
+  Ce que je dois savoir faire à la fin : ___________________________________________</div>
+  <div class="f-box"><b class="tit">2. CONSIGNE</b>
+  Lis bien la consigne, souligne les mots importants, puis travaille calmement.<div class="ln"></div><div class="ln"></div></div>
+  <div class="f-box"><b class="tit">3. MON TRAVAIL</b><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="f-box"><b class="tit">4. MÉTACOGNITION - JE RÉFLÉCHIS À MON ERREUR</b>
+  Mon erreur : <div class="ln"></div> Ce que j'ai compris maintenant : <div class="ln"></div>
+  Je peux expliquer à un camarade : <span class="chk"></span> Oui &nbsp; <span class="chk"></span> Pas encore</div>
+  <div style="font-size:10px;margin-top:6px">L'INSTITUTEUR : ${cpbE(cpbD.maitre)} &nbsp;&nbsp; Signature élève : ______________________</div>`;
+  return `<div class="cpb-fiche">${cpbFicheHead(e,'FICHE INDIVIDUELLE DE REMÉDIATION',mat)}${corps}</div>`;
+ }
+ if(type==='exo'){
+  let ex='';
+  for(let i=1;i<=5;i++)ex+=`<div class="ex"><b class="n">${i}</b> Exercice ${i} : ___________________________________________<div class="ln"></div><div class="ln"></div><div class="ln"></div></div>`;
+  corps=`<div class="f-box"><b class="tit">CONSIGNE GÉNÉRALE</b> Fais chaque exercice un par un. Si tu bloques, relis la leçon puis réessaie. Écris proprement sur les lignes.</div>${ex}
+  <div class="f-box"><b class="tit">JE VÉRIFIE</b> J'ai relu mes réponses : <span class="chk"></span> &nbsp; J'ai corrigé mes erreurs : <span class="chk"></span></div>`;
+  return `<div class="cpb-fiche">${cpbFicheHead(e,'EXERCICES CIBLÉS DE REMÉDIATION',mat)}${corps}</div>`;
+ }
+ if(type==='sup'){
+  corps=`<div class="f-box"><b class="tit">1. JE RETIENS - RAPPEL DE LA LEÇON</b>
+  <div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="f-box"><b class="tit">2. EXEMPLE GUIDÉ - REGARDE, ÉCOUTE, COMPRENDS</b>
+  Exemple : ___________________________________________<div class="ln"></div><div class="ln"></div>
+  Pourquoi ça marche : <div class="ln"></div></div>
+  <div class="f-box"><b class="tit">3. À TOI DE LE FAIRE</b><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="f-box"><b class="tit">4. JE RETIENS ENCORE</b> La règle à ne pas oublier : <div class="ln"></div></div>`;
+  return `<div class="cpb-fiche">${cpbFicheHead(e,'SUPPORT DE RÉ-APPRENTISSAGE',mat)}${corps}</div>`;
+ }
+ let rows=cpbMatsOn().map(m=>`<tr><td>${cpbE(m.nom)}</td><td style="text-align:center"><span class="chk"></span></td><td style="text-align:center"><span class="chk"></span></td><td style="text-align:center"><span class="chk"></span></td><td></td></tr>`).join('');
+ corps=`<table><colgroup><col style="width:34%"><col style="width:18%"><col style="width:20%"><col style="width:20%"><col style="width:8%"></colgroup>
+ <tr><th>Discipline</th><th>Je sais</th><th>Je suis en cours</th><th>Je ne sais pas encore</th><th>✓</th></tr>${rows}</table>
+ <div class="f-box"><b class="tit">MON BILAN</b> Ce que j'ai le mieux réussi : <div class="ln"></div> Ce que je dois encore travailler : <div class="ln"></div>
+ Objectif pour la prochaine fois : <div class="ln"></div></div>
+ <div style="font-size:10px;margin-top:6px">Signature élève : ______________________ &nbsp;&nbsp; L'INSTITUTEUR : ${cpbE(cpbD.maitre)}</div>`;
+ return `<div class="cpb-fiche">${cpbFicheHead(e,'FICHE D\'AUTO-ÉVALUATION',mat)}${corps}</div>`;
+}
+function cpbPrintFiche(type){
+ let G=cpbD.eleves.filter(x=>x.groupe===cpbU.g);
+ if(!G.find(x=>x.id===cpbU.fid))cpbU.fid=G[0]&&G[0].id;
+ let e=G.find(x=>x.id===cpbU.fid);if(!e)return alert('Choisis un élève dans le groupe '+cpbU.g);
+ let mats=cpbMatsOn();if(!mats.find(m=>m.id===cpbU.fmat))cpbU.fmat=mats[0]&&mats[0].id;
+ let m=mats.find(x=>x.id===cpbU.fmat);
+ cpb$('cpb-print').innerHTML=cpbFiche(type,e,m?m.nom:'');
+ window.print();
+}
 function cpbVReleve(){
  let G=cpbD.eleves.filter(x=>x.groupe===cpbU.g);
  return `<div class="cpb-card"><b>Relevé Trimestriel CP B - Groupe ${cpbU.g}</b> : ${G.length} élèves.
@@ -166,6 +241,56 @@ function cpbVReleve(){
  <button class="cpb-btn" data-cpb="prel">🖨️ Imprimer avec notes - A4 Portrait</button>
  <button class="cpb-btn cpb-btn2" data-cpb="prelv">🖨️ Imprimer VIERGE à main - sans cadres signatures, sans tirets</button></div>
  <p><b>Imprimer avec notes</b> : 3 pages T1 + T2 + T1+T2+T3 avec moyennes, rangs, observations automatiques, décision, et signatures encadrées Instituteur + Chef. <b>Imprimer vierge à main</b> : mêmes 3 pages, noms déjà écrits, notes, moyennes, rangs, observations et stats <b>complètement vides</b>, aucun tiret, <b>aucun cadre Chef ni Instituteur</b>, juste en bas sans cadre : L'INSTITUTEUR ______ Signature, pour gagner de la place et éviter le chevauchement. Grille harmonisée : toutes les cases de notes même largeur, toutes les lignes même hauteur de 4,4 mm, colonnes fixes. 4 lignes vides par page. Impression ISO A4 Portrait, sans changer le réglage.</p></div>`
+}
+function cpbVRemed(){
+ let G=cpbD.eleves.filter(x=>x.groupe===cpbU.g),mats=cpbMatsOn(),t=cpbU.t;
+ if(!G.find(x=>x.id===cpbU.fid))cpbU.fid=G[0]&&G[0].id;
+ if(!mats.find(m=>m.id===cpbU.fmat))cpbU.fmat=mats[0]&&mats[0].id;
+ let rows=G.map(e=>{
+   let m=cpbMoy(e,t),N=(e.notes||{})[t]||{};
+   let faibles=mats.filter(x=>{let v=N[x.id];return typeof v==='number'&&v/x.b<0.5}).map(x=>x.nom).join(', ');
+   let key=e.id+'|'+t, r=(cpbD.remed||{})[key]||{};
+   let sel=(k,opts,val)=>`<select data-cpb-rem="${key}|${k}">${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+   return `<tr><td>${cpbE(e.prenom+' '+e.nom)}<br><small>Moy ${cpbF(m)} ${faibles?'<span class="cpb-ko">Faible : '+cpbE(faibles)+'</span>':''}</small></td>
+   <td>${sel('type',['','Immédiate','Différée'],r.type||'')}</td>
+   <td>${sel('niveau',['','Révision','Consolidation','Ré-apprentissage'],r.niveau||'')}</td>
+   <td>${sel('outil',['','Fiche individuelle','Exercice ciblé','Support ré-apprentissage','Fiche auto-évaluation'],r.outil||'')}</td>
+   <td><input type="date" data-cpb-rem="${key}|date" value="${cpbE(r.date||'')}"></td></tr>`}).join('');
+ return `<div class="cpb-card"><b>Remédiation ${cpbTR[t].l} - Groupe ${cpbU.g}</b><div class="cpb-row">${cpbTSel()}${cpbSel('cpb-g',[['A','Groupe A'],['B','Groupe B']],cpbU.g)}</div>
+ <p>Le fichier repère les élèves avec une matière sous 50% ou une moyenne sous 5. Tu choisis pour chacun : <b>Immédiate</b> en classe pour un blocage ponctuel, <b>Différée</b> hors classe pour un retard plus important, puis le niveau et l'outil. Tout est sauvegardé automatiquement.</p>
+ <table class="cpb-t"><tr><th>Élève</th><th>Type</th><th>Niveau</th><th>Outil</th><th>Date</th></tr>${rows||'<tr><td colspan="5">Aucun élève dans ce groupe.</td></tr>'}</table></div>
+ <div class="cpb-card"><b>Générer une fiche de remédiation à imprimer</b>
+ <p>Choisis l'élève et la matière, puis touche le bouton de la fiche que tu veux. La fiche sort en A4 Portrait, avec le nom de l'élève déjà écrit, prête à donner et à remplir à la main.</p>
+ <div class="cpb-row">${cpbSel('cpb-fid',G.map(x=>[x.id,x.prenom+' '+x.nom]),cpbU.fid)}${cpbSel('cpb-fmat',mats.map(x=>[x.id,x.nom]),cpbU.fmat)}</div>
+ <div class="cpb-row">
+ <button class="cpb-btn" data-cpb="fiche" data-v="ind">📄 1. Fiche individuelle</button>
+ <button class="cpb-btn" data-cpb="fiche" data-v="exo">📄 2. Exercice ciblé</button>
+ <button class="cpb-btn" data-cpb="fiche" data-v="sup">📄 3. Support ré-apprentissage</button>
+ <button class="cpb-btn cpb-btn2" data-cpb="fiche" data-v="auto">📄 4. Fiche auto-évaluation</button></div>
+ <p><b>1. Fiche individuelle</b> : objectif, consigne, espace de travail, métacognition Mon erreur / Ce que j'ai compris. <b>2. Exercice ciblé</b> : 5 exercices numérotés avec lignes. <b>3. Support ré-apprentissage</b> : rappel de la leçon, exemple guidé, à compléter. <b>4. Auto-évaluation</b> : tableau Je sais / Je suis en cours / Je ne sais pas encore à cocher.</p></div>`
+}
+function cpbVSuivi(){
+ let G=cpbD.eleves.filter(x=>x.groupe===cpbU.g);
+ let rows=G.map(e=>{
+   let key=e.id+'|'+cpbU.t, r=(cpbD.remed||{})[key]||{};
+   let prog='';
+   let t1=cpbMoy(e,'T1'),t2=cpbMoy(e,'T2'),t3=cpbMoy(e,'T3');
+   if(t1!==null&&t2!==null){let d=Math.round((t2-t1)*100)/100;prog=d>=0.3?'<span class="cpb-ok">En progrès +'+cpbF(d)+'</span>':d<=-0.3?'<span class="cpb-ko">En baisse '+cpbF(d)+'</span>':'Stable'}
+   return `<tr><td>${cpbE(e.prenom+' '+e.nom)}</td><td class="c">${cpbF(t1)}</td><td class="c">${cpbF(t2)}</td><td class="c">${cpbF(t3)}</td><td>${prog}</td><td>${cpbE(r.type||'-')} / ${cpbE(r.niveau||'-')}</td><td>${cpbE(r.date||'-')}</td><td><select data-cpb-rem="${key}|resultat">${['','En cours','Réussi','À poursuivre'].map(o=>`<option ${o===(r.resultat||'')?'selected':''}>${o}</option>`).join('')}</select></td></tr>`}).join('');
+ return `<div class="cpb-card"><b>Suivi de la remédiation - Groupe ${cpbU.g}</b><div class="cpb-row">${cpbTSel()}${cpbSel('cpb-g',[['A','Groupe A'],['B','Groupe B']],cpbU.g)}</div>
+ <p>Après la remédiation, on réévalue avec les mêmes critères. Ici tu vois la progression T1 vers T2 et T3, le type d'aide apportée, et tu marques le résultat : En cours, Réussi, À poursuivre. N'oublie pas la métacognition : faire expliquer à l'élève son erreur plutôt que lui donner la réponse.</p>
+ <table class="cpb-t"><tr><th>Élève</th><th>T1</th><th>T2</th><th>T3</th><th>Progression</th><th>Remédiation</th><th>Date</th><th>Résultat</th></tr>${rows}</table></div>`
+}
+function cpbVComm(){
+ let L=(cpbD.comm||[]);
+ let rows=L.map((c,i)=>`<tr><td>${cpbE(c.date)}</td><td>${cpbE(c.dest)}</td><td>${cpbE(c.objet)}</td><td>${cpbE(c.msg)}</td><td>${cpbE(c.canal)}</td><td><button class="cpb-btn cpb-del" data-cpb="delcomm" data-v="${i}">✕</button></td></tr>`).join('');
+ return `<div class="cpb-card"><b>Communication organisée - Évaluation et remédiation</b>
+ <p>Gardez la trace de chaque échange : avant et pendant pour expliquer les consignes et les codes, après pour partager les résultats et mobiliser parents, CGE, APE, directeur, IEF, IA et remédiateurs communautaires.</p>
+ <div class="cpb-row"><input type="date" id="cpb-cdate">${cpbSel('cpb-cdest',[['Parents','Parents'],['CGE','CGE'],['APE','APE'],['Directeur','Directeur'],['IEF','IEF'],['IA','IA'],['Remédiateurs communautaires','Remédiateurs communautaires'],['Équipe pédagogique','Équipe pédagogique']],'Parents')}${cpbSel('cpb-ccanal',[['En classe','En classe'],['Réunion','Réunion'],['Appel','Appel'],['Message','Message'],['Fiche de liaison','Fiche de liaison']],'En classe')}</div>
+ <input id="cpb-cobj" placeholder="Objet : Résultats T1, Groupe de besoin Maths, Forum de partage..." style="width:100%">
+ <input id="cpb-cmsg" placeholder="Message / compte rendu bref..." style="width:100%">
+ <button class="cpb-btn" data-cpb="addcomm">+ Enregistrer la communication</button>
+ <table class="cpb-t" style="margin-top:10px"><tr><th>Date</th><th>Destinataire</th><th>Objet</th><th>Message</th><th>Canal</th><th></th></tr>${rows||'<tr><td colspan="6">Aucune communication enregistrée pour le moment.</td></tr>'}</table></div>`
 }
 function cpbObsTrim(e,t){
  let m=cpbMoy(e,t);
@@ -278,7 +403,7 @@ function cpbPrintReleveVierge(){
  window.print();
 }
 function cpbRender(){cpb$('cpb-tabs').innerHTML=cpbTabs.map(x=>`<button class="cpb-btn ${cpbU.tab===x[0]?'cpb-on':''}" data-cpb="tab" data-v="${x[0]}">${x[1]}</button>`).join('');
- cpb$('cpb-main').innerHTML=({eleves:cpbVEleves,saisie:cpbVSaisie,bul:cpbVBul,reg:cpbVReg,releve:cpbVReleve})[cpbU.tab]()}
+ cpb$('cpb-main').innerHTML=({eleves:cpbVEleves,saisie:cpbVSaisie,bul:cpbVBul,reg:cpbVReg,releve:cpbVReleve,remed:cpbVRemed,suivi:cpbVSuivi,comm:cpbVComm})[cpbU.tab]()}
 const cpbSel=(id,opts,val)=>`<select id="${id}">${opts.map(o=>`<option value="${o[0]}" ${o[0]===val?'selected':''}>${cpbE(o[1])}</option>`).join('')}</select>`;
 const cpbTSel=()=>cpbSel('cpb-t',Object.keys(cpbTR).map(k=>[k,cpbTR[k].l]),cpbU.t);
 function cpbVEleves(){let ed=cpbD.eleves.find(x=>x.id===cpbU.edit)||{},A=cpbD.eleves.filter(x=>x.groupe==='A').length,B=cpbD.eleves.length-A;
@@ -333,13 +458,18 @@ document.addEventListener('click',ev=>{let b=ev.target.closest('[data-cpb]');if(
  else if(a==='view'){let e=E.find(x=>x.id===cpbU.sel);cpb$('cpb-print').innerHTML=e?cpbBul(e,t):'';return}
  else if(a==='prel')return cpbPrintReleve();
  else if(a==='prelv')return cpbPrintReleveVierge();
+ else if(a==='fiche')return cpbPrintFiche(v);
+ else if(a==='addcomm'){let d=cpb$('cpb-cdate').value,o=cpb$('cpb-cobj').value.trim(),m=cpb$('cpb-cmsg').value.trim();if(!d||!o)return alert('Date et objet obligatoires');cpbD.comm=cpbD.comm||[];cpbD.comm.unshift({date:d,dest:cpb$('cpb-cdest').value,objet:o,msg:m,canal:cpb$('cpb-ccanal').value});cpbSave()}
+ else if(a==='delcomm'){if(!confirm('Supprimer cette communication ?'))return;cpbD.comm.splice(+v,1);cpbSave()}
  else if(a==='addm'){cpbD.mats.push({id:'m'+Date.now().toString(36),nom:'Nouvelle matière',b:20,on:true});cpbSave()}
  else if(a==='delm'){if(!confirm('Supprimer cette matière ?'))return;cpbD.mats=cpbD.mats.filter(m=>m.id!==v);cpbSave()}
  else if(a==='exp'){let l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(cpbD)],{type:'application/json'}));l.download='bulletins_cp_b_sauvegarde.json';l.click();return}
  cpbRender()});
 document.addEventListener('change',ev=>{let x=ev.target,id=x.id;
  if(id==='cpb-t'){cpbU.t=x.value}else if(id==='cpb-g'){cpbU.g=x.value}else if(id==='cpb-mode'){cpbU.mode=x.value}else if(id==='cpb-mid'){cpbU.mid=x.value}else if(id==='cpb-eid'){cpbU.eid=x.value}else if(id==='cpb-sel'){cpbU.sel=x.value}
+ else if(id==='cpb-fid'){cpbU.fid=x.value}else if(id==='cpb-fmat'){cpbU.fmat=x.value}
  else if(id==='cpb-imp'){let f=x.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{let d=JSON.parse(e.target.result);if(!d.eleves||!d.mats)throw 0;if(!confirm('Remplacer les données actuelles par cette sauvegarde ?'))return;try{localStorage.setItem('cpb_data_backup',localStorage.getItem(cpbK)||'')}catch(_){}cpbD=Object.assign(cpbDef(),d);cpbSave();cpbRender()}catch(_){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f);return}
+ else if(x.dataset.cpbRem){let[key,k]=x.dataset.cpbRem.split('|');cpbD.remed=cpbD.remed||{};cpbD.remed[key]=cpbD.remed[key]||{};cpbD.remed[key][k]=x.value;cpbSave();return}
  else if(x.dataset.cpbNote){let[eid,mid]=x.dataset.cpbNote.split('|'),e=cpbD.eleves.find(z=>z.id===eid),m=cpbD.mats.find(z=>z.id===mid);if(!e||!m)return;e.notes=e.notes||{};let N=e.notes[cpbU.t]=e.notes[cpbU.t]||{},s=x.value.trim().replace(',','.');
   if(s==='')delete N[mid];else if(/^abs$/i.test(s))N[mid]='ABS';else{let n=parseFloat(s);if(isNaN(n)||n<0||n>m.b){alert('Note invalide : entre 0 et '+m.b+' ou ABS');x.value=N[mid]===undefined?'':N[mid];return}N[mid]=n}cpbSave();return}
  else if(x.dataset.cpbF){let e=cpbD.eleves.find(z=>z.id===x.dataset.e),k=x.dataset.cpbF;e[k]=e[k]||{};e[k][cpbU.t]=k==='abs'||k==='ret'?(+x.value||0):x.value;cpbSave();return}
