@@ -36,7 +36,6 @@ body{
 }
 button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:16px}
 input,select,textarea{font-family:inherit;font-size:16px}
-/* ==== SCREENS ==== */
 .screen{display:none;min-height:100vh}
 .screen.active{display:block}
 
@@ -57,7 +56,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 .door-panels{
   position:absolute;inset:0;
   display:flex;
-  transition:transform .9s cubic-bezier(.65,0,.35,1);
+  transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .6s;
 }
 .door-panel{
   flex:1;
@@ -212,7 +211,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 .sidebar-item:hover{background:#f1f5f9}
 .sidebar-item.active{background:var(--action);color:#fff;font-weight:600}
 .sidebar-item .ico{font-size:16px;width:20px;text-align:center}
-.main-content{flex:1;padding:16px;min-width:0}
+.main-content{flex:1;padding:16px;min-width:0;min-height:calc(100vh - 52px)}
 
 /* ==== BOTTOM NAV ==== */
 .bottom-nav{
@@ -221,12 +220,13 @@ input,select,textarea{font-family:inherit;font-size:16px}
   display:flex;justify-content:space-around;
   padding:6px 4px;z-index:60;
   box-shadow:0 -2px 10px rgba(0,0,0,.06);
+  max-height:56px;
 }
 .bnav-item{
   flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
   padding:6px 2px;border-radius:10px;
   color:var(--text-light);font-size:10px;font-weight:600;
-  min-height:52px;justify-content:center;
+  min-height:44px;justify-content:center;
   transition:all .15s;
 }
 .bnav-item .ico{font-size:20px;line-height:1}
@@ -470,6 +470,11 @@ tr:hover td{background:#f8fafc}
   font-size:14px;
 }
 .no-data .ico{font-size:40px;margin-bottom:12px;display:block;opacity:.5}
+.render-error{
+  background:#fef2f2;border:1px solid #fecaca;
+  border-radius:12px;padding:24px;color:#991b1b;
+  font-size:14px;text-align:center;
+}
 </style>
 </head>
 <body>
@@ -522,7 +527,9 @@ tr:hover td{background:#f8fafc}
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <div class="layout">
     <aside class="sidebar" id="sidebar"></aside>
-    <main class="main-content" id="mainContent"></main>
+    <main class="main-content" id="mainContent">
+      <!-- Accueil rendu au démarrage -->
+    </main>
   </div>
 
   <nav class="bottom-nav" id="bottomNav">
@@ -542,7 +549,7 @@ tr:hover td{background:#f8fafc}
 <script>
 /* ============================================================
    CLASSNUM S.O.G — Application de gestion scolaire
-   Fichier unique, un seul script principal
+   Fichier unique, un seul script principal — Version corrigée
    ============================================================ */
 'use strict';
 
@@ -584,7 +591,7 @@ const defaultState = {
     ],
     secondaire:[]
   },
-  notes:{}, // notes[level][trimestre][studentId][subjectId] = {comp, ctrl}
+  notes:{},
   finances:{
     inscription:0, reinscription:0, mensualite:0,
     payments:[]
@@ -637,19 +644,32 @@ function $$(sel, root=document){ return [...root.querySelectorAll(sel)]; }
 function uid(prefix='id'){ return prefix+'_'+Math.random().toString(36).slice(2,9); }
 function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg, type='success'){
-  const c = $('#toast-container');
-  const t = document.createElement('div');
-  t.className = 'toast'+(type==='error'?' error':type==='info'?' info':'');
-  t.innerHTML = (type==='error'?'⚠️ ':type==='info'?'ℹ️ ':'✅ ')+escapeHtml(msg);
-  c.appendChild(t);
-  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 2800);
+  try{
+    const c = $('#toast-container');
+    if(!c) return;
+    const t = document.createElement('div');
+    t.className = 'toast'+(type==='error'?' error':type==='info'?' info':'');
+    t.innerHTML = (type==='error'?'⚠️ ':type==='info'?'ℹ️ ':'✅ ')+escapeHtml(msg);
+    c.appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 2800);
+  }catch(e){ console.warn('toast',e); }
 }
 function openModal(html){
-  $('#modalBox').innerHTML = html;
-  $('#modalOverlay').classList.add('show');
+  try{
+    const box = $('#modalBox'), ov = $('#modalOverlay');
+    if(!box||!ov) return;
+    box.innerHTML = html;
+    ov.classList.add('show');
+  }catch(e){ console.warn('modal',e); }
 }
-function closeModal(){ $('#modalOverlay').classList.remove('show'); }
-$('#modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+function closeModal(){
+  const ov = $('#modalOverlay');
+  if(ov) ov.classList.remove('show');
+}
+function bindModalOverlay(){
+  const ov = $('#modalOverlay');
+  if(ov) ov.addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+}
 
 /* ---------- NAVIGATION DEFINITIONS ---------- */
 const NAV_GROUPS = [
@@ -698,68 +718,76 @@ const CARD_CONFIG = [
 
 /* ---------- RENDER SHELL ---------- */
 function renderSidebar(){
-  const sb = $('#sidebar');
-  let html = '';
-  NAV_GROUPS.forEach(g=>{
-    html += `<div class="sidebar-group"><div class="sidebar-title">${g.title}</div>`;
-    g.items.forEach(it=>{
-      html += `<button class="sidebar-item ${currentPage===it.id?'active':''}" data-nav="${it.id}">
-        <span class="ico">${it.ico}</span><span>${it.label}</span></button>`;
+  try{
+    const sb = $('#sidebar');
+    if(!sb) return;
+    let html = '';
+    NAV_GROUPS.forEach(g=>{
+      html += `<div class="sidebar-group"><div class="sidebar-title">${g.title}</div>`;
+      g.items.forEach(it=>{
+        html += `<button class="sidebar-item ${currentPage===it.id?'active':''}" data-nav="${it.id}" type="button">
+          <span class="ico">${it.ico}</span><span>${it.label}</span></button>`;
+      });
+      html += `</div>`;
     });
-    html += `</div>`;
-  });
-  sb.innerHTML = html;
-  $$('.sidebar-item', sb).forEach(b=>{
-    b.addEventListener('click', ()=>{ navigate(b.dataset.nav); closeSidebar(); });
-  });
+    sb.innerHTML = html;
+    $$('.sidebar-item', sb).forEach(b=>{
+      b.addEventListener('click', ()=>{ navigate(b.dataset.nav); closeSidebar(); });
+    });
+  }catch(e){
+    console.error('renderSidebar error:', e);
+  }
 }
-function openSidebar(){ $('#sidebar').classList.add('open'); $('#sidebarOverlay').classList.add('show'); }
-function closeSidebar(){ $('#sidebar').classList.remove('open'); $('#sidebarOverlay').classList.remove('show'); }
-$('#menuToggle').addEventListener('click', openSidebar);
-$('#sidebarOverlay').addEventListener('click', closeSidebar);
+function openSidebar(){ const s=$('#sidebar'), o=$('#sidebarOverlay'); if(s) s.classList.add('open'); if(o) o.classList.add('show'); }
+function closeSidebar(){ const s=$('#sidebar'), o=$('#sidebarOverlay'); if(s) s.classList.remove('open'); if(o) o.classList.remove('show'); }
 
 function updateBottomNav(){
-  const map = {accueil:'accueil', eleves:'eleves', appel:'absences', pedagogie:'matieres', plus:'parametres'};
-  const active = map[currentPage] || '';
-  $$('.bnav-item').forEach(b=>{
-    b.classList.toggle('active', b.dataset.nav === active || (b.dataset.nav==='plus' && !['accueil','eleves','appel','pedagogie'].includes(active)));
-  });
+  try{
+    const map = {accueil:'accueil', eleves:'eleves', absences:'appel', matieres:'pedagogie'};
+    const active = map[currentPage] || '';
+    $$('.bnav-item').forEach(b=>{
+      const n = b.dataset.nav;
+      let isActive = false;
+      if(n==='accueil') isActive = active==='accueil';
+      else if(n==='eleves') isActive = active==='eleves';
+      else if(n==='appel') isActive = active==='appel';
+      else if(n==='pedagogie') isActive = active==='pedagogie';
+      else if(n==='plus') isActive = !['accueil','eleves','appel','pedagogie'].includes(active);
+      b.classList.toggle('active', isActive);
+    });
+  }catch(e){ console.warn('updateBottomNav',e); }
 }
-$$('.bnav-item').forEach(b=>{
-  b.addEventListener('click', ()=>{
-    const n = b.dataset.nav;
-    if(n==='accueil') navigate('accueil');
-    else if(n==='eleves') navigate('eleves');
-    else if(n==='appel') navigate('absences');
-    else if(n==='pedagogie') navigate('matieres');
-    else if(n==='plus') navigate('parametres');
-  });
-});
 
 /* ---------- LEVEL BAR ---------- */
-$$('.level-btn').forEach(b=>{
-  b.addEventListener('click', ()=>{
-    state.level = b.dataset.level;
-    saveState();
-    renderLevelBar();
-    navigate(currentPage);
-  });
-});
 function renderLevelBar(){
-  $$('.level-btn').forEach(b=>b.classList.toggle('active', b.dataset.level===state.level));
+  try{
+    $$('.level-btn').forEach(b=>b.classList.toggle('active', b.dataset.level===state.level));
+  }catch(e){ console.warn('renderLevelBar',e); }
 }
 
 /* ---------- NAVIGATION ---------- */
 function navigate(page){
-  currentPage = page;
-  renderSidebar();
-  updateBottomNav();
-  renderPage();
-  closeSidebar();
+  try{
+    if(!page) page = 'accueil';
+    currentPage = page;
+    renderSidebar();
+    updateBottomNav();
+    renderPage();
+    closeSidebar();
+    window.scrollTo(0,0);
+  }catch(e){
+    console.error('navigate error:', e);
+    const mc = $('#mainContent');
+    if(mc){
+      mc.innerHTML = `<div class="render-error">Une erreur est survenue lors de l'affichage de la page « ${escapeHtml(page)} ».<br><br><small>${escapeHtml(String(e.message||e))}</small></div>`;
+    }
+    toast('Erreur de navigation','error');
+  }
 }
 
 function renderPage(){
   const mc = $('#mainContent');
+  if(!mc){ console.error('mainContent introuvable'); return; }
   const pages = {
     accueil: renderAccueil,
     parametres: renderParametres,
@@ -780,9 +808,20 @@ function renderPage(){
     depot: renderDepot,
     configuration: renderConfiguration
   };
-  const fn = pages[page] || renderAccueil;
-  mc.innerHTML = fn();
-  bindPageEvents(page);
+  const fn = pages[currentPage] || renderAccueil;
+  try{
+    mc.innerHTML = fn();
+  }catch(e){
+    console.error('renderPage error:', e);
+    mc.innerHTML = `<div class="render-error">Erreur de rendu de la page « ${escapeHtml(currentPage)} ».<br><br><small>${escapeHtml(String(e.message||e))}</small></div>`;
+    return;
+  }
+  try{
+    bindPageEvents(currentPage);
+  }catch(e){
+    console.error('bindPageEvents error:', e);
+    toast('Certaines actions ne sont pas disponibles','error');
+  }
 }
 
 /* ============ PAGE: ACCUEIL ============ */
@@ -792,7 +831,7 @@ function renderAccueil(){
   <div class="home-hero">
     <div class="eyebrow">CLASSNUM S.O.G</div>
     <h2>LA RÉNOVATION DIGITALE</h2>
-    <div class="school">${escapeHtml(s.school)} — ${escapeHtml(s.ief)} | IEF ${escapeHtml(s.ief)}</div>
+    <div class="school">${escapeHtml(s.school)} — IEF ${escapeHtml(s.ief)}</div>
     <div class="meta">${escapeHtml(s.year)} · ${state.students.length} élèves · ${state.teachers.length} enseignants</div>
   </div>
   <div class="cards-grid">
@@ -806,6 +845,7 @@ function renderAccueil(){
     `).join('')}
   </div>`;
 }
+
 /* ============ PAGE: PARAMETRES ============ */
 function renderParametres(){
   const s = state.settings;
@@ -817,13 +857,13 @@ function renderParametres(){
   ${locked?`<div class="lock-banner"><span class="ico">🔒</span> Identité verrouillée — IA, IEF, nom de l'école et année sont fixés à l'activation.</div>`:''}
 
   <div class="level-pills">
-    <button class="lvl-pill ${state.level==='prescolaire'?'active':''}" data-set-level="prescolaire">Préscolaire</button>
-    <button class="lvl-pill ${state.level==='elementaire'?'active':''}" data-set-level="elementaire">Élémentaire</button>
-    <button class="lvl-pill ${state.level==='secondaire'?'active':''}" data-set-level="secondaire">Moyen & Secondaire</button>
+    <button type="button" class="lvl-pill ${state.level==='prescolaire'?'active':''}" data-set-level="prescolaire">Préscolaire</button>
+    <button type="button" class="lvl-pill ${state.level==='elementaire'?'active':''}" data-set-level="elementaire">Élémentaire</button>
+    <button type="button" class="lvl-pill ${state.level==='secondaire'?'active':''}" data-set-level="secondaire">Moyen & Secondaire</button>
   </div>
 
   <div class="form-group">
-    <label class="form-label">Langue de l'application</label>
+    <label class="form-label" for="setLang">Langue de l'application</label>
     <select class="form-select" id="setLang">
       ${['Français','العربية','Wolof','Sérère','Jola','Mandingue','Peul'].map(l=>`<option ${s.language===l?'selected':''}>${l}</option>`).join('')}
     </select>
@@ -892,26 +932,26 @@ function renderParametres(){
   <div class="form-group">
     <label class="form-label">Logo, cachet et signature</label>
     <div class="toolbar">
-      <button class="btn btn-ghost btn-sm" id="btnLogo">📄 Insérer le logo</button>
-      <button class="btn btn-ghost btn-sm" id="btnStamp">📄 Insérer le cachet</button>
-      <button class="btn btn-ghost btn-sm" id="btnSign">📄 Insérer la signature</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnLogo">📄 Insérer le logo</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnStamp">📄 Insérer le cachet</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnSign">📄 Insérer la signature</button>
     </div>
     <div class="form-row">
       <div><label class="form-label">Haut. logo</label><input class="form-input" type="number" id="setLogoH" value="${s.logoHeight}"></div>
       <div><label class="form-label">Haut. cachet</label><input class="form-input" type="number" id="setStampH" value="${s.stampHeight}"></div>
     </div>
     <div id="imgPreview" style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap">
-      ${s.logo?`<img src="${s.logo}" style="height:${s.logoHeight}px">`:''}
-      ${s.stamp?`<img src="${s.stamp}" style="height:${s.stampHeight}px">`:''}
-      ${s.signature?`<img src="${s.signature}" style="height:${s.stampHeight}px">`:''}
+      ${s.logo?`<img src="${s.logo}" style="height:${s.logoHeight}px" alt="logo">`:''}
+      ${s.stamp?`<img src="${s.stamp}" style="height:${s.stampHeight}px" alt="cachet">`:''}
+      ${s.signature?`<img src="${s.signature}" style="height:${s.stampHeight}px" alt="signature">`:''}
     </div>
   </div>
 
   <div class="toolbar">
-    <button class="btn btn-primary" id="btnSaveSettings">💾 Enregistrer les Paramètres</button>
-    <button class="btn btn-ghost btn-sm" id="btnBackup">⬇️ Sauvegarder</button>
-    <button class="btn btn-ghost btn-sm" id="btnRestore">⬆️ Restaurer</button>
-    <button class="btn btn-ghost btn-sm" id="btnArchive">📦 Archiver le Bilan (PDF/JSON)</button>
+    <button type="button" class="btn btn-primary" id="btnSaveSettings">💾 Enregistrer les Paramètres</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnBackup">⬇️ Sauvegarder</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnRestore">⬆️ Restaurer</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnArchive">📦 Archiver le Bilan (PDF/JSON)</button>
   </div>
 
   <div class="form-group" style="margin-top:24px">
@@ -934,12 +974,12 @@ function renderEleves(){
     <select class="form-select" id="classSelect" style="max-width:140px">
       ${state.classes.map(c=>`<option ${c===cls?'selected':''}>${c}</option>`).join('')}
     </select>
-    <button class="btn btn-primary btn-sm" id="btnAddStudent">+ Ajouter un Élève</button>
+    <button type="button" class="btn btn-primary btn-sm" id="btnAddStudent">+ Ajouter un Élève</button>
     <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm" id="btnExportStudent">⬇️ Modèle Excel</button>
-    <button class="btn btn-ghost btn-sm" id="btnImportStudent">⬆️ Importer (Excel / Word)</button>
-    <button class="btn btn-ghost btn-sm" id="btnPrintStudents">🖨️ Imprimer / PDF</button>
-    <button class="btn btn-ghost btn-sm" id="btnResetStudents" style="color:var(--danger)">🗑️ Réinitialiser</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnExportStudent">⬇️ Modèle Excel</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnImportStudent">⬆️ Importer (Excel / Word)</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnPrintStudents">🖨️ Imprimer / PDF</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnResetStudents" style="color:var(--danger)">🗑️ Réinitialiser</button>
   </div>
   <div class="toolbar">
     <input class="search-input" id="searchStudent" placeholder="Rechercher un élève...">
@@ -960,8 +1000,8 @@ function renderEleves(){
           <td>${escapeHtml(s.mere||'—')}</td>
           <td>${escapeHtml(s.telephone||'—')}</td>
           <td><div class="row-actions">
-            <button class="act-btn edit" data-edit="${s.id}" title="Modifier">✏️</button>
-            <button class="act-btn del" data-del="${s.id}" title="Supprimer">🗑️</button>
+            <button type="button" class="act-btn edit" data-edit="${s.id}" title="Modifier">✏️</button>
+            <button type="button" class="act-btn del" data-del="${s.id}" title="Supprimer">🗑️</button>
           </div></td>
         </tr>`).join('')}
       </tbody>
@@ -977,10 +1017,10 @@ function renderEnseignants(){
     <div><h1>Enseignants</h1><div class="sub">${state.teachers.length} enseignant(s)</div></div>
   </div>
   <div class="toolbar">
-    <button class="btn btn-primary btn-sm" id="btnAddTeacher">+ Nouveau professeur</button>
+    <button type="button" class="btn btn-primary btn-sm" id="btnAddTeacher">+ Nouveau professeur</button>
     <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm" id="btnExportTeacher">⬇️ Modèle Excel</button>
-    <button class="btn btn-ghost btn-sm" id="btnImportTeacher">⬆️ Importer (Excel / Word)</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnExportTeacher">⬇️ Modèle Excel</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnImportTeacher">⬆️ Importer (Excel / Word)</button>
   </div>
   ${state.teachers.length?`
   <div class="table-wrap">
@@ -996,8 +1036,8 @@ function renderEnseignants(){
           <td>${escapeHtml(t.telephone||'—')}</td>
           <td>${i===0?'<span class="pill gold">Maître</span>':'—'}</td>
           <td><div class="row-actions">
-            <button class="act-btn edit" data-edit-teacher="${t.id}">✏️</button>
-            <button class="act-btn del" data-del-teacher="${t.id}">🗑️</button>
+            <button type="button" class="act-btn edit" data-edit-teacher="${t.id}">✏️</button>
+            <button type="button" class="act-btn del" data-del-teacher="${t.id}">🗑️</button>
           </div></td>
         </tr>`).join('')}
       </tbody>
@@ -1008,30 +1048,29 @@ function renderEnseignants(){
 
 /* ============ PAGE: MATIERES & NOTES ============ */
 function renderMatieres(){
-  const subjects = state.subjects[state.level] || state.subjects.elementaire;
-  const isElem = state.level==='elementaire' || state.level==='prescolaire';
+  const subjects = getSubjects();
   const studentList = state.students.filter(s=>s.classe===currentClass);
   const t = currentTrimestre;
   const notes = state.notes[state.level]?.[t] || {};
   return `
   <div class="page-head">
-    <div><h1>Matières & Notes</h1><div class="sub">${state.level==='prescolaire'?'Préscolaire':'Élémentaire'} — ${currentClass} — ${t}</div></div>
+    <div><h1>Matières & Notes</h1><div class="sub">${state.level==='prescolaire'?'Préscolaire':state.level==='secondaire'?'Moyen Secondaire':'Élémentaire'} — ${currentClass} — ${t}</div></div>
   </div>
   <div class="tabs">
-    <button class="tab ${currentTab==='composition'?'active':''}" data-tab="composition">COMPOSITION</button>
-    <button class="tab ${currentTab==='controle'?'active':''}" data-tab="controle">CONTRÔLE</button>
-    <button class="tab ${currentTab==='matieres'?'active':''}" data-tab="matieres">MATIÈRES & BARÈMES</button>
+    <button type="button" class="tab ${currentTab==='composition'?'active':''}" data-tab="composition">COMPOSITION</button>
+    <button type="button" class="tab ${currentTab==='controle'?'active':''}" data-tab="controle">CONTRÔLE</button>
+    <button type="button" class="tab ${currentTab==='matieres'?'active':''}" data-tab="matieres">MATIÈRES & BARÈMES</button>
   </div>
   <div class="toolbar">
-    <select class="form-select" id="noteClass" style="max-width:120px">
+    <select class="form-select" id="classSelect" style="max-width:120px">
       ${state.classes.map(c=>`<option ${c===currentClass?'selected':''}>${c}</option>`).join('')}
     </select>
     <div class="level-bar" style="background:#fff;border:1px solid var(--border)">
-      ${['T1','T2','T3'].map(tr=>`<button class="level-btn ${t===tr?'active':''}" data-trimestre="${tr}" style="color:${t===tr?'#fff':'var(--text-sec)'}">${tr}</button>`).join('')}
+      ${['T1','T2','T3'].map(tr=>`<button type="button" class="level-btn ${t===tr?'active':''}" data-trimestre="${tr}" style="color:${t===tr?'#fff':'var(--text-sec)'}">${tr}</button>`).join('')}
     </div>
     <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm" id="btnImportNotes">⬆️ Importer Excel/Word</button>
-    <button class="btn btn-ghost btn-sm" id="btnTrier">🔤 Trier</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnImportNotes">⬆️ Importer Excel/Word</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnTrier">🔤 Trier</button>
   </div>
 
   ${currentTab==='matieres'?renderMatieresConfig(subjects):`
@@ -1053,7 +1092,7 @@ function renderMatieres(){
             return `<td><input class="form-input" style="min-height:36px;padding:6px;width:64px" type="number" min="0" max="${sub.comp}" value="${val??''}" data-note="${st.id}" data-sub="${sub.id}" data-type="${currentTab}"></td>`;
           }).join('');
           const maxTotal = subjects.reduce((a,s)=>a+s.comp,0);
-          const moy = hasAny ? (total/maxTotal*10).toFixed(2) : '—';
+          const moy = hasAny && maxTotal ? (total/maxTotal*10).toFixed(2) : '—';
           return `<tr data-student="${st.id}">
             <td><span class="matricule">${escapeHtml(st.matricule)}</span></td>
             <td>${escapeHtml(st.prenom)} ${escapeHtml(st.nom)}</td>
@@ -1073,7 +1112,7 @@ function renderMatieres(){
 function renderMatieresConfig(subjects){
   return `
   <div class="toolbar">
-    <button class="btn btn-primary btn-sm" id="btnAddSubject">+ Ajouter une activité</button>
+    <button type="button" class="btn btn-primary btn-sm" id="btnAddSubject">+ Ajouter une activité</button>
   </div>
   <div class="table-wrap">
     <table>
@@ -1085,7 +1124,7 @@ function renderMatieresConfig(subjects){
           <td><input class="form-input" style="min-height:40px;width:80px" type="number" value="${s.comp}" data-sub-comp="${s.id}"></td>
           <td><input class="form-input" style="min-height:40px;width:80px" type="number" value="${s.ctrl}" data-sub-ctrl="${s.id}"></td>
           <td><strong>${s.comp+s.ctrl}</strong></td>
-          <td><button class="act-btn del" data-del-sub="${s.id}">✕</button></td>
+          <td><button type="button" class="act-btn del" data-del-sub="${s.id}">✕</button></td>
         </tr>`).join('')}
       </tbody>
     </table>
@@ -1096,8 +1135,6 @@ function renderMatieresConfig(subjects){
 /* ============ PAGE: BULLETINS ============ */
 function renderBulletins(){
   const students = state.students.filter(s=>s.classe===currentClass);
-  const subjects = state.subjects[state.level] || state.subjects.elementaire;
-  const s = state.settings;
   return `
   <div class="page-head">
     <div><h1>Bulletins de notes</h1><div class="sub">${currentClass} — ${currentTrimestre}</div></div>
@@ -1110,16 +1147,16 @@ function renderBulletins(){
       ${['T1','T2','T3'].map(t=>`<option ${t===currentTrimestre?'selected':''}>${t}</option>`).join('')}
     </select>
     <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm" id="btnBulletinLayout">1 / page A4</button>
-    <button class="btn btn-primary btn-sm" id="btnPrintBulletins">🖨️ Imprimer / PDF</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnBulletinLayout">1 / page A4</button>
+    <button type="button" class="btn btn-primary btn-sm" id="btnPrintBulletins">🖨️ Imprimer / PDF</button>
   </div>
   ${students.length?`
   <div class="toolbar">
     <select class="form-select" id="bulletinStudent" style="max-width:260px">
       ${students.map(st=>`<option value="${st.id}">${escapeHtml(st.prenom)} ${escapeHtml(st.nom)}</option>`).join('')}
     </select>
-    <button class="btn btn-ghost btn-sm" id="btnPreviewBulletin">👁️ Aperçu</button>
-    <button class="btn btn-ghost btn-sm" id="btnWhatsApp">📱 WhatsApp parent</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnPreviewBulletin">👁️ Aperçu</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnWhatsApp">📱 WhatsApp parent</button>
   </div>
   <div id="bulletinPreview" class="bulletin-preview"></div>
   `:`<div class="no-data"><span class="ico">📄</span>Aucun élève dans cette classe.</div>`}
@@ -1131,18 +1168,19 @@ function renderStatistiques(){
   const students = state.students.filter(s=>s.classe===currentClass);
   const t = currentTrimestre;
   const notes = state.notes[state.level]?.[t] || {};
-  const subjects = state.subjects[state.level] || state.subjects.elementaire;
+  const subjects = getSubjects();
   let totalMoy = 0, count = 0, reussis = 0, garcons = 0, filles = 0, reusG = 0, reusF = 0;
   students.forEach(st=>{
     const row = notes[st.id] || {};
     let total = 0, has = false;
     subjects.forEach(sub=>{
       const n = row[sub.id] || {};
-      const v = n.comp !== undefined ? n.comp : n.ctrl;
+      const v = n.comp !== undefined && n.comp !== null ? n.comp : n.ctrl;
       if(v!==undefined && v!=='' && v!==null){ total += Number(v); has=true; }
     });
     if(has){
-      const moy = total / subjects.reduce((a,s)=>a+s.comp,0) * 10;
+      const maxT = subjects.reduce((a,s)=>a+s.comp,0);
+      const moy = maxT? total/maxT*10 : 0;
       totalMoy += moy; count++;
       if(moy>=5) reussis++;
       if(st.sexe==='M'){ garcons++; if(moy>=5) reusG++; }
@@ -1165,7 +1203,7 @@ function renderStatistiques(){
     <div class="stat-card success"><div class="val">${reusG} / ${reusF}</div><div class="lbl">Réussis G / F</div></div>
   </div>
   <div class="toolbar">
-    <button class="btn btn-ghost btn-sm" id="btnStatsPrint">🖨️ Imprimer / PDF pour IEF</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnStatsPrint">🖨️ Imprimer / PDF pour IEF</button>
   </div>
   `;
 }
@@ -1173,7 +1211,7 @@ function renderStatistiques(){
 /* ============ PAGE: PASSAGE ============ */
 function renderPassage(){
   const students = state.students.filter(s=>s.classe===currentClass);
-  const subjects = state.subjects[state.level] || state.subjects.elementaire;
+  const subjects = getSubjects();
   const t = currentTrimestre;
   const notes = state.notes[state.level]?.[t] || {};
   const seuil = currentClass==='CI'?2:5;
@@ -1182,10 +1220,11 @@ function renderPassage(){
     let total=0, has=false;
     subjects.forEach(sub=>{
       const n = row[sub.id]||{};
-      const v = n.comp!==undefined?n.comp:n.ctrl;
+      const v = (n.comp!==undefined && n.comp!==null)?n.comp:n.ctrl;
       if(v!==undefined && v!=='' && v!==null){ total+=Number(v); has=true; }
     });
-    const moy = has? total/subjects.reduce((a,s)=>a+s.comp,0)*10 : 0;
+    const maxT = subjects.reduce((a,s)=>a+s.comp,0);
+    const moy = has && maxT? total/maxT*10 : 0;
     return {...st, moy, decision: moy>=seuil?'ADMIS':'REDOUBLEMENT'};
   }).sort((a,b)=>b.moy-a.moy);
   return `
@@ -1196,8 +1235,9 @@ function renderPassage(){
     <select class="form-select" id="passageClass" style="max-width:120px">
       ${state.classes.map(c=>`<option ${c===currentClass?'selected':''}>${c}</option>`).join('')}
     </select>
-    <button class="btn btn-ghost btn-sm" id="btnPassagePrint">🖨️ Imprimer / PDF</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnPassagePrint">🖨️ Imprimer / PDF</button>
   </div>
+  ${students.length?`
   <div class="table-wrap">
     <table>
       <thead><tr><th>Rang</th><th>Matricule</th><th>Élève</th><th>Moyenne /10</th><th>Décision</th></tr></thead>
@@ -1212,7 +1252,7 @@ function renderPassage(){
         </tr>`).join('')}
       </tbody>
     </table>
-  </div>
+  </div>`:`<div class="no-data"><span class="ico">🎓</span>Aucun élève dans cette classe.</div>`}
   `;
 }
 
@@ -1240,7 +1280,7 @@ function renderPaame2(){
       ${state.classes.map(c=>`<option ${c===currentClass?'selected':''}>${c}</option>`).join('')}
     </select>
     <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm" id="btnPaamePrint">🖨️ Rapport PAAME2</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnPaamePrint">🖨️ Rapport PAAME2</button>
   </div>
   ${students.length?`
   <div class="table-wrap">
@@ -1303,10 +1343,10 @@ function renderEssai(kind){
     <div><h1>Essai ${isCodec?'CODEC':'École'}</h1><div class="sub">Max ${max} candidats</div></div>
   </div>
   <div class="tabs">
-    <button class="tab active" data-essai-tab="params">Paramètres</button>
-    <button class="tab" data-essai-tab="liste">Liste</button>
-    <button class="tab" data-essai-tab="saisie">Saisie</button>
-    <button class="tab" data-essai-tab="resultats">Résultats</button>
+    <button type="button" class="tab active" data-essai-tab="params">Paramètres</button>
+    <button type="button" class="tab" data-essai-tab="liste">Liste</button>
+    <button type="button" class="tab" data-essai-tab="saisie">Saisie</button>
+    <button type="button" class="tab" data-essai-tab="resultats">Résultats</button>
   </div>
   <div class="form-group">
     <label class="form-label">Matière — Ressources + Compétence</label>
@@ -1324,9 +1364,9 @@ function renderEssai(kind){
     <textarea class="form-textarea" rows="4" placeholder="Un nom par ligne..."></textarea>
   </div>
   <div class="toolbar">
-    <button class="btn btn-primary" id="btnEssaiSave">💾 Enregistrer</button>
-    <button class="btn btn-ghost btn-sm" id="btnEssaiAnon">🎲 Anonymat aléatoire</button>
-    <button class="btn btn-ghost btn-sm" id="btnEssaiPrint">🖨️ Relevé général</button>
+    <button type="button" class="btn btn-primary" id="btnEssaiSave">💾 Enregistrer</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnEssaiAnon">🎲 Anonymat aléatoire</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnEssaiPrint">🖨️ Relevé général</button>
   </div>
   `;
 }
@@ -1338,14 +1378,14 @@ function renderFinance(){
     <div><h1>Gestion financière</h1><div class="sub">Inscriptions, mensualités, caisse</div></div>
   </div>
   <div class="tabs">
-    ${['Paramétrage','Inscription','Mensualités','Rappels','Rapport','Caisse'].map((t,i)=>`<button class="tab ${i===0?'active':''}" data-fin-tab="${i}">${t}</button>`).join('')}
+    ${['Paramétrage','Inscription','Mensualités','Rappels','Rapport','Caisse'].map((t,i)=>`<button type="button" class="tab ${i===0?'active':''}" data-fin-tab="${i}">${t}</button>`).join('')}
   </div>
   <div id="finContent">
     <div class="form-row">
       <div class="form-group"><label class="form-label">Montant inscription</label><input class="form-input" type="number" id="finInscr" value="${state.finances.inscription}"></div>
       <div class="form-group"><label class="form-label">Montant mensualité</label><input class="form-input" type="number" id="finMens" value="${state.finances.mensualite}"></div>
     </div>
-    <button class="btn btn-primary" id="btnFinSave">💾 Enregistrer</button>
+    <button type="button" class="btn btn-primary" id="btnFinSave">💾 Enregistrer</button>
   </div>
   `;
 }
@@ -1357,14 +1397,14 @@ function renderAbsences(){
     <div><h1>Absences</h1><div class="sub">Élèves et enseignants</div></div>
   </div>
   <div class="tabs">
-    <button class="tab active" data-abs-tab="eleves">Absences élèves</button>
-    <button class="tab" data-abs-tab="enseignants">Absences enseignants</button>
+    <button type="button" class="tab active" data-abs-tab="eleves">Absences élèves</button>
+    <button type="button" class="tab" data-abs-tab="enseignants">Absences enseignants</button>
   </div>
   <div class="toolbar">
     <select class="form-select" id="absClass" style="max-width:120px">
       ${state.classes.map(c=>`<option ${c===currentClass?'selected':''}>${c}</option>`).join('')}
     </select>
-    <button class="btn btn-ghost btn-sm" id="btnAbsPrint">🖨️ Rapport</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnAbsPrint">🖨️ Rapport</button>
   </div>
   <div class="no-data"><span class="ico">⏱️</span>Registre mensuel : J / D / F (matin, soir, demi-journée)</div>
   `;
@@ -1402,12 +1442,12 @@ function renderTransfert(){
   </div>
   <div class="form-group">
     <label class="form-label">Préparer le fichier TRANSFERT_</label>
-    <button class="btn btn-primary" id="btnPrepTransfer">📤 Préparer le fichier</button>
+    <button type="button" class="btn btn-primary" id="btnPrepTransfer">📤 Préparer le fichier</button>
   </div>
   <div class="form-group">
     <label class="form-label">Fusionner</label>
     <input type="file" class="form-input" id="fileTransfer" accept=".json">
-    <button class="btn btn-ghost" id="btnMergeTransfer" style="margin-top:8px">🔀 Fusionner sans internet</button>
+    <button type="button" class="btn btn-ghost" id="btnMergeTransfer" style="margin-top:8px">🔀 Fusionner sans internet</button>
   </div>
   <div class="form-hint">Dates vérifiées à la fusion.</div>
   `;
@@ -1421,11 +1461,12 @@ function renderDepot(){
     <div><h1>Dépôt commun</h1><div class="sub">Documents partagés par tous les niveaux</div></div>
   </div>
   <div class="toolbar">
-    ${rubrics.map(r=>`<button class="btn btn-ghost btn-sm" data-rubric="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join('')}
+    ${rubrics.map(r=>`<button type="button" class="btn btn-ghost btn-sm" data-rubric="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join('')}
     <div class="spacer"></div>
-    <button class="btn btn-primary btn-sm" id="btnAddRubric">+ Ajouter rubrique</button>
-    <button class="btn btn-ghost btn-sm" id="btnDepositFile">📤 Déposer</button>
+    <button type="button" class="btn btn-primary btn-sm" id="btnAddRubric">+ Ajouter rubrique</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnDepositFile">📤 Déposer</button>
   </div>
+  ${state.depot.length?`
   <div class="table-wrap">
     <table>
       <thead><tr><th>Rubrique</th><th>Nom du document</th><th>Date</th><th>Actions</th></tr></thead>
@@ -1436,14 +1477,14 @@ function renderDepot(){
           <td>${escapeHtml(d.name)}</td>
           <td>${escapeHtml(d.date)}</td>
           <td><div class="row-actions">
-            <button class="act-btn edit" data-open-depot="${d.id}">📂</button>
-            <button class="act-btn edit" data-rename-depot="${d.id}">✏️</button>
-            <button class="act-btn del" data-del-depot="${d.id}">🗑️</button>
+            <button type="button" class="act-btn edit" data-open-depot="${d.id}">📂</button>
+            <button type="button" class="act-btn edit" data-rename-depot="${d.id}">✏️</button>
+            <button type="button" class="act-btn del" data-del-depot="${d.id}">🗑️</button>
           </div></td>
         </tr>`).join('')}
       </tbody>
     </table>
-  </div>
+  </div>`:`<div class="no-data"><span class="ico">📁</span>Aucun document déposé.</div>`}
   `;
 }
 
@@ -1462,108 +1503,132 @@ function renderConfiguration(){
   </div>
   <div class="form-group">
     <label class="form-label">Activer l'application</label>
-    <button class="btn btn-primary" id="btnActivate">🔓 Activer (démo)</button>
+    <button type="button" class="btn btn-primary" id="btnActivate">🔓 Activer (démo)</button>
   </div>
   `;
 }
 
-/* ============ EVENT BINDING ============ */
+/* ============ EVENT BINDING (safe) ============ */
+function safeBind(sel, event, handler){
+  try{
+    const el = $(sel);
+    if(el) el.addEventListener(event, handler);
+  }catch(e){ console.warn('safeBind', sel, e); }
+}
+function safeBindAll(sel, event, handler){
+  try{
+    $$(sel).forEach(el=>el.addEventListener(event, handler));
+  }catch(e){ console.warn('safeBindAll', sel, e); }
+}
+
 function bindPageEvents(page){
   if(page==='accueil'){
-    $$('[data-goto]').forEach(c=>c.addEventListener('click', ()=>navigate(c.dataset.goto)));
+    safeBindAll('[data-goto]', 'click', e=>{
+      const t = e.currentTarget;
+      navigate(t.dataset.goto);
+    });
   }
   if(page==='parametres'){
-    $('#btnSaveSettings')?.addEventListener('click', saveSettings);
-    $('#btnLogo')?.addEventListener('click', ()=>pickImage('logo'));
-    $('#btnStamp')?.addEventListener('click', ()=>pickImage('stamp'));
-    $('#btnSign')?.addEventListener('click', ()=>pickImage('signature'));
-    $('#btnBackup')?.addEventListener('click', backupData);
-    $('#btnRestore')?.addEventListener('click', restoreData);
-    $('#btnArchive')?.addEventListener('click', ()=>toast('Archivage Bilan PDF/JSON généré (démo)','info'));
-    $$('[data-set-level]').forEach(b=>b.addEventListener('click',()=>{
-      state.level = b.dataset.setLevel; saveState(); renderLevelBar(); renderPage();
-    }));
+    safeBind('#btnSaveSettings', 'click', saveSettings);
+    safeBind('#btnLogo', 'click', ()=>pickImage('logo'));
+    safeBind('#btnStamp', 'click', ()=>pickImage('stamp'));
+    safeBind('#btnSign', 'click', ()=>pickImage('signature'));
+    safeBind('#btnBackup', 'click', backupData);
+    safeBind('#btnRestore', 'click', restoreData);
+    safeBind('#btnArchive', 'click', ()=>toast('Archivage Bilan PDF/JSON généré (démo)','info'));
+    safeBindAll('[data-set-level]', 'click', e=>{
+      state.level = e.currentTarget.dataset.setLevel;
+      saveState(); renderLevelBar(); renderPage();
+    });
   }
   if(page==='eleves'){
-    $('#btnAddStudent')?.addEventListener('click', addStudent);
-    $('#classSelect')?.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); });
-    $$('[data-edit]').forEach(b=>b.addEventListener('click', ()=>editStudent(b.dataset.edit)));
-    $$('[data-del]').forEach(b=>b.addEventListener('click', ()=>deleteStudent(b.dataset.del)));
-    $('#searchStudent')?.addEventListener('input', e=>filterStudents(e.target.value));
-    $('#btnExportStudent')?.addEventListener('click', exportStudentsTemplate);
-    $('#btnImportStudent')?.addEventListener('click', importStudents);
-    $('#btnPrintStudents')?.addEventListener('click', ()=>toast('Impression / PDF de la liste','info'));
-    $('#btnResetStudents')?.addEventListener('click', resetStudents);
+    safeBind('#btnAddStudent', 'click', addStudent);
+    safeBind('#classSelect', 'change', e=>{ currentClass=e.target.value; renderPage(); });
+    safeBindAll('[data-edit]', 'click', e=>editStudent(e.currentTarget.dataset.edit));
+    safeBindAll('[data-del]', 'click', e=>deleteStudent(e.currentTarget.dataset.del));
+    safeBind('#searchStudent', 'input', e=>filterStudents(e.target.value));
+    safeBind('#btnExportStudent', 'click', exportStudentsTemplate);
+    safeBind('#btnImportStudent', 'click', importStudents);
+    safeBind('#btnPrintStudents', 'click', ()=>toast('Impression / PDF de la liste','info'));
+    safeBind('#btnResetStudents', 'click', resetStudents);
   }
   if(page==='enseignants'){
-    $('#btnAddTeacher')?.addEventListener('click', addTeacher);
-    $$('[data-edit-teacher]').forEach(b=>b.addEventListener('click', ()=>editTeacher(b.dataset.editTeacher)));
-    $$('[data-del-teacher]').forEach(b=>b.addEventListener('click', ()=>deleteTeacher(b.dataset.delTeacher)));
+    safeBind('#btnAddTeacher', 'click', addTeacher);
+    safeBindAll('[data-edit-teacher]', 'click', e=>editTeacher(e.currentTarget.dataset.editTeacher));
+    safeBindAll('[data-del-teacher]', 'click', e=>deleteTeacher(e.currentTarget.dataset.delTeacher));
+    safeBind('#btnExportTeacher', 'click', exportTeachersTemplate);
+    safeBind('#btnImportTeacher', 'click', ()=>toast('Import enseignants (démo)','info'));
   }
   if(page==='matieres'){
-    $('#classSelect, #noteClass')?.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); });
-    $$('#noteClass').forEach(sel=>sel.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); }));
-    $$('[data-tab]').forEach(b=>b.addEventListener('click', ()=>{ currentTab=b.dataset.tab; renderPage(); }));
-    $$('[data-trimestre]').forEach(b=>b.addEventListener('click', ()=>{ currentTrimestre=b.dataset.trimestre; renderPage(); }));
-    $('#btnAddSubject')?.addEventListener('click', addSubject);
-    $$('[data-del-sub]').forEach(b=>b.addEventListener('click', ()=>deleteSubject(b.dataset.delSub)));
-    $$('[data-note]').forEach(inp=>inp.addEventListener('change', onNoteChange));
-    $$('[data-sub-name]').forEach(inp=>inp.addEventListener('change', e=>{
+    safeBind('#classSelect', 'change', e=>{ currentClass=e.target.value; renderPage(); });
+    safeBindAll('[data-tab]', 'click', e=>{ currentTab=e.currentTarget.dataset.tab; renderPage(); });
+    safeBindAll('[data-trimestre]', 'click', e=>{ currentTrimestre=e.currentTarget.dataset.trimestre; renderPage(); });
+    safeBind('#btnAddSubject', 'click', addSubject);
+    safeBindAll('[data-del-sub]', 'click', e=>deleteSubject(e.currentTarget.dataset.delSub));
+    safeBindAll('[data-note]', 'change', onNoteChange);
+    safeBindAll('[data-sub-name]', 'change', e=>{
       const s = getSubjects().find(x=>x.id===e.target.dataset.subName);
       if(s){ s.name=e.target.value; saveState(); }
-    }));
-    $$('[data-sub-comp]').forEach(inp=>inp.addEventListener('change', e=>{
+    });
+    safeBindAll('[data-sub-comp]', 'change', e=>{
       const s = getSubjects().find(x=>x.id===e.target.dataset.subComp);
       if(s){ s.comp=Number(e.target.value)||0; saveState(); renderPage(); }
-    }));
-    $$('[data-sub-ctrl]').forEach(inp=>inp.addEventListener('change', e=>{
+    });
+    safeBindAll('[data-sub-ctrl]', 'change', e=>{
       const s = getSubjects().find(x=>x.id===e.target.dataset.subCtrl);
       if(s){ s.ctrl=Number(e.target.value)||0; saveState(); renderPage(); }
-    }));
+    });
+    safeBind('#btnImportNotes', 'click', ()=>toast('Import notes Excel/Word (démo)','info'));
+    safeBind('#btnTrier', 'click', ()=>toast('Tri alphabétique / mérite / sexe (démo)','info'));
   }
   if(page==='bulletins'){
-    $('#bulletinClass')?.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); });
-    $('#bulletinTrim')?.addEventListener('change', e=>{ currentTrimestre=e.target.value; renderPage(); });
-    $('#btnPreviewBulletin')?.addEventListener('click', previewBulletin);
-    $('#btnPrintBulletins')?.addEventListener('click', ()=>{ previewBulletin(); setTimeout(()=>window.print(),200); });
-    $('#btnWhatsApp')?.addEventListener('click', ()=>toast('Message WhatsApp préparé pour le parent','info'));
+    safeBind('#bulletinClass', 'change', e=>{ currentClass=e.target.value; renderPage(); });
+    safeBind('#bulletinTrim', 'change', e=>{ currentTrimestre=e.target.value; renderPage(); });
+    safeBind('#btnPreviewBulletin', 'click', previewBulletin);
+    safeBind('#btnPrintBulletins', 'click', ()=>{ previewBulletin(); setTimeout(()=>window.print(),200); });
+    safeBind('#btnWhatsApp', 'click', ()=>toast('Message WhatsApp préparé pour le parent','info'));
+    safeBind('#btnBulletinLayout', 'click', ()=>toast('Mise en page 2 par page A4 paysage','info'));
+  }
+  if(page==='statistiques'){
+    safeBind('#btnStatsPrint', 'click', ()=>window.print());
   }
   if(page==='passage'){
-    $('#passageClass')?.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); });
-    $('#btnPassagePrint')?.addEventListener('click', ()=>window.print());
+    safeBind('#passageClass', 'change', e=>{ currentClass=e.target.value; renderPage(); });
+    safeBind('#btnPassagePrint', 'click', ()=>window.print());
   }
   if(page==='paame2'){
-    $('#paameClass')?.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); });
-    $$('[data-paame]').forEach(inp=>inp.addEventListener('input', updatePaameRow));
-    $('#btnPaamePrint')?.addEventListener('click', ()=>window.print());
+    safeBind('#paameClass', 'change', e=>{ currentClass=e.target.value; renderPage(); });
+    safeBindAll('[data-paame]', 'input', updatePaameRow);
+    safeBind('#btnPaamePrint', 'click', ()=>window.print());
   }
   if(page==='positionnement'){
-    $('#posClass')?.addEventListener('change', e=>{ currentClass=e.target.value; renderPage(); });
-    $$('[data-pos]').forEach(inp=>inp.addEventListener('input', updatePosRow));
+    safeBind('#posClass', 'change', e=>{ currentClass=e.target.value; renderPage(); });
+    safeBindAll('[data-pos]', 'input', updatePosRow);
   }
   if(page==='finance'){
-    $('#btnFinSave')?.addEventListener('click', ()=>{
+    safeBind('#btnFinSave', 'click', ()=>{
       state.finances.inscription = Number($('#finInscr').value)||0;
       state.finances.mensualite = Number($('#finMens').value)||0;
       saveState(); toast('Paramètres financiers enregistrés');
     });
-    $$('[data-fin-tab]').forEach(b=>b.addEventListener('click', ()=>{
+    safeBindAll('[data-fin-tab]', 'click', e=>{
       $$('[data-fin-tab]').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active');
-      toast('Onglet '+b.textContent+' (démo)','info');
-    }));
+      e.currentTarget.classList.add('active');
+      toast('Onglet '+e.currentTarget.textContent+' (démo)','info');
+    });
   }
   if(page==='absences'){
-    $$('[data-abs-tab]').forEach(b=>b.addEventListener('click', ()=>{
+    safeBindAll('[data-abs-tab]', 'click', e=>{
       $$('[data-abs-tab]').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active');
-    }));
+      e.currentTarget.classList.add('active');
+    });
+    safeBind('#btnAbsPrint', 'click', ()=>window.print());
   }
   if(page==='outils'){
-    $$('[data-doc]').forEach(c=>c.addEventListener('click', ()=>toast('Document « '+c.dataset.doc+' » généré (démo)','info')));
+    safeBindAll('[data-doc]', 'click', e=>toast('Document « '+e.currentTarget.dataset.doc+' » généré (démo)','info'));
   }
   if(page==='transfert'){
-    $('#btnPrepTransfer')?.addEventListener('click', ()=>{
+    safeBind('#btnPrepTransfer', 'click', ()=>{
       const data = JSON.stringify(state,null,2);
       const blob = new Blob([data],{type:'application/json'});
       const url = URL.createObjectURL(blob);
@@ -1571,88 +1636,108 @@ function bindPageEvents(page){
       URL.revokeObjectURL(url);
       toast('Fichier TRANSFERT_ téléchargé');
     });
-    $('#btnMergeTransfer')?.addEventListener('click', ()=>toast('Fusion effectuée (démo)','info'));
+    safeBind('#btnMergeTransfer', 'click', ()=>toast('Fusion effectuée (démo)','info'));
   }
   if(page==='depot'){
-    $('#btnAddRubric')?.addEventListener('click', ()=>toast('Nouvelle rubrique ajoutée (démo)','info'));
-    $('#btnDepositFile')?.addEventListener('click', ()=>toast('Document déposé (démo)','info'));
-    $$('[data-del-depot]').forEach(b=>b.addEventListener('click', ()=>{
-      state.depot = state.depot.filter(d=>d.id!==b.dataset.delDepot);
+    safeBind('#btnAddRubric', 'click', ()=>toast('Nouvelle rubrique ajoutée (démo)','info'));
+    safeBind('#btnDepositFile', 'click', ()=>toast('Document déposé (démo)','info'));
+    safeBindAll('[data-del-depot]', 'click', e=>{
+      state.depot = state.depot.filter(d=>d.id!==e.currentTarget.dataset.delDepot);
       saveState(); renderPage(); toast('Document supprimé');
-    }));
+    });
+    safeBindAll('[data-open-depot]', 'click', ()=>toast('Ouverture du document','info'));
+    safeBindAll('[data-rename-depot]', 'click', ()=>toast('Renommage (démo)','info'));
+    safeBindAll('[data-rubric]', 'click', e=>toast('Rubrique : '+e.currentTarget.dataset.rubric,'info'));
   }
   if(page==='configuration'){
-    $('#btnActivate')?.addEventListener('click', ()=>{
+    safeBind('#btnActivate', 'click', ()=>{
       state.activated = true; saveState(); toast('Application activée (démo)'); renderPage();
     });
   }
-  if(page.startsWith('essai')){
-    $('#btnEssaiSave')?.addEventListener('click', ()=>toast('Essai enregistré','info'));
+  if(page==='essai-ecole' || page==='essai-codec'){
+    safeBind('#btnEssaiSave', 'click', ()=>toast('Essai enregistré','info'));
+    safeBind('#btnEssaiAnon', 'click', ()=>toast('Anonymat aléatoire généré','info'));
+    safeBind('#btnEssaiPrint', 'click', ()=>window.print());
+    safeBindAll('[data-essai-tab]', 'click', e=>{
+      $$('[data-essai-tab]').forEach(x=>x.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+    });
   }
 }
 
 /* ---------- SPECIFIC HANDLERS ---------- */
-function getSubjects(){ return state.subjects[state.level] || state.subjects.elementaire; }
+function getSubjects(){
+  if(!state.subjects[state.level]) state.subjects[state.level] = [];
+  return state.subjects[state.level];
+}
 
 function saveSettings(){
-  const s = state.settings;
-  const setVal = (id,k)=>{ const el=$(id); if(el && !el.disabled) s[k]=el.value; };
-  setVal('#setIA','ia'); setVal('#setIEF','ief'); setVal('#setSchool','school'); setVal('#setYear','year');
-  setVal('#setStatus','status'); setVal('#setType','type'); setVal('#setCode','codeAdmin');
-  setVal('#setPhone','phone'); setVal('#setEmail','email'); setVal('#setAddress','address');
-  setVal('#setCodec','codec'); setVal('#setRegion','region');
-  setVal('#setDirector','director'); setVal('#setDirectorSex','directorSex');
-  s.nbClasses = Number($('#setNbClasses').value)||6;
-  s.orgType = $('#setOrgType').value;
-  s.language = $('#setLang').value;
-  s.rtl = $('#setRtl').checked;
-  s.logoHeight = Number($('#setLogoH').value)||76;
-  s.stampHeight = Number($('#setStampH').value)||76;
-  saveState();
-  toast('Paramètres enregistrés');
+  try{
+    const s = state.settings;
+    const setVal = (id,k)=>{ const el=$(id); if(el && !el.disabled) s[k]=el.value; };
+    setVal('#setIA','ia'); setVal('#setIEF','ief'); setVal('#setSchool','school'); setVal('#setYear','year');
+    setVal('#setStatus','status'); setVal('#setType','type'); setVal('#setCode','codeAdmin');
+    setVal('#setPhone','phone'); setVal('#setEmail','email'); setVal('#setAddress','address');
+    setVal('#setCodec','codec'); setVal('#setRegion','region');
+    setVal('#setDirector','director'); setVal('#setDirectorSex','directorSex');
+    s.nbClasses = Number($('#setNbClasses')?.value)||6;
+    s.orgType = $('#setOrgType')?.value || 'Mono flux';
+    s.language = $('#setLang')?.value || 'Français';
+    s.rtl = $('#setRtl')?.checked || false;
+    s.logoHeight = Number($('#setLogoH')?.value)||76;
+    s.stampHeight = Number($('#setStampH')?.value)||76;
+    saveState();
+    toast('Paramètres enregistrés');
+  }catch(e){ console.error('saveSettings',e); toast('Erreur d\'enregistrement','error'); }
 }
 
 function pickImage(key){
-  const input = document.createElement('input');
-  input.type='file'; input.accept='image/*';
-  input.onchange = ()=>{
-    const file = input.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      state.settings[key]=reader.result;
-      saveState(); renderPage();
-      toast('Image insérée');
+  try{
+    const input = document.createElement('input');
+    input.type='file'; input.accept='image/*';
+    input.onchange = ()=>{
+      const file = input.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        state.settings[key]=reader.result;
+        saveState(); renderPage();
+        toast('Image insérée');
+      };
+      reader.readAsDataURL(file);
     };
-    reader.readAsDataURL(file);
-  };
-  input.click();
+    input.click();
+  }catch(e){ console.warn('pickImage',e); }
 }
 
 function backupData(){
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'sauvegarde_classnum_'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();
-  toast('Sauvegarde téléchargée');
+  try{
+    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sauvegarde_classnum_'+new Date().toISOString().slice(0,10)+'.json';
+    a.click();
+    toast('Sauvegarde téléchargée');
+  }catch(e){ console.warn('backupData',e); }
 }
 function restoreData(){
-  const input = document.createElement('input');
-  input.type='file'; input.accept='.json';
-  input.onchange = ()=>{
-    const file = input.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      try{
-        state = deepMerge(structuredClone(defaultState), JSON.parse(reader.result));
-        saveState(); renderPage(); toast('Sauvegarde restaurée');
-      }catch(e){ toast('Fichier invalide','error'); }
+  try{
+    const input = document.createElement('input');
+    input.type='file'; input.accept='.json';
+    input.onchange = ()=>{
+      const file = input.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          state = deepMerge(structuredClone(defaultState), JSON.parse(reader.result));
+          saveState(); renderPage(); toast('Sauvegarde restaurée');
+        }catch(e){ toast('Fichier invalide','error'); }
+      };
+      reader.readAsText(file);
     };
-    reader.readAsText(file);
-  };
-  input.click();
+    input.click();
+  }catch(e){ console.warn('restoreData',e); }
 }
 
 /* ---- Students ---- */
@@ -1674,7 +1759,7 @@ function addStudent(){
   const cls = currentClass;
   const matricule = generateMatricule(cls);
   openModal(`
-    <div class="modal-head"><h3>Ajouter un Élève</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Ajouter un Élève</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Classe</label><select class="form-select" id="stClasse">${state.classes.map(c=>`<option ${c===cls?'selected':''}>${c}</option>`).join('')}</select></div>
       <div class="form-group"><label class="form-label">Matricule</label><input class="form-input" id="stMatricule" value="${matricule}"><div class="form-hint">Généré automatiquement. Modifiable.</div></div>
@@ -1693,11 +1778,12 @@ function addStudent(){
       <div class="form-error" id="stError"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
-      <button class="btn btn-primary" id="stSave">Enregistrer</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" id="stSave">Enregistrer</button>
     </div>
   `);
-  $('#stSave').addEventListener('click', ()=>{
+  const save = $('#stSave');
+  if(save) save.addEventListener('click', ()=>{
     const matricule = $('#stMatricule').value.trim();
     const prenom = $('#stPrenom').value.trim();
     const nom = $('#stNom').value.trim();
@@ -1719,7 +1805,7 @@ function editStudent(id){
   const st = state.students.find(s=>s.id===id);
   if(!st) return;
   openModal(`
-    <div class="modal-head"><h3>Modifier l'élève</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Modifier l'élève</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label">Matricule</label><input class="form-input" id="stMatricule" value="${escapeHtml(st.matricule)}"></div>
       <div class="form-row">
@@ -1734,11 +1820,12 @@ function editStudent(id){
       <div class="form-error" id="stError"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
-      <button class="btn btn-primary" id="stSave">Enregistrer</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" id="stSave">Enregistrer</button>
     </div>
   `);
-  $('#stSave').addEventListener('click', ()=>{
+  const save = $('#stSave');
+  if(save) save.addEventListener('click', ()=>{
     const matricule = $('#stMatricule').value.trim();
     const err = $('#stError');
     err.classList.remove('show');
@@ -1757,21 +1844,22 @@ function deleteStudent(id){
   const st = state.students.find(s=>s.id===id);
   if(!st) return;
   openModal(`
-    <div class="modal-head"><h3>Supprimer l'élève</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Supprimer l'élève</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body"><p>Voulez-vous vraiment supprimer <strong>${escapeHtml(st.prenom)} ${escapeHtml(st.nom)}</strong> ?</p></div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
-      <button class="btn btn-primary" style="background:var(--danger)" id="stDel">Supprimer</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" style="background:var(--danger)" id="stDel">Supprimer</button>
     </div>
   `);
-  $('#stDel').addEventListener('click', ()=>{
+  const del = $('#stDel');
+  if(del) del.addEventListener('click', ()=>{
     state.students = state.students.filter(s=>s.id!==id);
     saveState(); closeModal(); renderPage(); toast('Élève supprimé');
   });
 }
 
 function filterStudents(q){
-  q = q.toLowerCase();
+  q = (q||'').toLowerCase();
   $$('#studentTableBody tr').forEach(tr=>{
     const txt = tr.textContent.toLowerCase();
     tr.style.display = txt.includes(q)?'':'none';
@@ -1780,7 +1868,7 @@ function filterStudents(q){
 
 function exportStudentsTemplate(){
   const headers = ['classe','prenom','nom','sexe','date_naissance','lieu_naissance','pere','mere','telephone'];
-  const csv = headers.join(';')+'\n'+state.classes.map(c=>`${c};;;M;;; ;;;`).join('\n');
+  const csv = headers.join(';')+'\n'+state.classes.map(c=>`${c};;;M;;;;;`).join('\n');
   const blob = new Blob([csv],{type:'text/csv'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1789,51 +1877,65 @@ function exportStudentsTemplate(){
   toast('Modèle Excel (CSV) téléchargé','info');
 }
 
+function exportTeachersTemplate(){
+  const headers = ['matricule','prenom','nom','grade','telephone'];
+  const csv = headers.join(';')+'\nENS-001;;;;';
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Modele_enseignants.csv';
+  a.click();
+  toast('Modèle enseignants (CSV) téléchargé','info');
+}
+
 function importStudents(){
-  const input = document.createElement('input');
-  input.type='file'; input.accept='.csv,.txt';
-  input.onchange = ()=>{
-    const file = input.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      const lines = reader.result.split(/\r?\n/).filter(l=>l.trim());
-      let count = 0, ignored = 0;
-      lines.slice(1).forEach(line=>{
-        const parts = line.split(';');
-        if(parts.length<3 || !parts[1] || !parts[2]){ ignored++; return; }
-        const classe = parts[0] || currentClass;
-        const matricule = generateMatricule(classe);
-        state.students.push({
-          id:uid('st'), matricule, classe,
-          prenom:parts[1], nom:parts[2], sexe:parts[3]||'M',
-          dateNaissance:parts[4]||'', lieuNaissance:parts[5]||'',
-          pere:parts[6]||'', mere:parts[7]||'', telephone:parts[8]||''
+  try{
+    const input = document.createElement('input');
+    input.type='file'; input.accept='.csv,.txt';
+    input.onchange = ()=>{
+      const file = input.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const lines = reader.result.split(/\r?\n/).filter(l=>l.trim());
+        let count = 0, ignored = 0;
+        lines.slice(1).forEach(line=>{
+          const parts = line.split(';');
+          if(parts.length<3 || !parts[1] || !parts[2]){ ignored++; return; }
+          const classe = parts[0] || currentClass;
+          const matricule = generateMatricule(classe);
+          state.students.push({
+            id:uid('st'), matricule, classe,
+            prenom:parts[1], nom:parts[2], sexe:parts[3]||'M',
+            dateNaissance:parts[4]||'', lieuNaissance:parts[5]||'',
+            pere:parts[6]||'', mere:parts[7]||'', telephone:parts[8]||''
+          });
+          count++;
         });
-        count++;
-      });
-      saveState(); renderPage();
-      toast(`${count} élève(s) importé(s), ${ignored} ligne(s) ignorée(s)`);
+        saveState(); renderPage();
+        toast(`${count} élève(s) importé(s), ${ignored} ligne(s) ignorée(s)`);
+      };
+      reader.readAsText(file);
     };
-    reader.readAsText(file);
-  };
-  input.click();
+    input.click();
+  }catch(e){ console.warn('importStudents',e); }
 }
 
 function resetStudents(){
   openModal(`
-    <div class="modal-head"><h3>Réinitialiser les élèves</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Réinitialiser les élèves</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <p style="margin-bottom:12px">Cette action supprimera tous les élèves de <strong>${currentClass}</strong>. Une sauvegarde sera créée.</p>
       <div class="form-group"><label class="form-label">Tapez REINITIALISER pour confirmer</label><input class="form-input" id="resetConfirm"></div>
       <div class="form-error" id="resetErr"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
-      <button class="btn btn-primary" style="background:var(--danger)" id="resetGo">Réinitialiser</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" style="background:var(--danger)" id="resetGo">Réinitialiser</button>
     </div>
   `);
-  $('#resetGo').addEventListener('click', ()=>{
+  const go = $('#resetGo');
+  if(go) go.addEventListener('click', ()=>{
     if($('#resetConfirm').value.trim()!=='REINITIALISER'){
       $('#resetErr').textContent='Veuillez taper exactement REINITIALISER.';
       $('#resetErr').classList.add('show'); return;
@@ -1847,7 +1949,7 @@ function resetStudents(){
 /* ---- Teachers ---- */
 function addTeacher(){
   openModal(`
-    <div class="modal-head"><h3>Nouveau professeur</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Nouveau professeur</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <div class="form-row">
         <div class="form-group"><label class="form-label">Prénom</label><input class="form-input" id="tPrenom"></div>
@@ -1861,11 +1963,12 @@ function addTeacher(){
       <div class="form-error" id="tError"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
-      <button class="btn btn-primary" id="tSave">Enregistrer</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" id="tSave">Enregistrer</button>
     </div>
   `);
-  $('#tSave').addEventListener('click', ()=>{
+  const save = $('#tSave');
+  if(save) save.addEventListener('click', ()=>{
     const prenom = $('#tPrenom').value.trim();
     const nom = $('#tNom').value.trim();
     if(!prenom || !nom){ $('#tError').textContent='Prénom et nom obligatoires.'; $('#tError').classList.add('show'); return; }
@@ -1880,7 +1983,7 @@ function editTeacher(id){
   const t = state.teachers.find(x=>x.id===id);
   if(!t) return;
   openModal(`
-    <div class="modal-head"><h3>Modifier l'enseignant</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Modifier l'enseignant</h3><button type="button" class="modal-close" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <div class="form-row">
         <div class="form-group"><label class="form-label">Prénom</label><input class="form-input" id="tPrenom" value="${escapeHtml(t.prenom)}"></div>
@@ -1890,11 +1993,12 @@ function editTeacher(id){
       <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="tTel" value="${escapeHtml(t.telephone||'')}"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
-      <button class="btn btn-primary" id="tSave">Enregistrer</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-primary" id="tSave">Enregistrer</button>
     </div>
   `);
-  $('#tSave').addEventListener('click', ()=>{
+  const save = $('#tSave');
+  if(save) save.addEventListener('click', ()=>{
     t.prenom = $('#tPrenom').value.trim();
     t.nom = $('#tNom').value.trim();
     t.grade = $('#tGrade').value;
@@ -1909,12 +2013,12 @@ function deleteTeacher(id){
 
 /* ---- Subjects & Notes ---- */
 function addSubject(){
-  const subjects = state.subjects[state.level] || (state.subjects[state.level]=[]);
+  const subjects = getSubjects();
   subjects.push({id:uid('sub'), name:'Nouvelle activité', comp:20, ctrl:10});
   saveState(); renderPage(); toast('Activité ajoutée');
 }
 function deleteSubject(id){
-  const subjects = state.subjects[state.level] || [];
+  const subjects = getSubjects();
   state.subjects[state.level] = subjects.filter(s=>s.id!==id);
   saveState(); renderPage(); toast('Activité supprimée');
 }
@@ -1935,170 +2039,236 @@ function onNoteChange(e){
   }
   inp.classList.remove('error');
   const t = currentTrimestre;
-  state.notes[state.level] = state.notes[state.level] || {};
-  state.notes[state.level][t] = state.notes[state.level][t] || {};
-  state.notes[state.level][t][studentId] = state.notes[state.level][t][studentId] || {};
-  state.notes[state.level][t][studentId][subjectId] = state.notes[state.level][t][studentId][subjectId] || {};
+  if(!state.notes[state.level]) state.notes[state.level] = {};
+  if(!state.notes[state.level][t]) state.notes[state.level][t] = {};
+  if(!state.notes[state.level][t][studentId]) state.notes[state.level][t][studentId] = {};
+  if(!state.notes[state.level][t][studentId][subjectId]) state.notes[state.level][t][studentId][subjectId] = {};
   state.notes[state.level][t][studentId][subjectId][type] = val;
   saveState();
   updateRowTotals();
 }
 function updateRowTotals(){
-  const subjects = getSubjects();
-  const t = currentTrimestre;
-  const notes = state.notes[state.level]?.[t] || {};
-  const rows = $$('#mainContent tr[data-student]');
-  const totals = [];
-  rows.forEach(tr=>{
-    const sid = tr.dataset.student;
-    const row = notes[sid] || {};
-    let total = 0, has = false;
-    subjects.forEach(sub=>{
-      const n = row[sub.id] || {};
-      const v = n.comp!==undefined && n.comp!==null? n.comp : (n.ctrl!==undefined && n.ctrl!==null? n.ctrl : null);
-      if(v!==null){ total += Number(v); has=true; }
+  try{
+    const subjects = getSubjects();
+    const t = currentTrimestre;
+    const notes = state.notes[state.level]?.[t] || {};
+    const rows = $$('#mainContent tr[data-student]');
+    const totals = [];
+    rows.forEach(tr=>{
+      const sid = tr.dataset.student;
+      const row = notes[sid] || {};
+      let total = 0, has = false;
+      subjects.forEach(sub=>{
+        const n = row[sub.id] || {};
+        const v = (n.comp!==undefined && n.comp!==null)? n.comp : ((n.ctrl!==undefined && n.ctrl!==null)? n.ctrl : null);
+        if(v!==null){ total += Number(v); has=true; }
+      });
+      const maxTotal = subjects.reduce((a,s)=>a+s.comp,0);
+      const moy = has && maxTotal? total/maxTotal*10 : null;
+      const tc = tr.querySelector('.total-cell');
+      const mc = tr.querySelector('.moy-cell');
+      if(tc) tc.textContent = has? total : '—';
+      if(mc) mc.textContent = has? moy.toFixed(2) : '—';
+      totals.push({tr, moy: has? moy : -1});
     });
-    const maxTotal = subjects.reduce((a,s)=>a+s.comp,0);
-    const moy = has? total/maxTotal*10 : null;
-    tr.querySelector('.total-cell').textContent = has? total : '—';
-    tr.querySelector('.moy-cell').textContent = has? moy.toFixed(2) : '—';
-    totals.push({tr, moy: has? moy : -1});
-  });
-  const sorted = [...totals].sort((a,b)=>b.moy-a.moy);
-  sorted.forEach((item,i)=>{
-    item.tr.querySelector('.rank-cell').textContent = item.moy>=0? (i+1) : '—';
-  });
+    const sorted = [...totals].sort((a,b)=>b.moy-a.moy);
+    sorted.forEach((item,i)=>{
+      const rc = item.tr.querySelector('.rank-cell');
+      if(rc) rc.textContent = item.moy>=0? (i+1) : '—';
+    });
+  }catch(e){ console.warn('updateRowTotals',e); }
 }
 
 /* ---- Bulletins ---- */
 function previewBulletin(){
-  const sid = $('#bulletinStudent')?.value;
-  if(!sid){ toast('Sélectionnez un élève','error'); return; }
-  const st = state.students.find(s=>s.id===sid);
-  if(!st) return;
-  const subjects = getSubjects();
-  const t = currentTrimestre;
-  const notes = state.notes[state.level]?.[t]?.[sid] || {};
-  const s = state.settings;
-  let total = 0, maxTotal = 0;
-  const rows = subjects.map(sub=>{
-    const n = notes[sub.id] || {};
-    const comp = n.comp!==undefined && n.comp!==null? Number(n.comp):null;
-    const ctrl = n.ctrl!==undefined && n.ctrl!==null? Number(n.ctrl):null;
-    const moy = comp!==null && ctrl!==null? (comp+ctrl)/2 : (comp!==null?comp:ctrl);
-    const max = sub.comp;
-    if(moy!==null){ total += moy; maxTotal += max; }
-    return `<tr><td>${escapeHtml(sub.name)}</td><td>${comp??'—'}</td><td>${ctrl??'—'}</td><td>/${max}</td><td>${moy!==null?moy.toFixed(2):'—'}</td></tr>`;
-  }).join('');
-  const moyGen = maxTotal? (total/maxTotal*10).toFixed(2) : '—';
-  $('#bulletinPreview').innerHTML = `
-    <div class="b-head">
-      <h4>${escapeHtml(s.school)}</h4>
-      <div>IA: ${escapeHtml(s.ia)} — IEF: ${escapeHtml(s.ief)}</div>
-      <div>Année scolaire: ${escapeHtml(s.year)}</div>
-      <div style="margin-top:6px"><strong>BULLETIN TRIMESTRIEL — ${t}</strong></div>
-    </div>
-    <div style="margin-bottom:8px"><strong>Élève:</strong> ${escapeHtml(st.prenom)} ${escapeHtml(st.nom)} — <strong>Classe:</strong> ${escapeHtml(st.classe)} — <strong>Matricule:</strong> ${escapeHtml(st.matricule)}</div>
-    <table>
-      <thead><tr><th>Matière</th><th>Composition</th><th>Contrôle</th><th>Barème</th><th>Moyenne</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div style="margin-top:10px;text-align:right"><strong>Moyenne générale: ${moyGen} /10</strong></div>
-    <div class="sign-row">
-      <div>Le Maître<br><br>${state.teachers[0]?escapeHtml(state.teachers[0].prenom+' '+state.teachers[0].nom):'—'}</div>
-      <div>Le Parent<br><br>—</div>
-      <div>${s.directorSex==='Féminin'?'La Directrice':'Le Directeur'}<br><br>${escapeHtml(s.director)}</div>
-    </div>
-  `;
+  try{
+    const sid = $('#bulletinStudent')?.value;
+    if(!sid){ toast('Sélectionnez un élève','error'); return; }
+    const st = state.students.find(s=>s.id===sid);
+    if(!st) return;
+    const subjects = getSubjects();
+    const t = currentTrimestre;
+    const notes = state.notes[state.level]?.[t]?.[sid] || {};
+    const s = state.settings;
+    let total = 0, maxTotal = 0;
+    const rows = subjects.map(sub=>{
+      const n = notes[sub.id] || {};
+      const comp = n.comp!==undefined && n.comp!==null? Number(n.comp):null;
+      const ctrl = n.ctrl!==undefined && n.ctrl!==null? Number(n.ctrl):null;
+      const moy = comp!==null && ctrl!==null? (comp+ctrl)/2 : (comp!==null?comp:ctrl);
+      const max = sub.comp;
+      if(moy!==null){ total += moy; maxTotal += max; }
+      return `<tr><td>${escapeHtml(sub.name)}</td><td>${comp??'—'}</td><td>${ctrl??'—'}</td><td>/${max}</td><td>${moy!==null?moy.toFixed(2):'—'}</td></tr>`;
+    }).join('');
+    const moyGen = maxTotal? (total/maxTotal*10).toFixed(2) : '—';
+    const target = $('#bulletinPreview');
+    if(target) target.innerHTML = `
+      <div class="b-head">
+        <h4>${escapeHtml(s.school)}</h4>
+        <div>IA: ${escapeHtml(s.ia)} — IEF: ${escapeHtml(s.ief)}</div>
+        <div>Année scolaire: ${escapeHtml(s.year)}</div>
+        <div style="margin-top:6px"><strong>BULLETIN TRIMESTRIEL — ${t}</strong></div>
+      </div>
+      <div style="margin-bottom:8px"><strong>Élève:</strong> ${escapeHtml(st.prenom)} ${escapeHtml(st.nom)} — <strong>Classe:</strong> ${escapeHtml(st.classe)} — <strong>Matricule:</strong> ${escapeHtml(st.matricule)}</div>
+      <table>
+        <thead><tr><th>Matière</th><th>Composition</th><th>Contrôle</th><th>Barème</th><th>Moyenne</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:10px;text-align:right"><strong>Moyenne générale: ${moyGen} /10</strong></div>
+      <div class="sign-row">
+        <div>Le Maître<br><br>${state.teachers[0]?escapeHtml(state.teachers[0].prenom+' '+state.teachers[0].nom):'—'}</div>
+        <div>Le Parent<br><br>—</div>
+        <div>${s.directorSex==='Féminin'?'La Directrice':'Le Directeur'}<br><br>${escapeHtml(s.director)}</div>
+      </div>
+    `;
+  }catch(e){ console.warn('previewBulletin',e); }
 }
 
 /* ---- PAAME2 ---- */
 function updatePaameRow(e){
-  const tr = e.target.closest('tr');
-  const inputs = $$('[data-paame]', tr);
-  let total = 0;
-  inputs.forEach(inp=>{ total += Number(inp.value)||0; });
-  tr.querySelector('.paame-total').textContent = total;
-  tr.querySelector('.paame-decision').textContent = total>=20? 'OUI':'NON';
+  try{
+    const tr = e.target.closest('tr');
+    if(!tr) return;
+    const inputs = $$('[data-paame]', tr);
+    let total = 0;
+    inputs.forEach(inp=>{ total += Number(inp.value)||0; });
+    const tc = tr.querySelector('.paame-total');
+    const dc = tr.querySelector('.paame-decision');
+    if(tc) tc.textContent = total;
+    if(dc) dc.textContent = total>=20? 'OUI':'NON';
+  }catch(e){ console.warn('updatePaameRow',e); }
 }
 
 /* ---- Positionnement ---- */
 function updatePosRow(e){
-  const tr = e.target.closest('tr');
-  const inputs = $$('[data-pos]', tr);
-  let total = 0;
-  inputs.forEach(inp=>{ total += Number(inp.value)||0; });
-  tr.querySelector('.pos-synth').textContent = Math.round(total/30*100)+'%';
+  try{
+    const tr = e.target.closest('tr');
+    if(!tr) return;
+    const inputs = $$('[data-pos]', tr);
+    let total = 0;
+    inputs.forEach(inp=>{ total += Number(inp.value)||0; });
+    const sc = tr.querySelector('.pos-synth');
+    if(sc) sc.textContent = Math.round(total/30*100)+'%';
+  }catch(e){ console.warn('updatePosRow',e); }
 }
 
 /* ============ INIT ============ */
 function initApp(){
-  renderLevelBar();
-  renderSidebar();
-  updateBottomNav();
-  renderPage();
+  try{
+    renderLevelBar();
+    renderSidebar();
+    updateBottomNav();
+    navigate('accueil'); // Toujours afficher l'Accueil au démarrage
+  }catch(e){
+    console.error('initApp error:', e);
+    const mc = $('#mainContent');
+    if(mc) mc.innerHTML = `<div class="render-error">Erreur d'initialisation : ${escapeHtml(String(e.message||e))}</div>`;
+  }
 }
 
 /* ---------- OPENING FLOW ---------- */
-$('#soundBtn').addEventListener('click', function(){
-  state.sound = !state.sound;
-  saveState();
-  this.textContent = state.sound? '🔊 Son activé':'🔇 Son coupé';
-  toast(state.sound?'Son activé':'Son coupé','info');
-});
+function bindGlobalEvents(){
+  bindModalOverlay();
 
-$('#lockBtn').addEventListener('click', ()=>{
-  // Door opening animation
-  const panels = $('#doorPanels');
-  panels.style.transform = 'scale(1.5)';
-  panels.style.opacity = '0';
-  $('#openingContent').style.opacity = '0';
-  setTimeout(()=>{
-    $('#opening').classList.remove('active');
-    $('#welcome').classList.add('active');
-  }, 600);
-});
+  const soundBtn = $('#soundBtn');
+  if(soundBtn) soundBtn.addEventListener('click', function(){
+    state.sound = !state.sound;
+    saveState();
+    this.textContent = state.sound? '🔊 Son activé':'🔇 Son coupé';
+    toast(state.sound?'Son activé':'Son coupé','info');
+  });
 
-$('#startBtn').addEventListener('click', ()=>{
-  $('#welcome').classList.remove('active');
-  $('#app').classList.add('active');
-  if(!state.activated){
-    // keep demo mode
-  }
-  initApp();
-});
+  const lockBtn = $('#lockBtn');
+  if(lockBtn) lockBtn.addEventListener('click', ()=>{
+    const panels = $('#doorPanels');
+    const oc = $('#openingContent');
+    if(panels){ panels.style.transform = 'scale(1.5)'; panels.style.opacity = '0'; }
+    if(oc){ oc.style.opacity = '0'; }
+    setTimeout(()=>{
+      $('#opening')?.classList.remove('active');
+      $('#welcome')?.classList.add('active');
+    }, 600);
+  });
 
-$('#fullscreenBtn').addEventListener('click', ()=>{
-  if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
-  else { document.exitFullscreen?.(); }
-});
+  const startBtn = $('#startBtn');
+  if(startBtn) startBtn.addEventListener('click', ()=>{
+    $('#welcome')?.classList.remove('active');
+    $('#app')?.classList.add('active');
+    initApp();
+  });
+
+  const menuToggle = $('#menuToggle');
+  if(menuToggle) menuToggle.addEventListener('click', openSidebar);
+  const overlay = $('#sidebarOverlay');
+  if(overlay) overlay.addEventListener('click', closeSidebar);
+
+  const fullBtn = $('#fullscreenBtn');
+  if(fullBtn) fullBtn.addEventListener('click', ()=>{
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+    else { document.exitFullscreen?.(); }
+  });
+
+  $$('.bnav-item').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const n = b.dataset.nav;
+      if(n==='accueil') navigate('accueil');
+      else if(n==='eleves') navigate('eleves');
+      else if(n==='appel') navigate('absences');
+      else if(n==='pedagogie') navigate('matieres');
+      else if(n==='plus') navigate('parametres');
+    });
+  });
+
+  $$('.level-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.level = b.dataset.level;
+      saveState();
+      renderLevelBar();
+      // Recharge la page courante avec le nouveau niveau
+      renderPage();
+      toast('Niveau : '+b.textContent);
+    });
+  });
+}
 
 /* Expose closeModal globally for inline onclick */
 window.closeModal = closeModal;
 
 /* ============ BOOT ============ */
 // Pre-fill demo data if empty
-if(state.students.length===0){
-  const demo = [
-    {prenom:'Mamadou', nom:'Diop', sexe:'M', dateNaissance:'2019-03-14', pere:'Ibrahima Diop', mere:'Awa Sow', telephone:'771234501'},
-    {prenom:'Awa', nom:'Ndiaye', sexe:'F', dateNaissance:'2019-07-02', pere:'Cheikh Ndiaye', mere:'Fatou Fall', telephone:'771234502'},
-    {prenom:'Ousmane', nom:'Sarr', sexe:'M', dateNaissance:'2019-11-21', pere:'Modou Sarr', mere:'Aminata Ba', telephone:'771234503'},
-    {prenom:'Khadija', nom:'Seck', sexe:'F', dateNaissance:'2019-01-30', pere:'Samba Seck', mere:'Mariama Cissé', telephone:'771234504'},
-    {prenom:'Babacar', nom:'Gaye', sexe:'M', dateNaissance:'2019-09-09', pere:'Demba Gaye', mere:'Coumba Faye', telephone:'771234505'},
-  ];
-  demo.forEach(d=>{
-    state.students.push({
-      id:uid('st'), matricule:generateMatricule('CI'), classe:'CI', ...d
+try{
+  if(state.students.length===0){
+    const demo = [
+      {prenom:'Mamadou', nom:'Diop', sexe:'M', dateNaissance:'2019-03-14', pere:'Ibrahima Diop', mere:'Awa Sow', telephone:'771234501'},
+      {prenom:'Awa', nom:'Ndiaye', sexe:'F', dateNaissance:'2019-07-02', pere:'Cheikh Ndiaye', mere:'Fatou Fall', telephone:'771234502'},
+      {prenom:'Ousmane', nom:'Sarr', sexe:'M', dateNaissance:'2019-11-21', pere:'Modou Sarr', mere:'Aminata Ba', telephone:'771234503'},
+      {prenom:'Khadija', nom:'Seck', sexe:'F', dateNaissance:'2019-01-30', pere:'Samba Seck', mere:'Mariama Cissé', telephone:'771234504'},
+      {prenom:'Babacar', nom:'Gaye', sexe:'M', dateNaissance:'2019-09-09', pere:'Demba Gaye', mere:'Coumba Faye', telephone:'771234505'},
+    ];
+    demo.forEach(d=>{
+      state.students.push({
+        id:uid('st'), matricule:generateMatricule('CI'), classe:'CI', ...d
+      });
     });
-  });
-  state.teachers.push({id:uid('t'), matricule:'ENS-001', prenom:'Moussa', nom:'Fall', grade:'Maître', telephone:'771234500'});
-  saveState();
-}
+    state.teachers.push({id:uid('t'), matricule:'ENS-001', prenom:'Moussa', nom:'Fall', grade:'Maître', telephone:'771234500'});
+    saveState();
+  }
+}catch(e){ console.warn('Demo boot',e); }
 
 // Update welcome name from settings
-$('#welcomeName').textContent = state.settings.director;
+try{
+  const wn = $('#welcomeName');
+  if(wn) wn.textContent = state.settings.director || 'CHEIKH ASSANE SOW';
+}catch(e){}
 
-// If already activated, allow skip? Keep flow.
+// Bind global events on DOM ready
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded', bindGlobalEvents);
+} else {
+  bindGlobalEvents();
+}
+
+/* End of script */
 </script>
 </body>
 </html>
